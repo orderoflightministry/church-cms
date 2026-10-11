@@ -37,6 +37,7 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 - Inventory posts to the accounts: every count, movement and transfer is a journal entry at quantity × unit cost (Kitchen Inventory 1410, Farm Inventory 1420, In-Kind Contributions 4050 are added). A transfer from the farm to the kitchen runs through Due From / Due To Related Entities.
 
 **Fixed**
+- Form 1041 on the GAAP filing forms: a simple trust's exemption is $300, as the IRS sets it (it was $100), and the 1041-ES exemption choices now read $100 complex trust, $300 simple trust, $600 estate.
 - Tax worksheets now list every line of each IRS form, numbered and worded exactly as printed. Earlier worksheets skipped lines and grouped others. The account dropdowns offer every amount line on the form.
 
 **Added**

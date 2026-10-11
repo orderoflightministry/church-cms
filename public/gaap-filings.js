@@ -182,7 +182,7 @@
       
       // Get entity type for exemption
       const entityType = form.querySelector('[name="entityType"]').value;
-      let exemption = 100; // Simple trust
+      let exemption = 300; // Simple trust (IRS: trust required to distribute all income currently)
       if (entityType === 'complex' || entityType === 'qsst' || entityType === 'esbt') exemption = 100;
       if (entityType === 'estate') exemption = 600;
       
