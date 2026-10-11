@@ -20,10 +20,12 @@ views.waste = async (id) => {
 };
 
 // Kitchen screens shown inside their Corporate Kit / Kitchen folders. They post to the books as before.
+// Which kit folder each one opens in comes from the server: DRMA's Corporate Kit / Kitchen, or in a numbered
+// vault the KITCHEN folder (and the permits folder) of the entity that runs the kitchen.
 const KITCHEN_TOOLS = {
-  'Kitchen/Waste Log': () => views.waste(),
-  'Kitchen/Inventory Management': () => views.inventory('kitchen'),
-  'Kitchen/Health Permits and Food Certification Cards': async () => {
+  waste: () => views.waste(),
+  inventory: () => views.inventory('kitchen'),
+  permits: async () => {
     const rows = (await get('/api/compliance')).filter(c => c.active && /kitchen/i.test(c.area || ''));
     main(`<h1>Kitchen Permits and Certifications<span class="grow"></span><a class="btn" href="#/compliance">Compliance Calendar</a></h1>
       ${rows.length ? `<table><tr><th>Reminder</th><th>Next due</th><th></th></tr>${rows.map(c => `<tr><td>${esc(c.title)}<div class="muted" style="font-size:12px">${esc(c.notes)}</div></td><td>${esc(c.next_due)}${c.overdue.length ? ' <span class="pill void">overdue</span>' : ''}</td><td class="right"><a class="btn small" href="${googleCal(c)}" target="_blank">Google</a></td></tr>`).join('')}</table>`
@@ -32,10 +34,12 @@ const KITCHEN_TOOLS = {
   },
 };
 
+const kitchenTool = folder => { const k = Object.entries(S.kitchenFolders || {}).find(([key, f]) => f === folder && KITCHEN_TOOLS[key]); return k ? KITCHEN_TOOLS[k[0]] : null; };
+const kitchenLink = key => S.kitchenFolders && S.kitchenFolders[key] ? '#/kit/' + encodeURIComponent(S.kitchenFolders[key]) : '#/inventory';
 function showWaste(w) {
   if (!w) return main('<p class="bad">Waste record not found.</p>');
   const day = new Date(w.date + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'long', timeZone: 'UTC' });
-  main(`<h1><a href="#/kit/Kitchen%2FWaste%20Log">Waste Log</a> / ${esc(w.id)} ${pill(w.status)}<span class="grow"></span>
+  main(`<h1><a href="${kitchenLink('waste')}">Waste Log</a> / ${esc(w.id)} ${pill(w.status)}<span class="grow"></span>
     ${w.status !== 'void' ? `<button onclick="editWaste('${esc(w.id)}')">Edit</button><button class="danger" onclick="voidWaste('${esc(w.id)}')">Void</button>` : `<button class="danger" onclick="deleteWaste('${esc(w.id)}')">Delete</button>`}</h1>
     <div class="panel"><p style="font-size:16px">${esc(day)} ${esc(w.date)}: lost <strong>${w.qty} ${esc(w.unit)} of ${esc(w.item)}</strong> (${esc(w.reason)}). That equates to <strong>${money(w.value)}</strong>.</p>
       <table><tr><th>Debit</th><th>Credit</th><th class="n">Amount</th></tr><tr><td>${esc(acctName(w.expense_account))}</td><td>${esc(acctName(w.credit_account))}</td><td class="n">${money(w.value)}</td></tr></table>
@@ -45,7 +49,7 @@ function showWaste(w) {
 
 async function editWaste(id) {
   const [d, items] = await Promise.all([get('/api/waste'), get('/api/inventory')]);
-  const w = id ? d.entries.find(x => x.id === id) : { date: S.today, unit: 'lb', reason: 'spoiled', program: S.programs.find(p => p.id === 'kitchen') ? 'kitchen' : '', fund: defaultFund(), entity: 'main' };
+  const w = id ? d.entries.find(x => x.id === id) : { date: S.today, unit: 'lb', reason: 'spoiled', program: S.programs.find(p => p.id === 'kitchen') ? 'kitchen' : '', fund: defaultFund(), entity: S.kitchenEntity || 'main' };
   const kitchen = items.filter(i => /kitchen/i.test(i.location) || i.program === 'kitchen');
   const list = (kitchen.length ? kitchen : items);
   modal(`<h1>${id ? 'Edit waste ' + esc(id) : 'Record kitchen waste'}</h1><form id="wf">
@@ -69,7 +73,7 @@ async function editWaste(id) {
   f.onsubmit = async e => { e.preventDefault(); const r = await act(() => post('/api/waste', { ...form(f), originalId: id }), 'Recorded and posted'); closeModal(); location.hash = `#/waste/${encodeURIComponent(r.id)}`; render(); };
 }
 async function voidWaste(id) { if (!confirm(`Void ${id}? Its journal entry is reversed and any inventory count is restored.`)) return; await act(() => post(`/api/waste/${encodeURIComponent(id)}/void`), 'Voided'); render(); }
-async function deleteWaste(id) { if (!confirm(`Delete ${id}?`)) return; await act(() => api('DELETE', `/api/waste/${encodeURIComponent(id)}`), 'Deleted'); location.hash = '#/kit/Kitchen%2FWaste%20Log'; }
+async function deleteWaste(id) { if (!confirm(`Delete ${id}?`)) return; await act(() => api('DELETE', `/api/waste/${encodeURIComponent(id)}`), 'Deleted'); location.hash = kitchenLink('waste'); }
 
 // ---------- payroll ----------
 let payTab = 'runs';

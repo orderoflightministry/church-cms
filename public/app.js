@@ -114,7 +114,7 @@ function chrome() {
   $('#brand').innerHTML = `<div><div class="app-name"><img class="wordmark" src="/assets/drma-wordmark.png" alt="DRMA" onerror="this.replaceWith('DRMA')"><sup>™</sup></div><div class="org-name">${esc(S.settings.name || '')}</div></div>${logo ? `<span class="org-logo">${logo}</span>` : ''}`;
   const cur = location.hash.slice(2).split(/[/?]/)[0] || 'dashboard';
   $('#nav').innerHTML = NAV.map(([k, l]) => k === 'sep' ? `<div class="sep">${esc(l)}</div>` : `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`).join('');
-  $('#vault-hint').textContent = `Vault: ${S.config.vault}/${S.config.appFolder}`;
+  $('#vault-hint').textContent = S.config.layout === 'numbered' ? `Vault: ${S.config.vault} (numbered sections)` : `Vault: ${S.config.vault}/${S.config.appFolder}`;
   document.title = `DRMA™ · ${S.settings.name || ''}`;
 }
 async function refresh() { S = await get('/api/state'); chrome(); }
@@ -147,8 +147,8 @@ views.dashboard = async () => {
     <div class="panel stat"><div class="label">Members</div><div class="value">${d.members}</div></div>
   </div>
   ${d.compliance.length ? `<div class="panel"><h2 style="margin-top:0">Compliance due soon <a href="#/compliance" style="font-size:13px;font-weight:400">Open the calendar</a></h2><table>${d.compliance.map(c => `<tr><td>${esc(c.title)}</td><td>${esc(c.next_due)}</td><td class="${c.days < 0 ? 'bad' : c.days <= 7 ? 'warn' : 'muted'}">${c.days < 0 ? `${-c.days} days overdue` : c.days === 0 ? 'Today' : `in ${c.days} days`}</td></tr>`).join('')}</table></div>` : ''}
-  ${d.waste.count ? `<div class="panel">Kitchen waste since ${esc(d.from)}: <strong>${money(d.waste.total)}</strong> across ${d.waste.count} ${d.waste.count === 1 ? 'entry' : 'entries'}. <a href="#/kit/Kitchen%2FWaste%20Log">Waste log</a></div>` : ''}
-  ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a> · <a href="#/kit/Kitchen%2FInventory%20Management">Kitchen inventory</a></div>` : ''}
+  ${d.waste.count ? `<div class="panel">Kitchen waste since ${esc(d.from)}: <strong>${money(d.waste.total)}</strong> across ${d.waste.count} ${d.waste.count === 1 ? 'entry' : 'entries'}. <a href="${kitchenLink('waste')}">Waste log</a></div>` : ''}
+  ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a> · <a href="${kitchenLink('inventory')}">Kitchen inventory</a></div>` : ''}
   <h2>Ministries and projects this year</h2>${RENDER.programs(d.programs)}
   <div class="grid">
     <div><h2>Funds</h2><table><tr><th>Fund</th><th>Restriction</th><th class="n">Balance</th></tr>
@@ -547,7 +547,7 @@ views.kit = async (folder) => {
   };
   $('#kq').addEventListener('input', draw); draw();
   // The kitchen's working screens live in its kit folders and keep posting to the books.
-  const tool = KITCHEN_TOOLS[kitFolder];
+  const tool = kitchenTool(kitFolder);
   if (tool) { mainTarget = $('#ktool'); try { await tool(); } finally { mainTarget = null; } }
   const upload = async files => {
     for (const f of files) await act(async () => post('/api/kit/upload', { folder: kitFolder, filename: f.name, data: await fileB64(f), meta: { category: $('#kcat').value, date: S.today } }));
@@ -667,8 +667,9 @@ views.settings = async () => {
     <div class="row" style="margin-top:14px">${[['membership_statuses', 'Membership statuses'], ['officer_bodies', 'Boards and bodies'], ['inventory_locations', 'Inventory locations']].map(([k, l]) => `<div><strong>${l}</strong><div class="chips" id="chips-${k}"></div><div class="row"><input id="new-${k}" placeholder="Add"><button type="button" class="fit" onclick="addChip('${k}','new-${k}')">Add</button></div></div>`).join('')}</div></div>
   <div class="actions"><button class="primary">Save settings</button></div></form>
   <form id="vf" class="panel" style="margin-top:16px"><h2 style="margin-top:0">Obsidian vault</h2>
-    <p class="muted">The app keeps its data in a folder inside your Obsidian vault. Point it at your vault and the app creates its folder there (existing data in that folder is used as-is).</p>
-    <div class="row"><label>Vault folder (full path)<input name="vault" value="${esc(S.config.vault)}"></label><label>App folder inside the vault<input name="appFolder" value="${esc(S.config.appFolder)}"></label><div class="fit"><button class="primary">Use this vault</button></div></div></form>`);
+    <p class="muted">Point the app at your vault. <strong>DRMA folder</strong> keeps everything in one folder inside the vault. <strong>Numbered sections</strong> saves into a vault already organized as 003. ENTITIES, 004. CHURCH RECORDS, 005. PEOPLE and 006. OPERATIONS: each entity's books go in its own corporate kit, people in 005, invoices and projects in 006. Your own notes and folders are never moved or written over. A vault with those sections uses them automatically.</p>
+    <div class="row"><label>Vault folder (full path)<input name="vault" value="${esc(S.config.vault)}"></label><label>Layout<select name="layout"><option value="">Automatic</option><option value="drma" ${S.config.layout === 'drma' ? 'selected' : ''}>DRMA folder</option><option value="numbered" ${S.config.layout === 'numbered' ? 'selected' : ''}>Numbered sections</option></select></label><label>App folder inside the vault (DRMA folder layout)<input name="appFolder" value="${esc(S.config.layout === 'numbered' ? 'DRMA' : S.config.appFolder)}"></label><div class="fit"><button class="primary">Use this vault</button></div></div>
+    ${S.config.layout === 'numbered' ? `<p class="muted">Settings, the compliance calendar, logos and backups are in ${esc(S.config.appFolder)}.</p>` : ''}</form>`);
   drawChips();
   $('#sf').onsubmit = async e => {
     e.preventDefault();

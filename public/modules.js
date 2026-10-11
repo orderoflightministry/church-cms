@@ -310,21 +310,28 @@ views.entities = async () => {
     <table><tr><th>Name</th><th>Legal name</th><th>Type</th><th>EIN</th><th>State</th><th>Email</th><th>Phone</th><th>Parent</th><th class="n">Net ${yr}</th></tr>
     <tr><td class="who">${avatar(logoPath(S.settings.logo), S.settings.name, 32)}<strong>${esc(S.settings.name)}</strong></td><td>${esc(S.settings.legal_name)}</td><td class="muted">Parent organization</td><td>${esc(S.settings.ein)}</td><td></td><td>${mailLink(S.settings.email)}</td><td>${telLink(S.settings.phone)}</td><td></td><td class="n">${money((a.byEntity.find(x => x.id === 'main') || {}).change)}</td></tr>
     ${S.entities.map(e => `<tr class="click ${e.active ? '' : 'void'}" onclick="location.hash='#/entity/${encodeURIComponent(e.id)}'"><td class="who">${avatar(logoPath(e.logo), e.name, 32)}${esc(e.name)}</td><td>${esc(e.legal_name)}</td><td>${esc(e.kind)}</td><td>${esc(e.ein)}</td><td>${esc(e.state)}</td><td>${mailLink(e.email)}</td><td>${telLink(e.phone)}</td><td>${esc(entityName(e.parent))}</td><td class="n">${money((a.byEntity.find(x => x.id === e.id) || {}).change)}</td></tr>`).join('')}</table>
-    ${S.entities.length ? `<div class="actions"><a class="btn" href="#/reports/balance-sheet">Balance sheets</a><a class="btn" href="#/reports/activities">Activities by entity</a><a class="btn" href="#/kit/Sub-Corporations">Their corporate kits</a></div>` : ''}`);
+    ${S.entities.length ? `<div class="actions"><a class="btn" href="#/reports/balance-sheet">Balance sheets</a><a class="btn" href="#/reports/activities">Activities by entity</a><a class="btn" href="#/kit/${S.config.layout === 'numbered' ? '' : 'Sub-Corporations'}">Their corporate kits</a></div>` : ''}`);
 };
 // A sub-corporation's own page: its details, its inventory (the farm's stock lives here) and links to its books and kit.
 views.entity = async (id) => {
   const e = S.entities.find(x => x.id === id);
   if (!e) return main('<p class="bad">Sub-corporation not found.</p>');
   main(`<h1 class="who"><a href="#/entities">Sub-Corporations</a>&nbsp;/&nbsp;${avatar(logoPath(e.logo), e.name, 32)}${esc(e.name)}<span class="grow"></span>
-      <a class="btn" href="#/kit/${encodeURIComponent('Sub-Corporations/' + e.name)}">Corporate kit</a><a class="btn" href="#/reports/balance-sheet">Balance sheet</a><button onclick="editEntity('${esc(e.id)}')">Edit details</button></h1>
+      <a class="btn" href="#/kit/${encodeURIComponent(entityKitFolder(e))}">Corporate kit</a><a class="btn" href="#/reports/balance-sheet">Balance sheet</a><button onclick="editEntity('${esc(e.id)}')">Edit details</button></h1>
     <div class="panel"><strong>${esc(e.legal_name || e.name)}</strong> · ${esc(e.kind)}${e.ein ? ' · EIN ' + esc(e.ein) : ''}${e.state ? ' · ' + esc(e.state) : ''}
       <div class="muted">${[e.address, e.city_state_zip].filter(Boolean).map(esc).join(', ')}</div><div>${[e.contact_name && esc(e.contact_name), mailLink(e.email), telLink(e.phone)].filter(Boolean).join(' · ')}</div>${e.description ? `<p style="white-space:pre-wrap">${esc(e.description)}</p>` : ''}</div>
     <div id="etool"></div>`);
   mainTarget = $('#etool'); try { await views.inventory('entity:' + e.id); } finally { mainTarget = null; }
 };
+// An entity's corporate kit as the Corporate Kit screen names it.
+const entityKitFolder = e => S.config.layout === 'numbered' ? ((S.kitRoots || []).find(r => r.entity === e.id) || { label: e.name }).label : 'Sub-Corporations/' + e.name;
 function editEntity(id) {
-  const e = S.entities.find(x => x.id === id) || { kind: 'LLC', parent: 'main', active: true };
+  const e = S.entities.find(x => x.id === id) || { kind: 'LLC', parent: 'main', active: true, kit_type: 'llc' };
+  const numbered = S.config.layout === 'numbered';
+  const kitFields = numbered ? `<div class="row"><label>Corporate kit<select name="kit_type" id="ekit">${S.kitTypes.map(k => `<option value="${k.id}" ${k.id === (e.kit_type || 'llc') ? 'selected' : ''}>${esc(k.label)}</option>`).join('')}</select></label>
+      <label>Folder in the vault<input name="folder" value="${esc(e.folder)}" placeholder="Blank: a new folder in 003. ENTITIES"></label></div>
+    <p class="muted" id="ekithelp" style="margin-top:-6px"></p>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="kitchen" ${e.kitchen === true || e.kitchen === 'true' ? 'checked' : ''} style="width:auto"> Runs a kitchen (adds the kitchen's SOPs, Recipes, Inventory Management, Waste Log and Portion Controls folders; permits and food safety cards go in its permits folder)</label>` : '';
   const f = (k, l, t = 'text') => `<label>${l}<input type="${t}" name="${k}" value="${esc(e[k])}"></label>`;
   modal(`<h1>${id ? esc(e.name) : 'Add sub-corporation'}</h1><form id="ef">
     ${imageField('logo', e.logo, 'Corporate logo', 'logo')}
@@ -333,11 +340,17 @@ function editEntity(id) {
     <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}</div>
     <div class="row">${f('contact_name', 'Contact person')}${f('phone', 'Phone')}${f('email', 'Email', 'email')}${f('website', 'Website')}</div>
     <p class="muted" style="margin-top:-6px">The logo prints on this corporation's invoices and reports. Without one, the church logo is used.</p>
+    ${kitFields}
     <label>Purpose and notes<textarea name="description">${esc(e.description)}</textarea></label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" ${e.active ? 'checked' : ''} style="width:auto"> Active</label>
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="edel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   bindImageFields($('#ef'), () => $('#ef [name=name]').value);
-  $('#ef').onsubmit = async ev => { ev.preventDefault(); const v = form($('#ef')); S = await act(() => post('/api/entities', { ...v, active: !!v.active, originalId: id }), 'Saved'); render(); };
+  if (numbered) {
+    const help = () => { const k = S.kitTypes.find(x => x.id === $('#ekit').value); const nm = ($('#ef [name=name]').value || 'NAME').toUpperCase();
+      $('#ekithelp').textContent = `Kit folders: ${k.folders.join(' · ')}. ${$('#ef [name=folder]').value ? 'They are added to the folder above where missing; nothing there is moved.' : `New folder: 003. ENTITIES/${k.dir ? k.dir + '/' : ''}${nm}.`}`; };
+    $('#ekit').onchange = help; $('#ef [name=name]').addEventListener('input', help); $('#ef [name=folder]').addEventListener('input', help); help();
+  }
+  $('#ef').onsubmit = async ev => { ev.preventDefault(); const v = form($('#ef')); S = await act(() => post('/api/entities', { ...v, active: !!v.active, kitchen: !!v.kitchen, originalId: id }), 'Saved'); render(); };
   if (id) $('#edel').onclick = async () => { if (confirm(`Delete ${e.name}?`)) { S = await act(() => api('DELETE', `/api/entities/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
 }
 
@@ -378,7 +391,7 @@ views.inventory = async (scope) => {
 function editItem(id) {
   const ent = invScope.startsWith('entity:') ? invScope.slice(7) : '';
   const i = (window.__items || []).find(x => x.id === id) || { location: invScope === 'kitchen' ? 'Kitchen' : ent ? (/farm/i.test(entityName(ent)) ? 'Farm' : entityName(ent)) : invLocation || chipList('inventory_locations').find(l => !/^(kitchen|farm)$/i.test(l)) || '',
-    entity: ent || 'main', program: invScope === 'kitchen' && S.programs.find(p => p.id === 'kitchen') ? 'kitchen' : '', unit: 'each' };
+    entity: ent || (invScope === 'kitchen' ? S.kitchenEntity : '') || 'main', program: invScope === 'kitchen' && S.programs.find(p => p.id === 'kitchen') ? 'kitchen' : '', unit: 'each' };
   modal(`<h1>${id ? esc(i.name) : 'Add inventory item'}</h1><form id="itf">
     <div class="row"><label>Item<input name="name" value="${esc(i.name)}" required></label><label>Location<input name="location" list="ilocs" value="${esc(i.location)}"><datalist id="ilocs">${chipList('inventory_locations').map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label>
       <label>Ministry or enterprise<select name="program">${programOptions(i.program)}</select></label></div>
@@ -431,7 +444,7 @@ function receiveFromFarm() {
 views.item = async (id) => {
   const i = (await get('/api/inventory')).find(x => x.id === id);
   if (!i) return main('<p class="bad">That inventory item no longer exists.</p>');
-  location.replace(isKitchenItem(i) ? '#/kit/' + encodeURIComponent('Kitchen/Inventory Management') : (i.entity || 'main') !== 'main' ? '#/entity/' + encodeURIComponent(i.entity) : '#/inventory');
+  location.replace(isKitchenItem(i) ? kitchenLink('inventory') : (i.entity || 'main') !== 'main' ? '#/entity/' + encodeURIComponent(i.entity) : '#/inventory');
   setTimeout(() => window.__items && itemHistory(id), 700);
 };
 function itemHistory(id) {

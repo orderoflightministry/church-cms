@@ -16,10 +16,12 @@ const CONFIG_FILE = path.join(__dirname, 'config.json');
 const defaultAppFolder = vault => fs.existsSync(path.join(vault, 'Church CMS')) ? 'Church CMS' : 'DRMA';
 const loadConfig = () => {
   const c = fs.existsSync(CONFIG_FILE) ? JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) : {};
-  return { vault: process.env.VAULT || c.vault || path.join(__dirname, 'Demo Vault'), appFolder: c.appFolder || defaultAppFolder(process.env.VAULT || c.vault || path.join(__dirname, 'Demo Vault')), port: Number(process.env.PORT || c.port || 4580) };
+  return { vault: process.env.VAULT || c.vault || path.join(__dirname, 'Demo Vault'), appFolder: c.appFolder || defaultAppFolder(process.env.VAULT || c.vault || path.join(__dirname, 'Demo Vault')), port: Number(process.env.PORT || c.port || 4580),
+    layout: process.env.LAYOUT || c.layout || '' };
 };
 let config = loadConfig();
-const store = new Store(config.vault, config.appFolder);
+const store = new Store(config.vault, config.appFolder, config.layout);
+const layouts = require('./lib/layout');
 const books = new Books(store);
 const kit = new Kit(store);
 const org = new Org(store, books);
@@ -140,7 +142,9 @@ function state() {
   const logoDir = store.p('Assets', 'Logos');
   fs.mkdirSync(logoDir, { recursive: true });
   return {
-    settings, config: { vault: store.vault, appFolder: store.appFolder },
+    settings, config: { vault: store.vault, appFolder: store.appFolder, layout: store.layout ? store.layout.name : 'drma' },
+    kitTypes: store.layout ? Object.entries(layouts.KITS).filter(([k]) => k !== 'church').map(([k, v]) => ({ id: k, label: v.label, dir: v.dir, folders: v.folders })) : [],
+    kitRoots: kit.roots().map(r => ({ entity: r.id || '', label: r.label })), kitchenFolders: kit.kitchenFolders(), kitchenEntity: books.kitchenEntity(),
     accounts: books.accounts(), funds: books.funds(), contacts: books.contacts(), types: TYPES,
     entities: books.entities(), programs: books.programs(),
     logos: fs.readdirSync(logoDir).filter(f => /\.(png|jpe?g|gif|svg|webp)$/i.test(f)),
@@ -150,10 +154,26 @@ function state() {
 }
 const strip = o => Array.isArray(o) ? o.map(strip) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith('_')).map(([k, v]) => [k, strip(v)])) : o;
 
+// The app folder plus, in a numbered vault, every note DRMA™ keeps in the vault's own sections.
+// File names in the zip are paths from the top of the vault.
 function backupZip() {
-  const files = store.walk(store.root).filter(f => !store.rel(f).startsWith('Backups/'))
-    .map(f => ({ name: `${store.appFolder}/${store.rel(f)}`, data: fs.readFileSync(f), mtime: fs.statSync(f).mtime }));
+  const files = [...store.walk(store.root).filter(f => !store.rel(f).startsWith('Backups/')), ...store.recordFiles()]
+    .map(f => ({ name: store.vaultRel(f), data: fs.readFileSync(f), mtime: fs.statSync(f).mtime }));
   return createZip(files);
+}
+
+// A new entity's corporate kit: in a numbered vault, its type's folders inside its own folder (and the kitchen
+// folders only for the entity that runs the kitchen); otherwise a folder under Corporate Kit / Sub-Corporations.
+// Folders that already exist are left as they are.
+function ensureKit(e, isNew) {
+  if (store.layout) {
+    const r = store.entityRoots().find(x => x.id === e.id);
+    if (!r) return;
+    for (const f of r.kit.folders) fs.mkdirSync(path.join(r.dir, f), { recursive: true });
+    if (r.kitchen) { for (const f of layouts.KITCHEN_FOLDERS) fs.mkdirSync(path.join(r.dir, layouts.KITCHEN_DIR, f), { recursive: true }); fs.mkdirSync(path.join(r.dir, r.kit.permits), { recursive: true }); }
+    return;
+  }
+  if (isNew) for (const f of ['Articles of Incorporation', 'Bylaws', 'Board Minutes', 'Resolutions', 'State Filings', 'IRS and Tax']) fs.mkdirSync(store.p('Corporate Kit', 'Sub-Corporations', fileSafe(e.name), f), { recursive: true });
 }
 
 // ---------- routing ----------
@@ -181,8 +201,9 @@ route('POST', '/api/config', (b) => {
   const full = path.resolve(vault.replace(/^~(?=$|[\\/])/, require('os').homedir()));
   if (!fs.existsSync(full)) throw new BookError('That folder does not exist. Create the vault in Obsidian first, or check the path.');
   const appFolder = fileSafe(b.appFolder || defaultAppFolder(full));
-  store.setRoot(full, appFolder);
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...config, vault: full, appFolder }, null, 2));
+  const layout = ['drma', 'numbered'].includes(b.layout) ? b.layout : '';
+  store.setRoot(full, appFolder, layout);
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...config, vault: full, appFolder, layout }, null, 2));
   config = loadConfig();
   return state();
 });
@@ -223,8 +244,7 @@ route('DELETE', '/api/contacts/:id', (b, p) => {
 route('POST', '/api/entities', (b) => {
   const isNew = !b.originalId;
   const e = books.saveEntity(b, b.originalId);
-  // A new sub-corporation gets its own corporate kit folders.
-  if (isNew) for (const f of ['Articles of Incorporation', 'Bylaws', 'Board Minutes', 'Resolutions', 'State Filings', 'IRS and Tax']) fs.mkdirSync(store.p('Corporate Kit', 'Sub-Corporations', fileSafe(e.name), f), { recursive: true });
+  ensureKit(e, isNew);
   return state();
 });
 route('DELETE', '/api/entities/:id', (b, p) => { books.deleteEntity(decodeURIComponent(p.id)); return state(); });
@@ -355,14 +375,15 @@ route('POST', '/api/kit/import', (b) => ({ imported: kit.importZip(Buffer.from(b
 route('POST', '/api/import/:kind', (b, p) => importCSV(p.kind, b.text));
 route('POST', '/api/restore', (b) => {
   const entries = readZip(Buffer.from(b.data, 'base64'));
-  const prefix = entries.every(e => e.name.startsWith(store.appFolder + '/')) ? store.appFolder + '/' : '';
+  // Backups name files from the top of the vault; older ones from inside the app folder.
+  const fromVault = entries.some(e => e.name.startsWith(store.appFolder + '/')) || entries.some(e => e.name.startsWith('~/'));
   fs.mkdirSync(store.p('Backups'), { recursive: true });
   fs.writeFileSync(store.p('Backups', `before-restore-${Date.now()}.zip`), backupZip());
   let n = 0;
   for (const e of entries) {
-    const rel = e.name.slice(prefix.length);
-    if (!rel || rel.split('/').some(s => s === '..')) continue;
-    const full = store.safe(rel);
+    const rel = e.name;
+    if (!rel || rel.endsWith('/') || rel.split('/').some(s => s === '..')) continue;
+    const full = fromVault ? store.safe('~/' + rel.replace(/^~\//, '')) : store.safe(rel);
     fs.mkdirSync(path.dirname(full), { recursive: true });
     fs.writeFileSync(full, e.data); n++;
   }

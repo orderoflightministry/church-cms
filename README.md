@@ -132,6 +132,29 @@ Vaults created by an earlier version are upgraded automatically the first time t
 
 Be careful editing journal lines by hand in Obsidian: the app trusts that each entry's debits equal its credits.
 
+### A vault organized in numbered sections
+
+If your vault already has numbered sections (`003. ENTITIES`, `004. CHURCH RECORDS`, `005. PEOPLE`, `006. OPERATIONS`), the app saves into them instead of making its own folder. You can also choose this under **Settings → Obsidian vault → Layout**.
+
+| Record | Where it goes |
+|---|---|
+| People and members | `005. PEOPLE/54. MEMBERS AND AFFILIATES` |
+| Officers and board members | `005. PEOPLE/53. OFFICERS AND BOARD MEMBERS` |
+| Invoices and bills | `006. OPERATIONS/67. INVOICES/Invoices` and `/Bills` |
+| Ministries and projects | `006. OPERATIONS/Projects` |
+| The church's chart of accounts, funds, giving, pledges, journal and tax filings | `004. CHURCH RECORDS/46. PERMITS, LICENSES AND TAXES` |
+| A new entity | `003. ENTITIES/<TYPE>/<NAME>`, with its note `<NAME>.md` beside the folder |
+| An entity's journal, tax filings and payroll | its accounting folder (`8. TAXES AND ACCOUNTING` for an LLC, corporation or sole proprietor; `6. REPORTING` for a trust; `6. ADMINISTRATION` for an association or order) |
+| An entity's inventory | its assets folder (`7. ASSETS AND RECORDS` for an LLC) |
+| Employee files | its contracts folder (`9. CONTRACTS AND AGREEMENTS` for an LLC) |
+| Kitchen SOPs, recipes, inventory management, waste log and portion controls | the `KITCHEN` folder of the one entity marked **Runs a kitchen** |
+| Kitchen permits, food safety cards and health inspections | that entity's permits folder (`6. MISC FORMS - PERMITS` for an LLC) |
+| Settings, compliance calendar, logos and backups | `006. OPERATIONS/DRMA` |
+
+A new entity's kit folders follow its type: LLC, corporation, sole proprietor, trust, association or order, or nonprofit. To use a folder you already have, put its path in **Folder in the vault** when you add the entity; missing kit folders are added and nothing there is moved. The Corporate Kit screen shows the church's kit (`004. CHURCH RECORDS`) and each entity's kit under its name.
+
+The folders are shared with your own notes, so the app only reads notes it wrote, which carry `drma: <kind of record>` in their properties. It never writes over a note it did not make; if a name is taken it adds a number. Backups include the app folder and every note the app keeps in the vault's sections.
+
 ## Email and phone links
 
 Clicking an email address opens a new message in whatever your computer uses for email links. To choose:
