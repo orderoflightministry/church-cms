@@ -30,6 +30,9 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 ### 2.1.1 · 2026-10-11
 
+**Changed**
+- The kitchen's screens moved off the main menu into Corporate Kit / Kitchen: the waste log opens in Waste Log, kitchen inventory in Inventory Management, and permit and certification reminders in Health Permits and Food Certification Cards. Waste still posts to the journal and lowers inventory. The main menu's inventory now covers the farm and other locations.
+
 **Fixed**
 - Tax worksheets now list every line of each IRS form, numbered and worded exactly as printed. Earlier worksheets skipped lines and grouped others. The account dropdowns offer every amount line on the form.
 

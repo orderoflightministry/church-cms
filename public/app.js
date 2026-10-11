@@ -103,11 +103,11 @@ function bindImageFields(root, nameFor) {
 const NAV = [
   ['dashboard', 'Dashboard'],
   ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['reports', 'Reports'],
-  ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['inventory', 'Kitchen and Farm Inventory'], ['waste', 'Kitchen Waste Log'], ['officers', 'Officers and Directors'],
+  ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['inventory', 'Farm and Other Inventory'], ['officers', 'Officers and Directors'],
   ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
 ];
-const NAV_ALIAS = { invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll' };
+const NAV_ALIAS = { waste: 'kit', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll' };
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
   const logo = logoImg(S.settings.logo);
@@ -128,7 +128,9 @@ async function render() {
   try { await view(...args); } catch (e) { $('#main').innerHTML = `<div class="panel bad">${esc(e.message)}</div>`; }
 }
 window.addEventListener('hashchange', render);
-const main = html => { $('#main').innerHTML = html; };
+// A screen can be drawn inside another one (the kitchen tools inside the Corporate Kit) by pointing mainTarget at a container.
+let mainTarget = null;
+const main = html => { (mainTarget || $('#main')).innerHTML = html; };
 
 // ---------- dashboard ----------
 views.dashboard = async () => {
@@ -145,8 +147,8 @@ views.dashboard = async () => {
     <div class="panel stat"><div class="label">Members</div><div class="value">${d.members}</div></div>
   </div>
   ${d.compliance.length ? `<div class="panel"><h2 style="margin-top:0">Compliance due soon <a href="#/compliance" style="font-size:13px;font-weight:400">Open the calendar</a></h2><table>${d.compliance.map(c => `<tr><td>${esc(c.title)}</td><td>${esc(c.next_due)}</td><td class="${c.days < 0 ? 'bad' : c.days <= 7 ? 'warn' : 'muted'}">${c.days < 0 ? `${-c.days} days overdue` : c.days === 0 ? 'Today' : `in ${c.days} days`}</td></tr>`).join('')}</table></div>` : ''}
-  ${d.waste.count ? `<div class="panel">Kitchen waste since ${esc(d.from)}: <strong>${money(d.waste.total)}</strong> across ${d.waste.count} ${d.waste.count === 1 ? 'entry' : 'entries'}. <a href="#/waste">Waste log</a></div>` : ''}
-  ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a></div>` : ''}
+  ${d.waste.count ? `<div class="panel">Kitchen waste since ${esc(d.from)}: <strong>${money(d.waste.total)}</strong> across ${d.waste.count} ${d.waste.count === 1 ? 'entry' : 'entries'}. <a href="#/kit/Kitchen%2FWaste%20Log">Waste log</a></div>` : ''}
+  ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a> · <a href="#/kit/Kitchen%2FInventory%20Management">Kitchen inventory</a></div>` : ''}
   <h2>Ministries and projects this year</h2>${RENDER.programs(d.programs)}
   <div class="grid">
     <div><h2>Funds</h2><table><tr><th>Fund</th><th>Restriction</th><th class="n">Balance</th></tr>
@@ -530,7 +532,7 @@ views.kit = async (folder) => {
       <a href="#/kit/" class="${kitFolder ? '' : 'on'}">All documents (${k.documents.length})</a>
       ${k.folders.map(f => `<a href="#/kit/${encodeURIComponent(f)}" class="${f === kitFolder ? 'on' : ''}" style="padding-left:${8 + 14 * (f.split('/').length - 1)}px">${esc(f.split('/').pop())} <span class="muted">(${k.documents.filter(d => d.folder === f).length})</span></a>`).join('')}</div>
       <div class="actions"><button class="small" onclick="kitAddFolder()">Add folder</button>${kitFolder ? `<button class="small" onclick="kitRenameFolder()">Rename</button><button class="small danger" onclick="kitDeleteFolder()">Delete</button>` : ''}</div></div>
-    <div><div class="panel row" id="kdrop"><label>Search<input id="kq" placeholder="Title, category, tag…"></label>
+    <div><div id="ktool"></div><div class="panel row" id="kdrop"><label>Search<input id="kq" placeholder="Title, category, tag…"></label>
       <label>Category for uploads<select id="kcat">${catOptions('', S.settings.document_categories || [])}</select></label>
       <div class="fit muted">Drop files here to upload into ${esc(kitFolder || 'the kit')}.</div></div>
     <div id="klist"></div></div></div>`);
@@ -544,6 +546,9 @@ views.kit = async (folder) => {
       : '<div class="panel muted">No documents here yet. Upload files, import a .zip, or create one from a template.</div>';
   };
   $('#kq').addEventListener('input', draw); draw();
+  // The kitchen's working screens live in its kit folders and keep posting to the books.
+  const tool = KITCHEN_TOOLS[kitFolder];
+  if (tool) { mainTarget = $('#ktool'); try { await tool(); } finally { mainTarget = null; } }
   const upload = async files => {
     for (const f of files) await act(async () => post('/api/kit/upload', { folder: kitFolder, filename: f.name, data: await fileB64(f), meta: { category: $('#kcat').value, date: S.today } }));
     toast(`Uploaded ${files.length} file${files.length === 1 ? '' : 's'}`); render();

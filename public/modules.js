@@ -334,11 +334,19 @@ function editEntity(id) {
 let invLocation = '';
 const IN_REASONS = ['received', 'purchased', 'harvested', 'donated in', 'produced'];
 const OUT_REASONS = ['used', 'served', 'sold', 'donated', 'spoiled'];
-views.inventory = async () => {
-  const items = await get('/api/inventory');
-  const locs = [...new Set([...chipList('inventory_locations'), ...items.map(i => i.location).filter(Boolean)])];
-  main(`<h1>Kitchen and Farm Inventory<span class="grow"></span><button onclick="window.print()">Print count sheet</button><button onclick="editWaste()">Record waste</button><button class="primary" onclick="editItem()">Add item</button></h1>
-    ${tabs('itabs', [['', 'All'], ...locs.map(l => [l, l])], invLocation)}
+// The kitchen's inventory is kept in Corporate Kit / Kitchen / Inventory Management; the main menu's
+// inventory covers the farm and everything else.
+const isKitchenItem = i => /^kitchen$/i.test(i.location || '') || i.program === 'kitchen';
+let invScope = '';
+views.inventory = async (scope) => {
+  invScope = scope === 'kitchen' ? 'kitchen' : '';
+  const kitchen = invScope === 'kitchen';
+  const all = await get('/api/inventory');
+  const items = all.filter(i => kitchen ? isKitchenItem(i) : !isKitchenItem(i));
+  const locs = kitchen ? [] : [...new Set([...chipList('inventory_locations'), ...items.map(i => i.location).filter(Boolean)])].filter(l => !/^kitchen$/i.test(l));
+  if (!locs.includes(invLocation)) invLocation = '';
+  main(`<h1>${kitchen ? 'Kitchen Inventory' : 'Farm and Other Inventory'}<span class="grow"></span><button onclick="window.print()">Print count sheet</button>${kitchen ? '<button onclick="editWaste()">Record waste</button>' : ''}<button class="primary" onclick="editItem()">Add item</button></h1>
+    ${kitchen ? '<p class="muted">Live counts for the kitchen. Recording waste here lowers the count and posts the loss to the journal.</p>' : `${tabs('itabs', [['', 'All'], ...locs.map(l => [l, l])], invLocation)}`}
     <div class="panel row no-print"><label>Search<input id="iq"></label><label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="ilow" style="width:auto"> Low stock only</label></div><div id="iout"></div>`);
   const draw = () => {
     const q = $('#iq').value.toLowerCase();
@@ -350,11 +358,11 @@ views.inventory = async () => {
       : '<p class="muted">No items here yet. Track pantry stock, kitchen supplies, seed, feed, harvests and anything else you count.</p>';
   };
   window.__items = items;
-  onTabs('itabs', k => { invLocation = k; draw(); });
+  if (!kitchen) onTabs('itabs', k => { invLocation = k; draw(); });
   $('#iq').addEventListener('input', draw); $('#ilow').addEventListener('input', draw); draw();
 };
 function editItem(id) {
-  const i = (window.__items || []).find(x => x.id === id) || { location: invLocation || chipList('inventory_locations')[0] || '', unit: 'each' };
+  const i = (window.__items || []).find(x => x.id === id) || { location: invScope === 'kitchen' ? 'Kitchen' : invLocation || chipList('inventory_locations').find(l => !/^kitchen$/i.test(l)) || '', program: invScope === 'kitchen' && S.programs.find(p => p.id === 'kitchen') ? 'kitchen' : '', unit: 'each' };
   modal(`<h1>${id ? esc(i.name) : 'Add inventory item'}</h1><form id="itf">
     <div class="row"><label>Item<input name="name" value="${esc(i.name)}" required></label><label>Location<input name="location" list="ilocs" value="${esc(i.location)}"><datalist id="ilocs">${chipList('inventory_locations').map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label>
       <label>Ministry or enterprise<select name="program">${programOptions(i.program)}</select></label></div>

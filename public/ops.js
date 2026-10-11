@@ -10,7 +10,7 @@ views.waste = async (id) => {
   const d = await get('/api/waste');
   if (id) return showWaste(d.entries.find(w => w.id === id));
   main(`<h1>Kitchen Waste Log<span class="grow"></span><a class="btn" href="/export/waste.csv">CSV</a><button onclick="window.print()">Print</button><button class="primary" onclick="editWaste()">Record waste</button></h1>
-    <p class="muted">Each entry posts to the journal: its value moves from kitchen food costs into Food Waste and Spoilage, so losses show on your reports. Pick an inventory item and the count goes down too. The notes live in Corporate Kit / Kitchen / Waste Log.</p>
+    <p class="muted">Each entry posts to the journal: its value moves from kitchen food costs into Food Waste and Spoilage, so losses show on your reports. Pick an inventory item and the count goes down too. Each entry is also saved as a note in this folder.</p>
     <div class="grid"><div class="panel stat"><div class="label">Total lost (all time)</div><div class="value">${money(d.summary.total)}</div></div>
       <div class="panel"><strong>By reason</strong>${d.summary.byReason.map(r => `<div class="row"><span>${esc(r.key)}</span><span class="n">${money(r.value)}</span></div>`).join('') || '<p class="muted">None yet</p>'}</div>
       <div class="panel"><strong>Top items</strong>${d.summary.byItem.slice(0, 5).map(r => `<div class="row"><span>${esc(r.key)}</span><span class="n">${money(r.value)}</span></div>`).join('') || '<p class="muted">None yet</p>'}</div></div>
@@ -19,10 +19,23 @@ views.waste = async (id) => {
       : '<p class="muted">Nothing recorded yet. Example: Wednesday you lost 6 lb of chicken worth $110. Record it here and the $110 is booked in the journal.</p>'}`);
 };
 
+// Kitchen screens shown inside their Corporate Kit / Kitchen folders. They post to the books as before.
+const KITCHEN_TOOLS = {
+  'Kitchen/Waste Log': () => views.waste(),
+  'Kitchen/Inventory Management': () => views.inventory('kitchen'),
+  'Kitchen/Health Permits and Food Certification Cards': async () => {
+    const rows = (await get('/api/compliance')).filter(c => c.active && /kitchen/i.test(c.area || ''));
+    main(`<h1>Kitchen Permits and Certifications<span class="grow"></span><a class="btn" href="#/compliance">Compliance Calendar</a></h1>
+      ${rows.length ? `<table><tr><th>Reminder</th><th>Next due</th><th></th></tr>${rows.map(c => `<tr><td>${esc(c.title)}<div class="muted" style="font-size:12px">${esc(c.notes)}</div></td><td>${esc(c.next_due)}${c.overdue.length ? ' <span class="pill void">overdue</span>' : ''}</td><td class="right"><a class="btn small" href="${googleCal(c)}" target="_blank">Google</a></td></tr>`).join('')}</table>`
+        : '<p class="muted">No kitchen reminders. Add them in the Compliance Calendar with the area Kitchen.</p>'}
+      <p class="muted">Keep copies of the health permit and each food handler or manager card in this folder.</p>`);
+  },
+};
+
 function showWaste(w) {
   if (!w) return main('<p class="bad">Waste record not found.</p>');
   const day = new Date(w.date + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'long', timeZone: 'UTC' });
-  main(`<h1><a href="#/waste">Waste Log</a> / ${esc(w.id)} ${pill(w.status)}<span class="grow"></span>
+  main(`<h1><a href="#/kit/Kitchen%2FWaste%20Log">Waste Log</a> / ${esc(w.id)} ${pill(w.status)}<span class="grow"></span>
     ${w.status !== 'void' ? `<button onclick="editWaste('${esc(w.id)}')">Edit</button><button class="danger" onclick="voidWaste('${esc(w.id)}')">Void</button>` : `<button class="danger" onclick="deleteWaste('${esc(w.id)}')">Delete</button>`}</h1>
     <div class="panel"><p style="font-size:16px">${esc(day)} ${esc(w.date)}: lost <strong>${w.qty} ${esc(w.unit)} of ${esc(w.item)}</strong> (${esc(w.reason)}). That equates to <strong>${money(w.value)}</strong>.</p>
       <table><tr><th>Debit</th><th>Credit</th><th class="n">Amount</th></tr><tr><td>${esc(acctName(w.expense_account))}</td><td>${esc(acctName(w.credit_account))}</td><td class="n">${money(w.value)}</td></tr></table>
@@ -56,7 +69,7 @@ async function editWaste(id) {
   f.onsubmit = async e => { e.preventDefault(); const r = await act(() => post('/api/waste', { ...form(f), originalId: id }), 'Recorded and posted'); closeModal(); location.hash = `#/waste/${encodeURIComponent(r.id)}`; render(); };
 }
 async function voidWaste(id) { if (!confirm(`Void ${id}? Its journal entry is reversed and any inventory count is restored.`)) return; await act(() => post(`/api/waste/${encodeURIComponent(id)}/void`), 'Voided'); render(); }
-async function deleteWaste(id) { if (!confirm(`Delete ${id}?`)) return; await act(() => api('DELETE', `/api/waste/${encodeURIComponent(id)}`), 'Deleted'); location.hash = '#/waste'; }
+async function deleteWaste(id) { if (!confirm(`Delete ${id}?`)) return; await act(() => api('DELETE', `/api/waste/${encodeURIComponent(id)}`), 'Deleted'); location.hash = '#/kit/Kitchen%2FWaste%20Log'; }
 
 // ---------- payroll ----------
 let payTab = 'runs';
@@ -175,7 +188,7 @@ views.tax = async () => {
   main(`<h1>Tax Filings<span class="grow"></span><button onclick="window.print()">Print</button><button class="primary" onclick="saveFiling()">Save to filing records</button></h1>
     <div class="panel row no-print"><label>Form<select id="tf">${d.forms.map(f => `<option value="${esc(f.form)}" ${f.form === taxState.form ? 'selected' : ''}>${esc(f.title)} (${f.lines} lines)</option>`).join('')}</select></label>
       <label class="fit">Tax year<select id="ty">${yearOptions(taxState.year)}</select></label>${hasEntities() ? `<label>Entity<select id="te">${entityOptions(taxState.entity || 'main')}</select></label>` : ''}
-      <label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="th" style="width:auto" ${taxState.hideEmpty ? 'checked' : ''}> Hide lines with no amount</label></div>
+      <label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="th" style="width:auto" ${taxState.hideEmpty ? 'checked' : ''}> Hide empty lines</label></div>
     <div id="tout"></div>
     <h2>Filing records</h2>${d.filings.length ? `<table><tr><th>Year</th><th>Form</th><th>Entity</th><th>Status</th><th>Filed</th><th>Confirmation</th><th>Snapshot</th></tr>
       ${d.filings.map(f => `<tr class="click" onclick='editFiling(${JSON.stringify(f.id)})'><td>${esc(f.year)}</td><td>${esc(f.form)}</td><td>${esc(entityName(f.entity))}</td><td>${pill(f.status)}</td><td>${esc(f.filed_date)}</td><td>${esc(f.confirmation)}</td><td class="muted">${esc(f.snapshot)}</td></tr>`).join('')}</table>`
@@ -186,26 +199,34 @@ views.tax = async () => {
     const sections = [...new Set(w.choices.map(c => c.section))];
     const lineSelect = (acct, cur) => `<select class="taxline" data-account="${esc(acct)}" style="width:auto;max-width:340px;font-size:11px;padding:1px 4px">
       <option value="">Default line</option>${sections.map(sec => `<optgroup label="${esc(sec)}">${w.choices.filter(c => c.section === sec).map(c => `<option value="${esc(c.id)}" ${c.id === cur ? 'selected' : ''}>Line ${esc(c.line)}: ${esc(c.label.length > 70 ? c.label.slice(0, 70) + '…' : c.label)}</option>`).join('')}</optgroup>`).join('')}</select>`;
-    const anyBs = w.lines.some(l => l.bs);
-    let section = '';
-    const input = (l, col) => `<input class="taxval no-print" data-line="${esc(l.id)}" data-col="${col}" value="${esc(col === 'begin' ? l.typed_begin : l.typed_value)}" placeholder="${l.kind === 't' ? 'Override' : 'Type'}" style="width:90px;font-size:12px;padding:2px 4px;margin-left:6px">`;
-    const rows = w.lines.filter(l => !taxState.hideEmpty || l.kind === 'x' ? true : Number(l.amount) || Number(l.begin) || l.typed).map(l => {
-      const head = l.section !== section ? `<tr><th colspan="${anyBs ? 4 : 3}" style="background:var(--bg)">${esc(section = l.section)}</th></tr>` : '';
-      let amount;
-      if (l.kind === 'r') amount = '<span class="muted">Reserved</span>';
-      else if (l.kind === 'x') amount = l.options ? `<select class="taxtext" data-line="${esc(l.id)}" style="width:auto;font-size:12px"><option value="">—</option>${l.options.map(o => `<option ${o === l.text ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
-        : `<input class="taxtext" data-line="${esc(l.id)}" value="${esc(l.text)}" style="font-size:12px;padding:2px 4px">`;
-      else amount = `<span class="${l.typed ? 'typed' : ''}">${money(l.amount)}</span>${input(l, 'end')}`;
-      const begin = anyBs ? `<td class="n">${l.bs && l.kind !== 'x' ? `${money(l.begin)}${input(l, 'begin')}` : ''}</td>` : '';
-      const accts = l.accounts.length ? `<div class="no-print">${l.accounts.map(a => `<div class="muted" style="font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${esc(a.name)}: ${money(a.amount)} ${lineSelect(a.id, a.override ? l.id : '')}${a.override ? '<span title="You chose this line">✎</span>' : ''}</div>`).join('')}</div>` : '';
-      return `${head}<tr class="${l.kind === 't' ? 'total' : ''}"><td style="white-space:nowrap">${esc(l.line)}</td><td>${esc(l.label)}${l.memo ? ' <span class="muted">(not added into totals)</span>' : ''}${l.hint ? `<div class="muted" style="font-size:12px">${esc(l.hint)}</div>` : ''}${accts}</td>${begin}<td class="n" style="white-space:nowrap">${amount}</td></tr>`;
+    // One table per part, with that part's own columns (amount columns and written-entry columns).
+    const cell = (l, c, text) => text
+      ? `<input class="taxcol" data-line="${esc(l.id)}" data-col="${esc(c)}" value="${esc(l.textCols[c] || '')}" style="font-size:12px;padding:2px 4px;min-width:90px">`
+      : `<span class="${c in l.typedCols ? 'typed' : ''}">${money(l.values[c])}</span><input class="taxval no-print" data-line="${esc(l.id)}" data-col="${esc(c)}" value="${esc(l.typedCols[c] ?? '')}" placeholder="${l.kind === 't' ? 'Override' : 'Type'}" style="width:90px;font-size:12px;padding:2px 4px;margin-left:6px">`;
+    const answer = l => l.options ? `<select class="taxtext" data-line="${esc(l.id)}" style="width:auto;font-size:12px"><option value="">—</option>${l.options.map(o => `<option ${o === l.text ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+      : `<input class="taxtext" data-line="${esc(l.id)}" value="${esc(l.text)}" placeholder="${esc(l.ask || '')}" style="font-size:12px;padding:2px 4px;min-width:200px">`;
+    const filled = l => l.text || Object.values(l.textCols).some(Boolean) || l.typed || Object.values(l.values).some(v => Number(v));
+    const parts = w.sections.map(sec => {
+      const lines = w.lines.filter(l => l.section === sec.title && (!taxState.hideEmpty || filled(l)));
+      if (!lines.length) return '';
+      const rows = lines.map(l => {
+        const accts = l.accounts.length ? `<div class="no-print">${l.accounts.map(a => `<div class="muted" style="font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${esc(a.name)}: ${money(a.amount)} ${lineSelect(a.id, a.override ? l.id : '')}${a.override ? '<span title="You chose this line">✎</span>' : ''}</div>`).join('')}</div>` : '';
+        const extra = l.kind !== 'x' && (l.options || l.ask) ? `<div style="margin-top:3px">${answer(l)}</div>` : '';
+        let cells;
+        if (l.kind === 'r') cells = `<td class="n" colspan="${sec.cols.length}"><span class="muted">Reserved</span></td>`;
+        else if (l.kind === 'x') cells = `<td colspan="${sec.cols.length}" style="text-align:right">${answer(l)}</td>`;
+        else cells = sec.cols.map(c => `<td class="n" style="white-space:nowrap">${l.cols.includes(c.key) ? cell(l, c.key, c.text) : ''}</td>`).join('');
+        return `<tr class="${l.kind === 't' ? 'total' : ''}"><td style="white-space:nowrap">${esc(l.line)}</td><td>${esc(l.label)}${l.memo ? ' <span class="muted">(not added into totals)</span>' : ''}${l.hint ? `<div class="muted" style="font-size:12px">${esc(l.hint)}</div>` : ''}${extra}${accts}</td>${cells}</tr>`;
+      }).join('');
+      return `<h3>${esc(sec.title)}</h3><div style="overflow-x:auto"><table><tr><th style="width:70px">Line</th><th>Description</th>${sec.cols.map(c => `<th class="n">${esc(c.label)}</th>`).join('')}</tr>${rows}</table></div>`;
     }).join('');
     $('#tout').innerHTML = `<div class="doc-head"><div><div class="doc-title">${esc(w.title)}</div><div>${esc(w.organization)}${w.ein ? ' · EIN ' + esc(w.ein) : ''}</div><div class="muted">Tax year ${esc(w.year)} · line numbers and wording from the ${esc(w.formYear)} IRS form</div></div></div>
-      <p class="muted">${esc(w.note)} Every line of each part shown is listed in the form's order. Amounts come from the accounts mapped to each line; move an account with its dropdown, or type a figure on any line to use it instead (clear it to go back). Totals follow the form's own arithmetic. Have a tax professional review before filing.</p>
-      <table><tr><th style="width:70px">Line</th><th>Description</th>${anyBs ? '<th class="n">Beginning of year</th>' : ''}<th class="n">${anyBs ? 'End of year / amount' : 'Amount'}</th></tr>${rows}</table>`;
+      <p class="muted">${esc(w.note)} Every line of each part is listed in the form's order, with the form's own columns. Amounts come from the accounts mapped to each line; move an account with its dropdown, or type a figure in any column to use it instead (clear it to go back). Totals follow the form's own arithmetic. Have a tax professional review before filing.</p>
+      ${parts || '<p class="muted">No lines have figures or answers yet.</p>'}`;
     $$('.taxline').forEach(s => s.onchange = async () => { await act(() => post('/api/tax/line', { form: taxState.form, account: s.dataset.account, line: s.value }), 'Line updated'); go(); });
-    const entry = async (line, data) => { await act(() => post('/api/tax/entry', { form: taxState.form, year: taxState.year, entity: taxState.entity || 'main', line, ...data }), 'Saved'); go(); };
-    $$('.taxval').forEach(i => i.onchange = () => entry(i.dataset.line, i.dataset.col === 'begin' ? { begin: i.value, value: (w.lines.find(l => l.id === i.dataset.line) || {}).typed_value } : { value: i.value, begin: (w.lines.find(l => l.id === i.dataset.line) || {}).typed_begin }));
+    const entry = async (line, data) => { const y = scrollY; await act(() => post('/api/tax/entry', { form: taxState.form, year: taxState.year, entity: taxState.entity || 'main', line, ...data }), 'Saved'); await go(); scrollTo(0, y); };
+    $$('.taxval').forEach(i => i.onchange = () => entry(i.dataset.line, { col: i.dataset.col, value: i.value }));
+    $$('.taxcol').forEach(i => i.onchange = () => entry(i.dataset.line, { col: i.dataset.col, text: i.value }));
     $$('.taxtext').forEach(i => i.onchange = () => entry(i.dataset.line, { text: i.value }));
   };
   ['#tf', '#ty', '#te', '#th'].forEach(s => { if ($(s)) $(s).onchange = go; }); go();

@@ -51,10 +51,10 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 **Sub-corporations**
 - Add LLCs, auxiliaries, schools or DBAs with their own corporate logo, legal name, EIN, contact person, email, phone and address. Every transaction line belongs to an entity, each entity's books must balance on their own (use Due From 1300 and Due To 2400 between entities), and every report runs for one entity or consolidated. Invoices print with the issuing entity's letterhead. Each new entity gets its own corporate kit folders.
 
-**Kitchen and farm inventory**
-- Items by location with units, cost, reorder level and a full history of what came in (received, purchased, harvested, donated) and went out (used, served, sold, donated, spoiled). Physical counts, low-stock alerts on the dashboard and a printable count sheet.
+**Inventory**
+- Farm and other inventory is on the main menu; the kitchen's inventory is in Corporate Kit / Kitchen / Inventory Management. Items by location with units, cost, reorder level and a full history of what came in (received, purchased, harvested, donated) and went out (used, served, sold, donated, spoiled). Physical counts, low-stock alerts on the dashboard and a printable count sheet.
 
-**Kitchen waste log**
+**Kitchen waste log** (in Corporate Kit / Kitchen / Waste Log)
 - Record what was lost: "Wednesday we lost 6 lb of chicken, worth $110." Saving it posts a journal entry that moves the $110 from Kitchen Food and Supplies (5500) to Food Waste and Spoilage (5530), so the loss shows on your reports. Pick an inventory item and its count goes down as spoiled. Voiding reverses both. Totals by reason and item; the accounts are set in Settings.
 
 **Payroll** (modeled on the payroll tab at redressright.me/GAAP.html, built into the ledger)
@@ -84,7 +84,7 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 **Corporate kit**
 - Upload any file (PDF, Word, images) by button or drag and drop. Each file gets a companion note with title, category, date, tags and description that embeds the file, so Obsidian previews it.
 - Create Board Meeting Minutes, Board Resolutions, an Officers and Directors roster or a Conflict of Interest statement from templates as Markdown notes.
-- A Kitchen folder with SOPs, Recipes, Inventory Management, Waste Log, Portion Controls, and Health Permits and Food Certification Cards, plus templates for an SOP, a recipe card with costing, a portion control chart, an inventory count sheet and a permit or certification record.
+- A Kitchen folder with SOPs, Recipes, Inventory Management, Waste Log, Portion Controls, and Health Permits and Food Certification Cards. The kitchen's working screens open inside their folders: the waste log in Waste Log, live kitchen counts in Inventory Management, and the permit and certification reminders in Health Permits and Food Certification Cards. They post to the books exactly as before. The folder also has templates for an SOP, a recipe card with costing, a portion control chart, an inventory count sheet and a permit or certification record.
 - Export the whole kit or one folder as a .zip with a CSV index. Import a .zip to bring a kit in.
 
 **Import and export**
