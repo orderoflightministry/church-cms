@@ -65,7 +65,8 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 - Pay runs work out gross pay, Social Security and Medicare (with the wage base and Additional Medicare), federal and state withholding, and net pay. Ministers get no FICA withholding and their housing allowance is tracked separately. Posting books wages, employer taxes, payroll liabilities and net pay in one journal entry.
 - Quarterly Form 941 worksheet, year-end W-2 worksheet and 1099-NEC worksheet with the reporting threshold.
 
-**Tax filings** (modeled on the tax filing tab at redressright.me/GAAP.html)
+**Tax filings** (copied from the tax filing tab at redressright.me/GAAP.html)
+- The GAAP tab's seven filing forms, as on her page: Form 1120 (consolidated, with subsidiaries), 990/990-EZ, 1041 (with beneficiaries), 1041-ES and 1040-ES (quarterly schedules), 1040 and Schedule C (with home office). Calculate, Save Filing and Export Data work as on her page; saved filings are kept in Tax Filings/Saved Filings. Fill from the books puts the ledger's figures for a year and entity into the 1120, 990, 1041 and Schedule C fields.
 - Form 990, 990-EZ, 990-T with Schedule A (unrelated business income from the kitchen and farm), 1120 (for-profit subsidiaries), 1041, 1041-ES, 1040, 1040-ES and Schedule C worksheets built from your ledger for any year and entity. Every part, schedule, question and column of each form appears, numbered and worded as printed on the IRS form: for example the 990's Parts I through XII with Part VIII and IX columns (A) through (D), the 1120's Schedules C, J, K, L, M-1 and M-2, the 1041's Schedules A, B, G, I and J, and the 1040's Schedules 1, 2, 3, A, B, D, SE and 8812. Schedule totals flow to the page-1 lines the form names. Net assets on the 990 balance sheet split between with and without donor restrictions by fund. Each account goes to a form line by default and you can move any account to any amount line. You can type or override any figure, including beginning-of-year balances; typed figures are saved in Tax Filings/Worksheets.
 - Save a dated copy to the Tax Filings folder and track prepared, filed and accepted status with the confirmation number. Worksheets are for you or your tax preparer to review; they are not filed returns.
 
@@ -115,6 +116,7 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
   Bills/
   Payroll/Employees/  Payroll/Runs/2026/PR-0001.md
   Tax Filings/2026/       saved tax worksheets and filing status
+  Tax Filings/Saved Filings/  filings saved from the GAAP filing forms
   Compliance/             one note per reminder
   Reports/                saved reports
   Corporate Kit/<folders>/
@@ -162,7 +164,7 @@ No build step and no dependencies: plain Node.js on the server and plain JavaScr
 | `lib/store.js` | Reads and writes vault notes |
 | `lib/seed.js` | Starter content for a new vault and upgrades for older vaults |
 | `lib/yaml.js`, `lib/zip.js` | Small YAML and ZIP helpers |
-| `public/` | The browser app (`app.js` core screens, `modules.js` church operations screens, `ops.js` waste, payroll, tax and compliance screens) |
+| `public/` | The browser app (`app.js` core screens, `modules.js` church operations screens, `ops.js` waste, payroll, tax and compliance screens, `gaap-filings.html`/`.js`/`.css` the filing forms copied from the GAAP tab) |
 | `public/assets/drma-logo.png` | The DRMA™ app icon |
 | `docs/drma-logo-crown.png` | The DRMA™ crown logo used in these documents |
 

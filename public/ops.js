@@ -183,16 +183,25 @@ async function runAct(id, what) {
 // the ledger accounts mapped to them, or from a figure typed on the line. Totals follow the form.
 let taxState = { form: '990', year: '', entity: '', hideEmpty: false };
 views.tax = async () => {
-  const d = await get('/api/tax');
+  const [d, gaapHtml] = await Promise.all([get('/api/tax'), fetch('/gaap-filings.html').then(r => r.text())]);
   taxState.year ||= String(Number(yearNow()) - 1);
-  main(`<h1>Tax Filings<span class="grow"></span><button onclick="window.print()">Print</button><button class="primary" onclick="saveFiling()">Save to filing records</button></h1>
+  const pickers = `<label class="fit">Tax year<select id="ty">${yearOptions(taxState.year)}</select></label>${hasEntities() ? `<label>Entity<select id="te">${entityOptions(taxState.entity || 'main')}</select></label>` : ''}`;
+  // The seven filing forms copied from redressright.me/GAAP.html come first, exactly as on her page.
+  // The every-line IRS worksheet and the filing records follow underneath.
+  main(`<h1>Tax Filings<span class="grow"></span><button onclick="window.print()">Print</button></h1>
+    <div class="panel row no-print">${pickers}<button style="flex:0 0 auto;align-self:flex-end;margin-bottom:10px" onclick="gaapFillFromBooks()">Fill from the books</button>
+      <span class="muted" style="align-self:flex-end;margin-bottom:14px;font-size:12px">Choose a form below, then fill it with the ledger's figures for this year${hasEntities() ? ' and entity' : ''}.</span></div>
+    ${gaapHtml}
+    <details id="taxws" ${taxState.wsOpen ? 'open' : ''}><summary><h2 style="display:inline">Every IRS line (worksheet)</h2></summary>
+    <div style="margin:10px 0"><button class="primary" onclick="saveTaxRecord()">Save to filing records</button></div>
     <div class="panel row no-print"><label>Form<select id="tf">${d.forms.map(f => `<option value="${esc(f.form)}" ${f.form === taxState.form ? 'selected' : ''}>${esc(f.title)} (${f.lines} lines)</option>`).join('')}</select></label>
-      <label class="fit">Tax year<select id="ty">${yearOptions(taxState.year)}</select></label>${hasEntities() ? `<label>Entity<select id="te">${entityOptions(taxState.entity || 'main')}</select></label>` : ''}
       <label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="th" style="width:auto" ${taxState.hideEmpty ? 'checked' : ''}> Hide empty lines</label></div>
     <div id="tout"></div>
     <h2>Filing records</h2>${d.filings.length ? `<table><tr><th>Year</th><th>Form</th><th>Entity</th><th>Status</th><th>Filed</th><th>Confirmation</th><th>Snapshot</th></tr>
-      ${d.filings.map(f => `<tr class="click" onclick='editFiling(${JSON.stringify(f.id)})'><td>${esc(f.year)}</td><td>${esc(f.form)}</td><td>${esc(entityName(f.entity))}</td><td>${pill(f.status)}</td><td>${esc(f.filed_date)}</td><td>${esc(f.confirmation)}</td><td class="muted">${esc(f.snapshot)}</td></tr>`).join('')}</table>`
-      : '<p class="muted">None yet. Save a worksheet to keep a dated copy in the vault and track when it was filed.</p>'}`);
+      ${d.filings.map(f => `<tr class="click" onclick='editTaxRecord(${JSON.stringify(f.id)})'><td>${esc(f.year)}</td><td>${esc(f.form)}</td><td>${esc(entityName(f.entity))}</td><td>${pill(f.status)}</td><td>${esc(f.filed_date)}</td><td>${esc(f.confirmation)}</td><td class="muted">${esc(f.snapshot)}</td></tr>`).join('')}</table>`
+      : '<p class="muted">None yet. Save a worksheet to keep a dated copy in the vault and track when it was filed.</p>'}</details>`);
+  $('#taxws').ontoggle = () => { taxState.wsOpen = $('#taxws').open; };
+  updateFilingsList();
   const go = async () => {
     Object.assign(taxState, { form: $('#tf').value, year: $('#ty').value, entity: $('#te')?.value || '', hideEmpty: $('#th').checked });
     const w = await get(`/api/tax/${encodeURIComponent(taxState.form)}?year=${taxState.year}&entity=${encodeURIComponent(taxState.entity)}`);
@@ -234,11 +243,11 @@ views.tax = async () => {
   };
   ['#tf', '#ty', '#te', '#th'].forEach(s => { if ($(s)) $(s).onchange = go; }); go();
 };
-async function saveFiling() {
+async function saveTaxRecord() {
   const r = await act(() => post('/api/tax/filings', { form: taxState.form, year: taxState.year, entity: taxState.entity || 'main' }), 'Saved to Tax Filings in the vault');
-  editFiling(r.id);
+  editTaxRecord(r.id);
 }
-async function editFiling(id) {
+async function editTaxRecord(id) {
   const f = (await get('/api/tax')).filings.find(x => x.id === id);
   if (!f) return;
   modal(`<h1>${esc(f.year)} ${esc(f.form)}: ${esc(entityName(f.entity))}</h1><form id="ff">

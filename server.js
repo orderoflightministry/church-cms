@@ -331,6 +331,10 @@ route('GET', '/api/tax/:form', (b, p, q) => ops.taxWorksheet(decodeURIComponent(
 route('POST', '/api/tax/line', (b) => ops.setTaxLine(b.form, b.account, b.line));
 route('POST', '/api/tax/entry', (b) => ops.setTaxEntry(b));
 route('POST', '/api/tax/filings', (b) => ops.saveFiling(b));
+route('GET', '/api/gaap-filings', () => ops.gaapFilings());
+route('POST', '/api/gaap-filings', (b) => ops.saveGaapFiling(b));
+route('DELETE', '/api/gaap-filings/:id', (b, p) => ops.deleteGaapFiling(decodeURIComponent(p.id)));
+route('GET', '/api/gaap-filings/books', (b, p, q) => ops.gaapBooks(q.get('form'), q.get('year') || today().slice(0, 4), q.get('entity') || undefined));
 
 // ---------- compliance calendar ----------
 route('GET', '/api/compliance', () => ops.compliance());
