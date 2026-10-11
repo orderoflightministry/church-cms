@@ -12,7 +12,7 @@ const personOptions = (sel, blank = 'Choose…') => `<option value="">${blank}</
 views.people = async () => {
   main(`<h1>People<span class="grow"></span><button onclick="window.print()">Print directory</button><button class="primary" onclick="editPerson()">Add person or organization</button></h1>
     <div class="panel row no-print">
-      <label>Search<input id="pq" placeholder="Name, email, phone, household…"></label>
+      <label>Search<input id="pq" placeholder="Name, Member ID, email, phone, household…"></label>
       <label>Type<select id="pk"><option value="">All types</option>${PERSON_KINDS.map(k => `<option>${k}</option>`).join('')}</select></label>
       <label>Membership<select id="ps"><option value="">Any status</option>${chipList('membership_statuses').map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
       <label>Serves in<select id="pp">${programOptions('', 'Any ministry')}</select></label>
@@ -21,10 +21,10 @@ views.people = async () => {
   const draw = () => {
     const q = $('#pq').value.toLowerCase(), k = $('#pk').value, st = $('#ps').value, pr = $('#pp').value;
     const rows = S.contacts.filter(c => (!k || c.kind === k) && (!st || c.membership_status === st) && (!pr || (c.programs || []).includes(pr))
-      && (!q || [c.name, c.email, c.phone, c.household, c.envelope, c.roles].join(' ').toLowerCase().includes(q)));
-    const row = c => `<tr class="click" onclick="location.hash='#/person/${encodeURIComponent(c.id)}'"><td>${esc(c.name)}</td><td>${esc(c.kind)}</td><td>${esc(c.membership_status)}</td><td>${esc(c.household)}</td>
-      <td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td class="muted">${(c.programs || []).map(programName).map(esc).join(', ')}</td></tr>`;
-    const head = '<tr><th>Name</th><th>Type</th><th>Membership</th><th>Household</th><th>Email</th><th>Phone</th><th>Serves in</th></tr>';
+      && (!q || [c.name, c.member_id, c.email, c.phone, c.mobile, c.household, c.envelope, c.roles].join(' ').toLowerCase().includes(q)));
+    const row = c => `<tr class="click" onclick="location.hash='#/person/${encodeURIComponent(c.id)}'"><td class="who">${avatar(c.photo, c.name, 32)}${esc(c.name)}</td><td>${esc(c.member_id)}</td><td>${esc(c.kind)}</td><td>${esc(c.membership_status)}</td><td>${esc(c.household)}</td>
+      <td>${mailLink(c.email)}</td><td>${telLink(c.phone || c.mobile)}</td><td class="muted">${(c.programs || []).map(programName).map(esc).join(', ')}</td></tr>`;
+    const head = '<tr><th>Name</th><th>Member ID</th><th>Type</th><th>Membership</th><th>Household</th><th>Email</th><th>Phone</th><th>Serves in</th></tr>';
     if (!rows.length) return $('#plist').innerHTML = '<p class="muted">No one matches.</p>';
     if ($('#ph').checked) {
       const groups = {};
@@ -40,15 +40,19 @@ function editPerson(id) {
   const c = S.contacts.find(x => x.id === id) || { kind: 'member', programs: [] };
   const f = (k, l, t = 'text') => `<label>${l}<input type="${t}" name="${k}" value="${esc(c[k])}"></label>`;
   modal(`<h1>${id ? esc(c.name) : 'Add person or organization'}</h1><form id="pf">
-    <div class="row">${f('name', 'Full name')}<label>Type<select name="kind">${PERSON_KINDS.map(k => `<option ${k === c.kind ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+    ${imageField('photo', c.photo, 'Headshot')}
+    <div class="row">${f('name', 'Full name')}${f('member_id', 'Member ID')}<label>Type<select name="kind">${PERSON_KINDS.map(k => `<option ${k === c.kind ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
       <label>Membership<select name="membership_status"><option value="">—</option>${chipList('membership_statuses').map(x => `<option ${x === c.membership_status ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div>
-    <div class="row">${f('household', 'Household')}${f('envelope', 'Giving envelope no.')}${f('email', 'Email', 'email')}${f('phone', 'Phone')}</div>
+    <div class="row">${f('household', 'Household')}${f('envelope', 'Giving envelope no.')}</div>
+    <div class="row">${f('email', 'Email', 'email')}${f('phone', 'Phone')}${f('mobile', 'Mobile')}</div>
+    <p class="muted" style="margin-top:-6px">Leave Member ID blank to assign the next number automatically. Vendors, customers and organizations don't get one.</p>
     <label>Address<textarea name="address">${esc(c.address)}</textarea></label>
     <div class="row">${f('member_since', 'Member since', 'date')}${f('baptism_date', 'Baptism date', 'date')}${f('birthday', 'Birthday', 'date')}</div>
     ${f('roles', 'Roles and gifts (usher, choir, cook…)')}
     <label>Serves in</label><div class="chips">${S.programs.map(p => `<label style="display:inline-flex;gap:4px;align-items:center;margin:0 12px 6px 0;color:var(--text)"><input type="checkbox" name="programs" value="${esc(p.id)}" style="width:auto" ${(c.programs || []).includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('')}</div>
     <label>Notes<textarea name="notes">${esc(c.notes)}</textarea></label>
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="pdel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  bindImageFields($('#pf'), () => $('#pf [name=name]').value);
   $('#pf').onsubmit = async e => {
     e.preventDefault();
     const v = form($('#pf')); v.programs = $$('#pf [name=programs]:checked').map(i => i.value);
@@ -65,9 +69,9 @@ views.person = async id => {
   const docs = [...invoices.map(d => ({ ...d, kind: 'invoice' })), ...bills.map(d => ({ ...d, kind: 'bill' }))].filter(d => d.contact === id);
   const line = (l, v) => v ? `<div><span class="muted">${l}:</span> ${v}</div>` : '';
   main(`<h1><a href="#/people">People</a> / ${esc(c.name)}<span class="grow"></span><button onclick="editPerson('${esc(id)}')">Edit</button></h1>
-    <div class="grid"><div class="panel">
+    <div class="grid"><div class="panel"><div class="profile">${avatar(c.photo, c.name, 96)}<div><div class="profile-name">${esc(c.name)}</div>${c.member_id ? `<div class="muted">Member ID ${esc(c.member_id)}</div>` : ''}</div></div>
       ${line('Type', esc(c.kind))}${line('Membership', esc(c.membership_status))}${line('Household', esc(c.household))}${line('Envelope', esc(c.envelope))}
-      ${line('Email', esc(c.email))}${line('Phone', esc(c.phone))}${line('Address', esc(c.address).replace(/\n/g, '<br>'))}
+      ${line('Email', mailLink(c.email))}${line('Phone', telLink(c.phone))}${line('Mobile', telLink(c.mobile))}${line('Address', esc(c.address).replace(/\n/g, '<br>'))}
       ${line('Member since', esc(c.member_since))}${line('Baptized', esc(c.baptism_date))}${line('Birthday', esc(c.birthday))}${line('Roles', esc(c.roles))}
       ${line('Serves in', (c.programs || []).map(p => `<a href="#/program/${encodeURIComponent(p)}">${esc(programName(p))}</a>`).join(', '))}
       ${c.notes ? `<p style="white-space:pre-wrap">${esc(c.notes)}</p>` : ''}</div>
@@ -276,18 +280,22 @@ views.officers = async () => {
   const ents = ['main', ...S.entities.map(e => e.id)].filter(e => e === 'main' || rows.some(o => o.entity === e));
   main(`<h1>Officers and Directors<span class="grow"></span><button onclick="showPastOfficers=!showPastOfficers;render()">${showPastOfficers ? 'Current only' : 'Show past terms'}</button><button onclick="window.print()">Print</button><button class="primary" onclick="editOfficer()">Add</button></h1>
     ${ents.map(e => { const r = rows.filter(o => o.entity === e); return `<h2>${esc(entityName(e))} <button class="small no-print" onclick="rosterToKit('${esc(e)}')">Save roster to corporate kit</button></h2>
-      ${r.length ? `<table><tr><th>Body</th><th>Office</th><th>Name</th><th>Term</th><th>Elected or appointed by</th></tr>${r.map(o => `<tr class="click ${o.current ? '' : 'void'}" onclick='editOfficer(${JSON.stringify(o.id)})'><td>${esc(o.body)}</td><td>${esc(o.title)}</td><td>${o.person ? `<a href="#/person/${encodeURIComponent(o.person)}" onclick="event.stopPropagation()">${esc(o.display)}</a>` : esc(o.display)}</td><td>${esc(o.term_start)} – ${esc(o.term_end || 'present')}</td><td>${esc(o.resolution)}</td></tr>`).join('')}</table>` : '<p class="muted">No one recorded.</p>'}`; }).join('')}`);
+      ${r.length ? `<table><tr><th>Body</th><th>Office</th><th>Name</th><th>Member ID</th><th>Email</th><th>Phone</th><th>Term</th><th>Elected or appointed by</th></tr>${r.map(o => `<tr class="click ${o.current ? '' : 'void'}" onclick='editOfficer(${JSON.stringify(o.id)})'><td>${esc(o.body)}</td><td>${esc(o.title)}</td><td class="who">${avatar(o.photo_shown, o.display, 32)}${o.person ? `<a href="#/person/${encodeURIComponent(o.person)}" onclick="event.stopPropagation()">${esc(o.display)}</a>` : esc(o.display)}</td><td>${esc(o.member_id_shown)}</td><td>${mailLink(o.email_shown)}</td><td>${telLink(o.phone_shown)}</td><td>${esc(o.term_start)} – ${esc(o.term_end || 'present')}</td><td>${esc(o.resolution)}</td></tr>`).join('')}</table>` : '<p class="muted">No one recorded.</p>'}`; }).join('')}`);
 };
 async function editOfficer(id) {
   const o = id ? (await get('/api/officers')).find(x => x.id === id) : { body: chipList('officer_bodies')[0] || 'Board of Directors', entity: 'main', term_start: S.today };
   modal(`<h1>${id ? esc(o.title + ': ' + o.display) : 'Add officer, director or leader'}</h1><form id="of">
     <div class="row"><label>Person<select name="person">${personOptions(o.person, 'Not in People (type a name)')}</select></label><label>…or name<input name="name" value="${esc(o.person ? '' : o.name)}"></label></div>
+    ${imageField('photo', o.photo, 'Headshot')}
+    <div class="row"><label>Member ID<input name="member_id" value="${esc(o.member_id)}" placeholder="${esc(o.person ? (S.contacts.find(c => c.id === o.person)?.member_id || '') : 'Assigned automatically')}"></label><label>Email<input type="email" name="email" value="${esc(o.email)}"></label><label>Phone<input name="phone" value="${esc(o.phone)}"></label></div>
+    <p class="muted" style="margin-top:-6px">For someone in People, leave these blank to use their headshot, Member ID, email and phone from People.</p>
     <div class="row"><label>Office or position<input name="title" value="${esc(o.title)}" list="titles" required placeholder="President, Secretary, Treasurer, Elder…"><datalist id="titles">${['President', 'Vice President', 'Secretary', 'Treasurer', 'Chair', 'Director', 'Senior Pastor', 'Elder', 'Deacon', 'Trustee', 'Registered Agent', 'Manager'].map(x => `<option>${x}</option>`).join('')}</datalist></label>
       <label>Body<select name="body">${chipList('officer_bodies').map(x => `<option ${x === o.body ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
       ${hasEntities() ? `<label>Entity<select name="entity">${entityOptions(o.entity)}</select></label>` : ''}</div>
     <div class="row"><label>Term start<input type="date" name="term_start" value="${esc(o.term_start)}"></label><label>Term end<input type="date" name="term_end" value="${esc(o.term_end)}"></label><label>Elected or appointed by<input name="resolution" value="${esc(o.resolution)}" placeholder="e.g. Annual meeting 2026-01-12, Resolution 2026-03"></label></div>
     <label>Notes<textarea name="notes">${esc(o.notes)}</textarea></label>
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="odel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  bindImageFields($('#of'), () => $('#of [name=name]').value || $('#of [name=person]').selectedOptions[0]?.text || 'officer');
   $('#of').onsubmit = async e => { e.preventDefault(); await act(() => post('/api/officers', { ...form($('#of')), originalId: id }), 'Saved'); render(); };
   if (id) $('#odel').onclick = async () => { if (confirm('Delete this record? To end a term, set the term end date instead.')) { await act(() => api('DELETE', `/api/officers/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
 }
@@ -299,23 +307,25 @@ views.entities = async () => {
   const a = await get(`/api/reports/activities?from=${yr}-01-01&to=${S.today}`);
   main(`<h1>Sub-Corporations<span class="grow"></span><button class="primary" onclick="editEntity()">Add sub-corporation</button></h1>
     <p class="muted">Each sub-corporation (an LLC, auxiliary, school, farm or DBA) keeps its own balanced books inside the same ledger. Choose it on journal lines, giving, invoices and bills, then run any report for one entity or consolidated. Transactions between entities use the Due From (1300) and Due To (2400) accounts. Each one also gets its own corporate kit folder.</p>
-    <table><tr><th>Name</th><th>Legal name</th><th>Type</th><th>EIN</th><th>State</th><th>Parent</th><th class="n">Net ${yr}</th></tr>
-    <tr><td><strong>${esc(S.settings.name)}</strong></td><td>${esc(S.settings.legal_name)}</td><td class="muted">Parent organization</td><td>${esc(S.settings.ein)}</td><td></td><td></td><td class="n">${money((a.byEntity.find(x => x.id === 'main') || {}).change)}</td></tr>
-    ${S.entities.map(e => `<tr class="click ${e.active ? '' : 'void'}" onclick="editEntity('${esc(e.id)}')"><td>${esc(e.name)}</td><td>${esc(e.legal_name)}</td><td>${esc(e.kind)}</td><td>${esc(e.ein)}</td><td>${esc(e.state)}</td><td>${esc(entityName(e.parent))}</td><td class="n">${money((a.byEntity.find(x => x.id === e.id) || {}).change)}</td></tr>`).join('')}</table>
+    <table><tr><th>Name</th><th>Legal name</th><th>Type</th><th>EIN</th><th>State</th><th>Email</th><th>Phone</th><th>Parent</th><th class="n">Net ${yr}</th></tr>
+    <tr><td class="who">${avatar(logoPath(S.settings.logo), S.settings.name, 32)}<strong>${esc(S.settings.name)}</strong></td><td>${esc(S.settings.legal_name)}</td><td class="muted">Parent organization</td><td>${esc(S.settings.ein)}</td><td></td><td>${mailLink(S.settings.email)}</td><td>${telLink(S.settings.phone)}</td><td></td><td class="n">${money((a.byEntity.find(x => x.id === 'main') || {}).change)}</td></tr>
+    ${S.entities.map(e => `<tr class="click ${e.active ? '' : 'void'}" onclick="editEntity('${esc(e.id)}')"><td class="who">${avatar(logoPath(e.logo), e.name, 32)}${esc(e.name)}</td><td>${esc(e.legal_name)}</td><td>${esc(e.kind)}</td><td>${esc(e.ein)}</td><td>${esc(e.state)}</td><td>${mailLink(e.email)}</td><td>${telLink(e.phone)}</td><td>${esc(entityName(e.parent))}</td><td class="n">${money((a.byEntity.find(x => x.id === e.id) || {}).change)}</td></tr>`).join('')}</table>
     ${S.entities.length ? `<div class="actions"><a class="btn" href="#/reports/balance-sheet">Balance sheets</a><a class="btn" href="#/reports/activities">Activities by entity</a><a class="btn" href="#/kit/Sub-Corporations">Their corporate kits</a></div>` : ''}`);
 };
 function editEntity(id) {
   const e = S.entities.find(x => x.id === id) || { kind: 'LLC', parent: 'main', active: true };
   const f = (k, l, t = 'text') => `<label>${l}<input type="${t}" name="${k}" value="${esc(e[k])}"></label>`;
   modal(`<h1>${id ? esc(e.name) : 'Add sub-corporation'}</h1><form id="ef">
+    ${imageField('logo', e.logo, 'Corporate logo', 'logo')}
     <div class="row">${f('name', 'Short name')}${f('legal_name', 'Legal name')}<label>Type<input name="kind" list="ekinds" value="${esc(e.kind)}"><datalist id="ekinds">${['Nonprofit corporation', 'LLC', 'Single-member LLC', 'For-profit subsidiary', 'Auxiliary', 'School', 'DBA', 'Trust'].map(x => `<option>${x}</option>`).join('')}</datalist></label></div>
     <div class="row">${f('ein', 'EIN')}${f('state', 'State of incorporation')}${f('incorporated', 'Date incorporated', 'date')}<label>Parent<select name="parent">${entityOptions(e.parent || 'main').replace(`value="${esc(id)}"`, `value="${esc(id)}" disabled`)}</select></label></div>
     <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}</div>
-    <div class="row">${f('phone', 'Phone')}${f('email', 'Email')}${f('website', 'Website')}</div>
-    <label>Logo on its invoices and reports<select name="logo"><option value="">Same as the church</option>${S.logos.map(l => `<option ${l === e.logo ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <div class="row">${f('contact_name', 'Contact person')}${f('phone', 'Phone')}${f('email', 'Email', 'email')}${f('website', 'Website')}</div>
+    <p class="muted" style="margin-top:-6px">The logo prints on this corporation's invoices and reports. Without one, the church logo is used.</p>
     <label>Purpose and notes<textarea name="description">${esc(e.description)}</textarea></label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" ${e.active ? 'checked' : ''} style="width:auto"> Active</label>
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="edel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  bindImageFields($('#ef'), () => $('#ef [name=name]').value);
   $('#ef').onsubmit = async ev => { ev.preventDefault(); const v = form($('#ef')); S = await act(() => post('/api/entities', { ...v, active: !!v.active, originalId: id }), 'Saved'); render(); };
   if (id) $('#edel').onclick = async () => { if (confirm(`Delete ${e.name}?`)) { S = await act(() => api('DELETE', `/api/entities/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
 }
@@ -327,7 +337,7 @@ const OUT_REASONS = ['used', 'served', 'sold', 'donated', 'spoiled'];
 views.inventory = async () => {
   const items = await get('/api/inventory');
   const locs = [...new Set([...chipList('inventory_locations'), ...items.map(i => i.location).filter(Boolean)])];
-  main(`<h1>Kitchen and Farm Inventory<span class="grow"></span><button onclick="window.print()">Print count sheet</button><button class="primary" onclick="editItem()">Add item</button></h1>
+  main(`<h1>Kitchen and Farm Inventory<span class="grow"></span><button onclick="window.print()">Print count sheet</button><button onclick="editWaste()">Record waste</button><button class="primary" onclick="editItem()">Add item</button></h1>
     ${tabs('itabs', [['', 'All'], ...locs.map(l => [l, l])], invLocation)}
     <div class="panel row no-print"><label>Search<input id="iq"></label><label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="ilow" style="width:auto"> Low stock only</label></div><div id="iout"></div>`);
   const draw = () => {

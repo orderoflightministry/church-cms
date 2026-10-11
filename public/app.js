@@ -1,4 +1,4 @@
-// Church CMS front end: a small hash-routed single-page app with no build step.
+// DRMA™ front end: a small hash-routed single-page app with no build step.
 let S = null; // app state from /api/state
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -72,23 +72,50 @@ function entityProfile(id) {
 const logoImg = file => file ? `<img src="${vaultUrl('Assets/Logos/' + file)}" alt="">` : '';
 const contactName = id => S.contacts.find(c => c.id === id)?.name || id || '';
 
+// Clickable contact details: email opens the computer's default mail app (Thunderbird, Outlook,
+// or Gmail when the browser is set to handle email links); phone numbers dial through the default calling app.
+const mailLink = (email, subject = '') => email ? `<a href="mailto:${esc(email)}${subject ? '?subject=' + encodeURIComponent(subject) : ''}" onclick="event.stopPropagation()">${esc(email)}</a>` : '';
+const telLink = phone => phone ? `<a href="tel:${esc(String(phone).replace(/[^\d+]/g, ''))}" onclick="event.stopPropagation()">${esc(phone)}</a>` : '';
+const initials = name => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+// Headshot (vault path) or corporate logo; falls back to initials.
+const avatar = (src, name, size = 36) => `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size / 2.6)}px">${src ? `<img src="${vaultUrl(src)}" alt="">` : esc(initials(name))}</span>`;
+const logoPath = file => file ? 'Assets/Logos/' + file : '';
+// Image picker for a form: `name` is the hidden field; kind 'photo' saves a headshot, 'logo' a corporate logo.
+const imageField = (name, value, label, kind = 'photo') => `<div class="image-field" data-kind="${kind}"><span class="image-preview">${avatar(kind === 'logo' ? logoPath(value) : value, label === 'Corporate logo' ? '🏛' : '👤', 72)}</span>
+  <div><label>${label}<input type="file" accept="image/*" class="image-input"></label><input type="hidden" name="${name}" value="${esc(value)}">
+  ${value ? '<button type="button" class="small image-clear">Remove</button>' : ''}</div></div>`;
+function bindImageFields(root, nameFor) {
+  $$('.image-field', root).forEach(box => {
+    const hidden = $('input[type=hidden]', box), kind = box.dataset.kind;
+    const show = v => $('.image-preview', box).innerHTML = avatar(kind === 'logo' ? logoPath(v) : v, '', 72);
+    $('.image-input', box).onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const data = await fileB64(f);
+      if (kind === 'logo') { S = await act(() => post('/api/logos', { filename: f.name, data, forEntity: true }), 'Logo uploaded'); hidden.value = f.name.replace(/[\\/:*?"<>|#^\[\]]/g, '-').trim(); }
+      else hidden.value = (await act(() => post('/api/photos', { filename: f.name, data, name: nameFor() }), 'Photo uploaded')).path;
+      show(hidden.value);
+    };
+    const clr = $('.image-clear', box); if (clr) clr.onclick = () => { hidden.value = ''; show(''); clr.remove(); };
+  });
+}
+
 // ---------- layout ----------
 const NAV = [
   ['dashboard', 'Dashboard'],
-  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reports', 'Reports'],
-  ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['inventory', 'Kitchen and Farm Inventory'], ['officers', 'Officers and Directors'],
-  ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
+  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['reports', 'Reports'],
+  ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['inventory', 'Kitchen and Farm Inventory'], ['waste', 'Kitchen Waste Log'], ['officers', 'Officers and Directors'],
+  ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
 ];
-const NAV_ALIAS = { invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving' };
+const NAV_ALIAS = { invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll' };
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
   const logo = logoImg(S.settings.logo);
-  $('#brand').innerHTML = `${logo}<span>${esc(S.settings.name || 'Church CMS')}</span>`;
+  $('#brand').innerHTML = `<img src="/assets/drma-logo.png" alt="" onerror="this.remove()"><div><div class="app-name">DRMA™</div><div class="org-name">${esc(S.settings.name || '')}</div></div>${logo ? `<span class="org-logo">${logo}</span>` : ''}`;
   const cur = location.hash.slice(2).split(/[/?]/)[0] || 'dashboard';
   $('#nav').innerHTML = NAV.map(([k, l]) => k === 'sep' ? `<div class="sep">${esc(l)}</div>` : `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`).join('');
   $('#vault-hint').textContent = `Vault: ${S.config.vault}/${S.config.appFolder}`;
-  document.title = `${S.settings.name || 'Church'} · Church CMS`;
+  document.title = `DRMA™ · ${S.settings.name || ''}`;
 }
 async function refresh() { S = await get('/api/state'); chrome(); }
 
@@ -117,6 +144,8 @@ views.dashboard = async () => {
     <div class="panel stat"><div class="label">Giving since ${esc(d.from)}</div><div class="value">${money(d.giving.total)}</div></div>
     <div class="panel stat"><div class="label">Members</div><div class="value">${d.members}</div></div>
   </div>
+  ${d.compliance.length ? `<div class="panel"><h2 style="margin-top:0">Compliance due soon <a href="#/compliance" style="font-size:13px;font-weight:400">Open the calendar</a></h2><table>${d.compliance.map(c => `<tr><td>${esc(c.title)}</td><td>${esc(c.next_due)}</td><td class="${c.days < 0 ? 'bad' : c.days <= 7 ? 'warn' : 'muted'}">${c.days < 0 ? `${-c.days} days overdue` : c.days === 0 ? 'Today' : `in ${c.days} days`}</td></tr>`).join('')}</table></div>` : ''}
+  ${d.waste.count ? `<div class="panel">Kitchen waste since ${esc(d.from)}: <strong>${money(d.waste.total)}</strong> across ${d.waste.count} ${d.waste.count === 1 ? 'entry' : 'entries'}. <a href="#/waste">Waste log</a></div>` : ''}
   ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a></div>` : ''}
   <h2>Ministries and projects this year</h2>${RENDER.programs(d.programs)}
   <div class="grid">
@@ -152,7 +181,7 @@ views.journal = async () => {
 async function viewEntry(id) {
   const j = (await get('/api/journal')).find(x => x.id === id);
   if (!j) return toast('Entry not found', true);
-  const srcPath = j.source === 'giving' ? 'giving' : j.source.startsWith('bill') ? 'bill' : 'invoice';
+  const srcPath = { giving: 'giving', waste: 'waste', payroll: 'payrun' }[j.source] || (j.source.startsWith('bill') ? 'bill' : 'invoice');
   const src = j.source === 'manual' ? '' : `<p class="muted">Created by ${esc(j.source)} <a href="#/${srcPath}/${encodeURIComponent(j.source_id)}" onclick="closeModal()">${esc(j.source_id)}</a>. Change or void it there.</p>`;
   modal(`<h1>${esc(j.id)} ${pill(j.status)}</h1><p>${esc(j.date)} · ${esc(j.memo)} ${j.reference ? '· Ref ' + esc(j.reference) : ''}</p>${src}
     <table><tr><th>Account</th><th>Fund</th><th>Program</th><th>Entity</th><th>Memo</th><th class="n">Debit</th><th class="n">Credit</th></tr>
@@ -545,7 +574,7 @@ function kitTemplate() {
     <label>Title (optional)<input name="title"></label>
     <p class="muted">The document is created as a Markdown note in your vault. Open it in Obsidian to fill it in.</p>
     <div class="actions"><button class="primary">Create</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
-  $('#tf').onsubmit = async e => { e.preventDefault(); const f = form($('#tf')); const r = await act(() => post('/api/kit/template', { folder: f.folder, template: f.template, fields: { date: f.date, title: f.title } })); toast(`Created ${r.path}`); closeModal(); render(); };
+  $('#tf').onsubmit = async e => { e.preventDefault(); const f = form($('#tf')); const r = await act(() => post('/api/kit/template', { folder: f.folder, template: f.template, fields: { date: f.date, title: f.title, subject: f.title } })); toast(`Created ${r.path}`); closeModal(); render(); };
 }
 
 // ---------- import & export ----------
@@ -594,8 +623,9 @@ function sampleCSV() {
 
 // ---------- settings ----------
 views.settings = async () => {
+  await refresh(); // numbering counters change as records are added, so never show stale ones
   const s = S.settings;
-  const f = (k, label, type = 'text') => `<label>${label}<input type="${type}" name="${k}" value="${esc(s[k])}"></label>`;
+  const f = (k, label, type = 'text') => `<label>${label}<input type="${type}" name="${k}" value="${esc(s[k])}" ${type === 'number' ? 'step="any"' : ''}></label>`;
   main(`<h1>Settings</h1>
   <form id="sf">
   <div class="panel"><h2 style="margin-top:0">Organization</h2>
@@ -616,6 +646,15 @@ views.settings = async () => {
     <label>Giving statement wording<textarea name="statement_text">${esc(s.statement_text)}</textarea></label>
     <label>Payment instructions (on invoices)<textarea name="payment_instructions">${esc(s.payment_instructions)}</textarea></label>
     <label>Invoice footer<input name="invoice_footer" value="${esc(s.invoice_footer)}"></label></div>
+  <div class="panel"><h2 style="margin-top:0">Members, kitchen and compliance</h2>
+    <div class="row">${f('member_prefix', 'Member ID prefix')}${f('next_member_number', 'Next Member ID number', 'number')}${f('compliance_email', 'Send compliance reminders to (email)', 'email')}</div>
+    <div class="row"><label>Waste log: expense account<select name="waste_expense_account">${accountOptions(s.waste_expense_account || '5530', ['expense'])}</select></label>
+      <label>Waste log: account credited<select name="waste_credit_account">${accountOptions(s.waste_credit_account || '5500', ['expense', 'asset'])}</select></label></div>
+    <p class="muted">Each waste entry moves its value out of the credited account (kitchen food costs, or Inventory if you carry food on the balance sheet) into the waste expense account.</p></div>
+  <div class="panel"><h2 style="margin-top:0">Payroll rates</h2>
+    <div class="row">${f('payroll_ss_rate', 'Social Security rate %', 'number')}${f('payroll_ss_wage_base', 'Social Security wage base', 'number')}${f('payroll_medicare_rate', 'Medicare rate %', 'number')}${f('payroll_addl_medicare_threshold', 'Additional Medicare threshold', 'number')}</div>
+    <div class="row">${f('payroll_futa_rate', 'FUTA rate % (churches are usually exempt: 0)', 'number')}${f('payroll_suta_rate', 'State unemployment rate %', 'number')}${f('form1099_threshold', '1099-NEC reporting threshold', 'number')}</div>
+    <p class="muted">Check these each January against the IRS and your state. Federal and state income tax withholding is entered per employee from their W-4.</p></div>
   <div class="panel"><h2 style="margin-top:0">Categories</h2>
     <p class="muted">Transaction categories tag journal, invoice and bill lines (for ministries or departments). Document categories tag corporate kit files.</p>
     <div class="row"><div><strong>Transaction categories</strong><div class="chips" id="cats"></div><div class="row"><input id="newcat" placeholder="Add a category"><button type="button" class="fit" onclick="addChip('categories','newcat')">Add</button></div></div>

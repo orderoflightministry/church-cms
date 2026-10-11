@@ -1,6 +1,8 @@
-# Improvements Log
+<p align="center"><img src="docs/drma-logo-crown.png" alt="DRMA™" width="180"></p>
 
-A running record of what has changed in Church CMS and what is planned next. Add an entry at the top of **Released** every time a change ships, and keep **Planned** in priority order.
+# DRMA™ Improvements Log
+
+A running record of what has changed in DRMA™ and what is planned next. Add an entry at the top of **Released** every time a change ships, and keep **Planned** in priority order.
 
 Entry format: version, date, then what changed in plain language under Added, Changed, Fixed or Removed.
 
@@ -25,6 +27,22 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 ---
 
 ## Released
+
+### 2.1.0 · 2026-10-11
+
+**Added**
+- The app is now named DRMA™, with the DRMA™ app icon. Copyright and trademarks belong to Ordo Lux Publishing.
+- Headshots, Member IDs, mobile numbers and click-to-email and click-to-call for members and officers. Member IDs are assigned automatically and can be edited.
+- Corporate logos, contact person, email and phone for sub-corporations, with click-to-email and click-to-call.
+- Kitchen folders in the corporate kit: SOPs, Recipes, Inventory Management, Waste Log, Portion Controls, and Health Permits and Food Certification Cards, with kitchen templates.
+- Kitchen waste log that posts each loss to the journal (Food Waste and Spoilage) and reduces inventory.
+- Payroll: employees, ministers and contractors, pay runs posted to the journal, and 941, W-2 and 1099-NEC worksheets.
+- Tax Filings: Form 990, 990-EZ, 990-T and 1120 worksheets from the ledger, with filing records.
+- Compliance calendar with annual, quarterly and monthly reminders that add to Thunderbird, Outlook, Apple Calendar or Google Calendar, plus email reminders and a dashboard list.
+- New starter accounts for payroll liabilities, clergy housing, contract labor, kitchen and farm, food waste and project costs.
+
+**Changed**
+- New vaults use a `DRMA` folder. Existing vaults keep their `Church CMS` folder and upgrade automatically.
 
 ### 2.0.1 · 2026-10-11
 

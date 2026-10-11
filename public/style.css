@@ -12,6 +12,9 @@ a { color: var(--accent); text-decoration: none; }
 #side { width: 220px; flex: none; background: var(--panel); border-right: 1px solid var(--line); padding: 16px 12px; position: sticky; top: 0; height: 100vh; overflow: auto; }
 #brand { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 15px; margin-bottom: 18px; }
 #brand img { max-width: 44px; max-height: 44px; border-radius: 6px; }
+#brand .app-name { font-size: 17px; letter-spacing: .02em; }
+#brand .org-name { font-size: 12px; font-weight: 500; color: var(--muted); }
+#brand .org-logo img { max-width: 32px; max-height: 32px; }
 #nav a { display: block; padding: 7px 10px; border-radius: 6px; color: var(--text); margin-bottom: 2px; }
 #nav a.on, #nav a:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
 #nav .sep { font-size: 11px; text-transform: uppercase; color: var(--muted); margin: 14px 10px 4px; letter-spacing: .04em; }
@@ -91,3 +94,12 @@ label > input, label > select, label > textarea { margin-top: 3px; }
   body { flex-direction: column; } #side { width: 100%; height: auto; position: static; }
   .kit { grid-template-columns: 1fr; } main { padding: 16px; }
 }
+
+/* Headshots, corporate logos and clickable contact details */
+.avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; background: var(--line); color: var(--muted); font-weight: 600; flex: none; vertical-align: middle; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+td.who { display: flex; align-items: center; gap: 8px; }
+.image-field { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.profile { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.profile-name { font-size: 18px; font-weight: 600; }
+a[href^="mailto:"], a[href^="tel:"] { white-space: nowrap; }

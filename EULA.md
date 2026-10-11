@@ -1,11 +1,11 @@
 # End User License Agreement
 
-**Church CMS**
+**DRMA™**
 Effective date: [EFFECTIVE DATE]
 
 > **Draft for legal review.** This agreement was drafted as a starting point and has not been reviewed by an attorney. Items in [BRACKETS] must be filled in. Arbitration, confidentiality and consumer protection rules differ by state and country, so have a licensed attorney in your jurisdiction review it before you rely on it.
 
-This End User License Agreement ("Agreement") is a binding contract between **[Order of Light Ministry]**, a [STATE] [ENTITY TYPE, e.g. nonprofit corporation] ("Licensor," "we," "us") and the person or organization that installs, copies or uses the software ("Licensee," "you"). If you accept on behalf of an organization, you confirm that you have authority to bind it.
+This End User License Agreement ("Agreement") is a binding contract between **Ordo Lux Publishing**, a [STATE] [ENTITY TYPE, e.g. limited liability company] ("Licensor," "we," "us") and the person or organization that installs, copies or uses the software ("Licensee," "you"). If you accept on behalf of an organization, you confirm that you have authority to bind it.
 
 **BY INSTALLING, COPYING OR USING THE SOFTWARE, YOU AGREE TO THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT INSTALL OR USE THE SOFTWARE.**
 
@@ -15,7 +15,7 @@ This End User License Agreement ("Agreement") is a binding contract between **[O
 
 ## 1. Definitions
 
-- **"Software"** means Church CMS, including its source code, object code, user interface, templates, starter content, documentation, updates and any copies, in any form.
+- **"Software"** means the DRMA™ software, including its source code, object code, user interface, templates, starter content, documentation, updates and any copies, in any form.
 - **"Documentation"** means the README, improvements log and any other written materials we provide with the Software.
 - **"Your Data"** means the records you create or store using the Software, such as accounting entries, member and donor records, gifts, documents and notes in your Obsidian vault.
 - **"Confidential Information"** has the meaning in Section 8.
@@ -43,7 +43,7 @@ Where applicable law gives you a right to do something this section restricts (f
 
 ## 4. Ownership
 
-The Software, Documentation and all intellectual property rights in them belong to us and our licensors. Suggestions, ideas or feedback you give us about the Software may be used by us without restriction or payment, and you assign to us any rights you have in that feedback.
+The Software, Documentation and all intellectual property rights in them belong to us and our licensors. DRMA™, the DRMA™ name and the DRMA™ logos are trademarks of Ordo Lux Publishing; this Agreement gives you no right to use them except to identify the Software as it was delivered to you. Suggestions, ideas or feedback you give us about the Software may be used by us without restriction or payment, and you assign to us any rights you have in that feedback.
 
 ## 5. Your Data
 
@@ -135,8 +135,12 @@ If signing rather than accepting by installation:
 
 | | Licensor | Licensee |
 |---|---|---|
-| Organization | [Order of Light Ministry] | |
+| Organization | Ordo Lux Publishing | |
 | Name | | |
 | Title | | |
 | Signature | | |
 | Date | | |
+
+---
+
+Copyright © 2026 Ordo Lux Publishing. All rights reserved. DRMA™ is a trademark of Ordo Lux Publishing.

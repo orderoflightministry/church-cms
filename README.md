@@ -1,8 +1,10 @@
-# Church CMS
+<p align="center"><img src="docs/drma-logo-crown.png" alt="DRMA™" width="220"></p>
 
-Version 2.0 · Proprietary software. Use is governed by the [End User License Agreement](EULA.md). · [Improvements log](IMPROVEMENTS.md)
+# DRMA™
 
-A complete business management system for churches. It keeps the books with double-entry, accrual-basis accounting and fund tracking; manages members, giving, pledges and giving statements; tracks ministries, missions, projects and enterprises like a kitchen or farm against their budgets; keeps officer and director rosters; runs sub-corporations as separate entities in one set of books; counts kitchen and farm inventory; creates invoices and bills; and stores your corporate kit (articles, bylaws, minutes, resolutions, tax letters). Everything is saved as Markdown notes inside your Obsidian vault, so you can open, search, link and back up your records in Obsidian.
+Version 2.1 · Proprietary software of Ordo Lux Publishing. Use is governed by the [End User License Agreement](EULA.md). · [Improvements log](IMPROVEMENTS.md)
+
+DRMA™ is a complete business management system for churches and ministries. It keeps the books with double-entry, accrual-basis accounting and fund tracking; manages members, giving, pledges and giving statements; tracks ministries, missions, projects and enterprises like a kitchen or farm against their budgets; keeps officer and director rosters; runs sub-corporations as separate entities in one set of books; counts kitchen and farm inventory; creates invoices and bills; and stores your corporate kit (articles, bylaws, minutes, resolutions, tax letters). Everything is saved as Markdown notes inside your Obsidian vault, so you can open, search, link and back up your records in Obsidian.
 
 It runs on your own computer. Nothing is sent anywhere.
 
@@ -28,6 +30,7 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 - Posted entries are never deleted. Voiding keeps an audit trail, and voiding an invoice or bill voids its entries and payments.
 
 **People and membership**
+- Every member and officer has a Member ID (assigned automatically, editable), a headshot, email, phone and mobile. Click an email address to write to them in your default mail program (Thunderbird, Outlook, or Gmail if your browser handles email links); click a phone number to call with your computer's calling app or your phone.
 - One directory for members, attenders, visitors, donors, customers, vendors and organizations, with households, membership status, envelope numbers, member-since, baptism and birthday dates, roles, and the ministries each person serves in. Filter, group by household and print the directory.
 - Each person's page shows lifetime giving by year, pledges, offices held, invoices and bills.
 
@@ -42,13 +45,30 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 - Tag journal lines, invoices, bills and gifts with it, then see income, spending and budget used, the people serving, its inventory and its transactions.
 
 **Officers and directors**
+- Each officer shows a headshot, Member ID, email and phone (from People, or entered on the officer if they aren't in People), with click-to-email and click-to-call.
 - Current and past officers, directors, elders, deacons, trustees and staff for the church and each sub-corporation, with terms and the resolution that elected them. Save the roster into the corporate kit with one click.
 
 **Sub-corporations**
-- Add LLCs, auxiliaries, schools or DBAs with their own legal name, EIN, address and logo. Every transaction line belongs to an entity, each entity's books must balance on their own (use Due From 1300 and Due To 2400 between entities), and every report runs for one entity or consolidated. Invoices print with the issuing entity's letterhead. Each new entity gets its own corporate kit folders.
+- Add LLCs, auxiliaries, schools or DBAs with their own corporate logo, legal name, EIN, contact person, email, phone and address. Every transaction line belongs to an entity, each entity's books must balance on their own (use Due From 1300 and Due To 2400 between entities), and every report runs for one entity or consolidated. Invoices print with the issuing entity's letterhead. Each new entity gets its own corporate kit folders.
 
 **Kitchen and farm inventory**
 - Items by location with units, cost, reorder level and a full history of what came in (received, purchased, harvested, donated) and went out (used, served, sold, donated, spoiled). Physical counts, low-stock alerts on the dashboard and a printable count sheet.
+
+**Kitchen waste log**
+- Record what was lost: "Wednesday we lost 6 lb of chicken, worth $110." Saving it posts a journal entry that moves the $110 from Kitchen Food and Supplies (5500) to Food Waste and Spoilage (5530), so the loss shows on your reports. Pick an inventory item and its count goes down as spoiled. Voiding reverses both. Totals by reason and item; the accounts are set in Settings.
+
+**Payroll** (modeled on the payroll tab at redressright.me/GAAP.html, built into the ledger)
+- Employees, ministers and 1099 contractors with pay rate, schedule, W-4 withholding, contact details and the account, fund and program their wages charge.
+- Pay runs work out gross pay, Social Security and Medicare (with the wage base and Additional Medicare), federal and state withholding, and net pay. Ministers get no FICA withholding and their housing allowance is tracked separately. Posting books wages, employer taxes, payroll liabilities and net pay in one journal entry.
+- Quarterly Form 941 worksheet, year-end W-2 worksheet and 1099-NEC worksheet with the reporting threshold.
+
+**Tax filings** (modeled on the tax filing tab at redressright.me/GAAP.html)
+- Form 990, 990-EZ, 990-T (unrelated business income from the kitchen and farm) and 1120 (for-profit subsidiaries) worksheets built from your ledger for any year and entity. Each account goes to a form line by default and you can move any account to another line.
+- Save a dated copy to the Tax Filings folder and track prepared, filed and accepted status with the confirmation number. Worksheets are for you or your tax preparer to review; they are not filed returns.
+
+**Compliance calendar**
+- Annual, semiannual, quarterly, monthly and one-time reminders: Form 941, W-2 and 1099 deadlines, 990-T, state annual reports, sales tax, the housing allowance resolution, board elections, conflict-of-interest statements, insurance, the kitchen health permit and food certification cards. Edit or add your own.
+- **Add all to my calendar** downloads a calendar file (.ics) that Thunderbird, Outlook and Apple Calendar open directly and Google Calendar imports. Each item repeats on its schedule with an alert ahead of time and on the day. Each row also has Google, Outlook.com and Email links. Upcoming and overdue items show on the dashboard.
 
 **Reports** (print or save as PDF, download CSV, or save as a note in your vault)
 - Statement of Financial Position (balance sheet), Statement of Activities (income statement) by fund, program and entity, Trial Balance, Fund Balances, General Ledger, Ministries and Projects budget vs actual, Giving Summary, Receivables Aging and Payables Aging. Filter by date range, fund, entity and program.
@@ -64,22 +84,23 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 **Corporate kit**
 - Upload any file (PDF, Word, images) by button or drag and drop. Each file gets a companion note with title, category, date, tags and description that embeds the file, so Obsidian previews it.
 - Create Board Meeting Minutes, Board Resolutions, an Officers and Directors roster or a Conflict of Interest statement from templates as Markdown notes.
+- A Kitchen folder with SOPs, Recipes, Inventory Management, Waste Log, Portion Controls, and Health Permits and Food Certification Cards, plus templates for an SOP, a recipe card with costing, a portion control chart, an inventory count sheet and a permit or certification record.
 - Export the whole kit or one folder as a .zip with a CSV index. Import a .zip to bring a kit in.
 
 **Import and export**
-- CSV export of people, gifts, ministries and projects, officers, inventory, sub-corporations, accounts, funds, journal lines, invoices and bills.
+- CSV export of people, gifts, ministries and projects, officers, inventory, waste log, employees, payroll, compliance calendar, sub-corporations, accounts, funds, journal lines, invoices and bills.
 - CSV import of people, gift history from another church system, ministries and projects, accounts, funds and journal entries (sample files are on the Import and Export page).
 - Full backup to .zip and restore from .zip.
 
 ## How it uses your vault
 
 ```
-<your vault>/Church CMS/
-  Church CMS Home.md      links and Dataview tables of open invoices and recent entries
+<your vault>/DRMA/
+  DRMA Home.md      links and Dataview tables of open invoices and recent entries
   Settings/Organization.md
   Accounts/1000 Operating Checking.md ...
   Funds/General Fund.md ...
-  Contacts/               people and organizations
+  Contacts/               people and organizations (with Member IDs)
   Giving/2026/GB-0001.md  deposit batches
   Pledges/
   Programs/               ministries, missions, projects, kitchen, farm
@@ -89,16 +110,31 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
   Journal/2026/JE-000001.md ...
   Invoices/INV-0001.md ...
   Bills/
+  Payroll/Employees/  Payroll/Runs/2026/PR-0001.md
+  Tax Filings/2026/       saved tax worksheets and filing status
+  Compliance/             one note per reminder
   Reports/                saved reports
   Corporate Kit/<folders>/
-  Assets/Logos/
+  Corporate Kit/Kitchen/  SOPs, Recipes, Inventory Management, Waste Log, Portion Controls,
+                          Health Permits and Food Certification Cards
+  Assets/Logos/           your logos and corporate logos
+  Assets/Photos/          headshots
 ```
 
 Each record is a note with properties at the top (YAML frontmatter) and a readable summary below. Journal entries link to their accounts and funds, so an account's backlinks pane shows its activity. The app re-reads the files on every page, so changes you make to properties in Obsidian appear in the app. The Home note's tables need the free Dataview community plugin; everything else works in plain Obsidian.
 
-Vaults created by the first version are upgraded automatically the first time this version opens them; nothing you entered is changed.
+Vaults created by an earlier version are upgraded automatically the first time this version opens them: new folders, accounts and settings are added, people get Member IDs, and nothing you entered is changed. A vault that already has a `Church CMS` folder keeps using it.
 
 Be careful editing journal lines by hand in Obsidian: the app trusts that each entry's debits equal its credits.
+
+## Email and phone links
+
+Clicking an email address opens a new message in whatever your computer uses for email links. To choose:
+
+- **Thunderbird or Outlook (desktop):** set it as the default email app (Windows: Settings › Apps › Default apps › Email; Mac: Mail › Settings › General › Default email reader).
+- **Gmail:** open Gmail in Chrome or Edge, click the handler icon at the right of the address bar and choose Allow. Firefox: Settings › Applications › mailto › Use Gmail.
+
+Phone numbers open your default calling app (FaceTime or Phone Link, Skype, or a softphone), which can hand the call to your phone.
 
 ## Updating to a new version
 
@@ -117,14 +153,17 @@ No build step and no dependencies: plain Node.js on the server and plain JavaScr
 | `server.js` | Web server, API routes, CSV import and export, backups |
 | `lib/books.js` | Ledger: accounts, funds, entities, programs, journal, invoices, bills, reports |
 | `lib/org.js` | Giving batches, pledges, statements, officers, inventory |
+| `lib/ops.js` | Kitchen waste log, payroll, tax filing worksheets, compliance calendar and .ics export |
 | `lib/kit.js` | Corporate kit folders, uploads, templates, zip import and export |
 | `lib/store.js` | Reads and writes vault notes |
 | `lib/seed.js` | Starter content for a new vault and upgrades for older vaults |
 | `lib/yaml.js`, `lib/zip.js` | Small YAML and ZIP helpers |
-| `public/` | The browser app (`app.js` core screens, `modules.js` church operations screens) |
+| `public/` | The browser app (`app.js` core screens, `modules.js` church operations screens, `ops.js` waste, payroll, tax and compliance screens) |
+| `public/assets/drma-logo.png` | The DRMA™ app icon |
+| `docs/drma-logo-crown.png` | The DRMA™ crown logo used in these documents |
 
 Record every change in [IMPROVEMENTS.md](IMPROVEMENTS.md).
 
 ## License
 
-Copyright © 2026 Order of Light Ministry. All rights reserved. This software is licensed, not sold, under the [End User License Agreement](EULA.md), which includes a confidentiality (non-disclosure) agreement and a binding arbitration agreement with a class action waiver. Installing or using the software means you accept it.
+Copyright © 2026 Ordo Lux Publishing. All rights reserved. DRMA™ and the DRMA™ logos are trademarks of Ordo Lux Publishing. This software is licensed, not sold, under the [End User License Agreement](EULA.md), which includes a confidentiality (non-disclosure) agreement and a binding arbitration agreement with a class action waiver. Installing or using the software means you accept it.
