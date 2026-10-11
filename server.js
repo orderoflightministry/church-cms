@@ -15,8 +15,9 @@ const { Audit } = require('./lib/audit');
 const { Budgets } = require('./lib/budgets');
 const { Events } = require('./lib/events');
 const { Messages } = require('./lib/messages');
-const { sendText, sendEmails } = require('./lib/mailer');
+const { sendText, sendEmails, sendPush } = require('./lib/mailer');
 const wordpress = require('./lib/wordpress');
+const { pullPrayers } = require('./lib/prayers');
 const { createZip, readZip } = require('./lib/zip');
 const { Org } = require('./lib/org');
 const { Ops, TAX_FORMS, WASTE_REASONS, WORKER_TYPES, PERIODS } = require('./lib/ops');
@@ -434,7 +435,8 @@ const secretFlags = () => {
   const c = msgConfig();
   return { twilio_sid: c.twilio_sid || '', twilio_from: c.twilio_from || '', twilio_service: c.twilio_service || '', twilio_token_set: !!c.twilio_token,
     smtp_host: c.smtp_host || '', smtp_port: c.smtp_port || '', smtp_security: c.smtp_security || '', smtp_user: c.smtp_user || '', smtp_from: c.smtp_from || '', smtp_from_name: c.smtp_from_name || '', smtp_pass_set: !!c.smtp_pass,
-    wp_url: c.wp_url || '', wp_user: c.wp_user || '', wp_app_password_set: !!c.wp_app_password, ready: messages.ready() };
+    wp_url: c.wp_url || '', wp_user: c.wp_user || '', wp_app_password_set: !!c.wp_app_password, wp_drma_key_set: !!c.wp_drma_key,
+    onesignal_app_id: c.onesignal_app_id || '', onesignal_key_set: !!c.onesignal_key, ready: messages.ready() };
 };
 route('GET', '/api/messages', () => ({ log: messages.log().slice(0, 200), ready: messages.ready(), settings: messages.settings(), upcoming: messages.upcoming(30), households: [...new Set(books.contacts().map(c => c.household).filter(Boolean))].sort() }));
 route('GET', '/api/messages/:id', (b, p) => { const m = messages.entry(decodeURIComponent(p.id)); if (!m) throw new BookError('Message not found.'); return m; });
@@ -443,19 +445,30 @@ route('POST', '/api/messages/preview', (b) => {
   const text = list.filter(r => r.mobile && !r.no_texts).length, email = list.filter(r => r.email && !r.no_email).length;
   return { total: list.length, text, email, none: list.filter(r => !(r.mobile && !r.no_texts) && !(r.email && !r.no_email)).map(r => r.name) };
 });
-route('POST', '/api/messages/send', (b) => messages.send({ channel: b.channel, subject: String(b.subject || ''), body: String(b.body || ''), to: b.to, title: b.title }));
+route('POST', '/api/messages/send', (b) => messages.send({ channel: b.channel, subject: String(b.subject || ''), body: String(b.body || ''), to: b.to, title: b.title, push: !!b.push, news: !!b.news }));
+// Prayer requests from the members app on the website, into the Care Log.
+const fetchPrayers = () => pullPrayers(msgConfig, books, care);
+route('POST', '/api/care/pull-prayers', async () => {
+  if (!messages.ready().app) throw new BookError('The members app is not connected yet. Add the site address and DRMA connection key in Messages, Set up.');
+  return { added: await fetchPrayers() };
+});
+route('POST', '/api/messaging/app-test', async () => {
+  const r = await wordpress.appPing(msgConfig());
+  return { ok: true, name: r.name, app: r.app, events_calendar: r.events_calendar };
+});
 route('POST', '/api/messages/run', () => messages.tick().then(done => ({ sent: done.length })));
 route('GET', '/api/messaging/config', () => secretFlags());
 route('POST', '/api/messaging/config', (b) => {
   const raw = rawConfig(), c = { ...(raw.messaging || {}) };
-  for (const k of ['twilio_sid', 'twilio_from', 'twilio_service', 'smtp_host', 'smtp_port', 'smtp_security', 'smtp_user', 'smtp_from', 'smtp_from_name', 'wp_url', 'wp_user']) if (b[k] !== undefined) c[k] = String(b[k]).trim();
+  for (const k of ['twilio_sid', 'twilio_from', 'twilio_service', 'smtp_host', 'smtp_port', 'smtp_security', 'smtp_user', 'smtp_from', 'smtp_from_name', 'wp_url', 'wp_user', 'onesignal_app_id']) if (b[k] !== undefined) c[k] = String(b[k]).trim();
   // Passwords are only replaced when a new one is typed; "clear" removes it.
-  for (const k of ['twilio_token', 'smtp_pass', 'wp_app_password']) { if (b[k] === 'clear') delete c[k]; else if (b[k]) c[k] = String(b[k]).trim(); }
+  for (const k of ['twilio_token', 'smtp_pass', 'wp_app_password', 'wp_drma_key', 'onesignal_key']) { if (b[k] === 'clear') delete c[k]; else if (b[k]) c[k] = String(b[k]).trim(); }
   fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...raw, messaging: c }, null, 2));
   return secretFlags();
 });
 route('POST', '/api/messaging/test', async (b) => {
   const c = msgConfig();
+  if (b.channel === 'push') { await sendPush(c, { title: store.readSettings().name || 'DRMA', body: 'Test notification from DRMA™. Notifications are working.' }); return { ok: true }; }
   if (b.channel === 'text') { await sendText(c, b.to, `Test message from DRMA™ for ${store.readSettings().name || 'your church'}.`); return { ok: true }; }
   const [r] = await sendEmails(c, [{ to: String(b.to || ''), subject: 'DRMA™ test email', text: `Test email from DRMA™ for ${store.readSettings().name || 'your church'}. Email is working.` }]);
   if (!r.ok) throw new BookError(r.error);
@@ -618,9 +631,12 @@ const server = http.createServer(async (req, res) => {
 
 if (require.main === module) {
   ensureKits();
-  // Event reminders and birthday and anniversary wishes go out while the app is running: checked shortly after
+  // Event reminders and birthday and anniversary wishes go out, and prayer requests from the members app come in, while the app is running: checked shortly after
   // it starts and every 15 minutes. Nothing is sent until texting or email is set up in Settings.
-  const run = () => messages.tick().then(d => d.length && console.log(`Sent ${d.length} reminder(s) or wish(es).`)).catch(e => console.error('messages:', e.message));
+  const run = () => {
+    messages.tick().then(d => d.length && console.log(`Sent ${d.length} reminder(s) or wish(es).`)).catch(e => console.error('messages:', e.message));
+    fetchPrayers().then(a => a.length && console.log(`Added ${a.length} prayer request(s) from the members app.`)).catch(e => console.error('prayer requests:', e.message));
+  };
   setTimeout(run, 20000); setInterval(run, 15 * 60000);
   server.listen(config.port, '127.0.0.1', () => {
     console.log(`DRMA™ is running at http://localhost:${config.port}`);

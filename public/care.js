@@ -8,7 +8,7 @@ const careRows = (list, withPerson = true) => list.length ? `<table><tr><th>Date
 
 views.care = async () => {
   const d = await get('/api/care');
-  main(`<h1>Care Log<span class="grow"></span><button onclick="window.print()">Print</button><button class="primary" onclick="editCare()">Add entry</button></h1>
+  main(`<h1>Care Log<span class="grow"></span><button onclick="window.print()">Print</button><button onclick="pullPrayers()" title="Prayer requests sent in the members app on your website">Get app prayer requests</button><button class="primary" onclick="editCare()">Add entry</button></h1>
     <p class="muted">Visits, calls, letters, counseling and prayer requests, each saved as a note linked to the person${S.config.layout === 'numbered' ? ' in 004 / 43 / 437. PASTORAL CARE' : ''}. Keep this folder confidential; mark sensitive entries confidential so they are flagged.</p>
     <h2>Follow-ups</h2>${d.followUps.length ? `<table><tr><th>Due</th><th>Person</th><th>About</th><th></th></tr>${d.followUps.map(e => `<tr><td class="${e.overdue ? 'bad' : e.soon ? 'warn' : ''}">${esc(e.follow_up)}${e.overdue ? ' (overdue)' : ''}</td>
       <td><a href="#/person/${encodeURIComponent(e.contact)}">${esc(contactName(e.contact))}</a></td><td>${esc(e.kind)}: ${esc(e.summary)}</td><td class="right"><button class="small" onclick='careDone(${JSON.stringify(e.id)})'>Mark done</button></td></tr>`).join('')}</table>` : '<p class="muted">No follow-ups due.</p>'}
@@ -37,3 +37,4 @@ async function editCare(id, contact) {
 }
 async function careDone(id) { await act(() => post(`/api/care/${encodeURIComponent(id)}/done`, { done: true }), 'Done'); render(); }
 async function deleteCare(id) { if (!confirm('Delete this care entry?')) return; await act(() => api('DELETE', `/api/care/${encodeURIComponent(id)}`), 'Deleted'); closeModal(); render(); }
+async function pullPrayers() { const r = await act(() => post('/api/care/pull-prayers')); toast(r.added.length ? `Added ${r.added.length} prayer request${r.added.length === 1 ? '' : 's'}` : 'No new prayer requests'); await refresh(); render(); }

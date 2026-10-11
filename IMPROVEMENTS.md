@@ -22,7 +22,7 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 | 6 | Fixed assets and depreciation | Buildings, farm equipment and vehicles with depreciation schedules | Planned |
 | 7 | Online giving import (Stripe, PayPal, Tithe.ly) | Brings online gifts in as giving batches without retyping | Planned |
 | 8 | Email statements and invoices from the app | Sends giving statements and invoices directly | Email and texting added (2.3.0); statements and invoices next |
-| 10 | Branded Android app for members | Events, giving, prayer requests and push notifications on members' phones | Waiting on a decision about hosting |
+| 10 | Branded Android app for members | Events, giving, prayer requests and push notifications on members' phones | Done (2.3.0): members app plugin for WordPress; Android package made with PWABuilder |
 | 9 | EULA acceptance screen on first run | Records that each user accepted the license agreement | Planned |
 
 ---
@@ -35,6 +35,7 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 - Messages: texts (Twilio) and emails (the church's own mail server) to everyone, members, a ministry, a household, an event's sign-ups or chosen people, with first names filled in and a saved record of who each send reached.
 - Birthday and anniversary wishes sent on the day, never twice, skipping anyone marked deceased or inactive. People get a wedding anniversary date and "no texts" and "no emails" choices.
 - ID card export for IDCreator: members spreadsheet with photos and a Member ID column for the card's QR code.
+- Members app: a WordPress plugin (DRMA Members App) for /app on the church site with news, events, prayer requests, giving and push notifications through OneSignal, plus everything the Android app needs (manifest, offline page, assetlinks.json). Messages can post news and send app notifications; app prayer requests come into the Care Log, matched by email or phone. Steps in docs/members-app.md.
 - Dashboard shows the next two weeks' events, birthdays and anniversaries.
 - Account details for texting, email and the website are kept in config.json on this computer, never in the vault.
 
