@@ -38,6 +38,8 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 - Members app: a WordPress plugin (DRMA Members App) for /app on the church site with news, events, prayer requests, giving and push notifications through OneSignal, plus everything the Android app needs (manifest, offline page, assetlinks.json). Messages can post news and send app notifications; app prayer requests come into the Care Log, matched by email or phone. Steps in docs/members-app.md.
 - Dashboard shows the next two weeks' events, birthdays and anniversaries.
 - Account details for texting, email and the website are kept in config.json on this computer, never in the vault.
+- Church kit: new sub-folders 469. GRANTS, 478. PLANS AND PRESS, 479. NOTICES, 486. AGREEMENTS AND CONTRACTS and 487. MEETING AND REPORTING TEMPLATES. White papers stay in 007 / 71 / 7120; seals stay in 456.
+- Tax Filings now uses the same font and colors as the rest of DRMA™, in light and dark mode. Forms, lines, dropdowns and math are unchanged.
 
 ### 2.2.0 · 2026-10-11
 
