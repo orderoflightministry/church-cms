@@ -9,6 +9,7 @@ const { Books, BookError, TYPES, today } = require('./lib/books');
 const { Kit, TEMPLATES, csvCell } = require('./lib/kit');
 const { Recon } = require('./lib/recon');
 const { Volunteers } = require('./lib/volunteers');
+const { Care, KINDS: CARE_KINDS } = require('./lib/care');
 const { createZip, readZip } = require('./lib/zip');
 const { Org } = require('./lib/org');
 const { Ops, TAX_FORMS, WASTE_REASONS, WORKER_TYPES, PERIODS } = require('./lib/ops');
@@ -30,6 +31,7 @@ const org = new Org(store, books);
 const ops = new Ops(store, books, org);
 const recon = new Recon(store, books);
 const vol = new Volunteers(store, books);
+const care = new Care(store, books);
 // Stock counted before inventory posted to the accounts goes on the books once, against Opening Balance Equity.
 try { const posted = org.postOpeningInventory(); if (posted.length) console.log(`Put ${posted.length} inventory item(s) on the books.`); } catch (e) { console.error('Could not post opening inventory:', e.message); }
 
@@ -350,6 +352,12 @@ route('POST', '/api/waste/:id/void', (b, p) => ops.voidWaste(decodeURIComponent(
 route('DELETE', '/api/waste/:id', (b, p) => { ops.deleteWaste(decodeURIComponent(p.id)); return { ok: true }; });
 
 // ---------- payroll ----------
+// Contact history and pastoral care.
+route('GET', '/api/care', (b, p, q) => ({ entries: care.entries({ contact: q.get('contact') || undefined }), followUps: care.followUps(), kinds: CARE_KINDS }));
+route('POST', '/api/care', (b) => care.save(b, b.originalId));
+route('POST', '/api/care/:id/done', (b, p) => care.setDone(decodeURIComponent(p.id), b.done !== false));
+route('DELETE', '/api/care/:id', (b, p) => { care.remove(decodeURIComponent(p.id)); return { ok: true }; });
+
 // Volunteers.
 route('GET', '/api/volunteers', (b, p, q) => ({ shifts: vol.shifts(), volunteers: vol.volunteers(), hours: vol.hours({ from: q.get('from') || undefined, to: q.get('to') || undefined }) }));
 route('POST', '/api/volunteers/shifts', (b) => vol.saveShift(b, b.originalId));

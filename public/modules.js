@@ -78,9 +78,11 @@ views.person = async id => {
     <div class="panel"><div class="stat"><div class="label">Lifetime giving</div><div class="value">${money(gifts.reduce((t, g) => t + g.amount, 0))}</div></div>
       ${years.map(y => `<div class="row" style="margin-top:8px"><span>${y}: ${money(gifts.filter(g => g.date.startsWith(y)).reduce((t, g) => t + g.amount, 0))}</span><a class="btn small fit" href="#/statements/${y}/${encodeURIComponent(id)}">Statement</a></div>`).join('')}</div></div>
     ${officers.filter(o => o.person === id).length ? `<h2>Offices held</h2><table><tr><th>Office</th><th>Body</th><th>Entity</th><th>Term</th></tr>${officers.filter(o => o.person === id).map(o => `<tr><td>${esc(o.title)}</td><td>${esc(o.body)}</td><td>${esc(entityName(o.entity))}</td><td>${esc(o.term_start)} – ${esc(o.term_end || (o.current ? 'present' : ''))}</td></tr>`).join('')}</table>` : ''}
+    <h2>Contact history<span class="grow"></span><button class="small no-print" onclick="editCare(null, '${esc(id)}')">Add</button></h2><div id="care-list"><p class="muted">Loading…</p></div>
     ${pledges.filter(p => p.donor === id).length ? `<h2>Pledges</h2>${pledgeTable(pledges.filter(p => p.donor === id))}` : ''}
     <h2>Gifts</h2>${gifts.length ? `<table><tr><th>Date</th><th>Batch</th><th>Fund</th><th>Program</th><th>Method</th><th class="n">Amount</th></tr>${gifts.slice().reverse().map(g => `<tr><td>${esc(g.date)}</td><td><a href="#/giving/${encodeURIComponent(g.batch)}">${esc(g.batch)}</a></td><td>${esc(fundName(g.fund))}</td><td>${esc(programName(g.program))}</td><td>${esc(g.method)} ${esc(g.check_no)}</td><td class="n">${money(g.amount)}</td></tr>`).join('')}</table>` : '<p class="muted">No gifts recorded.</p>'}
     ${docs.length ? `<h2>Invoices and bills</h2><table><tr><th>No.</th><th>Date</th><th>Status</th><th class="n">Total</th><th class="n">Balance</th></tr>${docs.map(d => `<tr class="click" onclick="location.hash='#/${d.kind}/${encodeURIComponent(d.id)}'"><td>${esc(d.id)}</td><td>${esc(d.date)}</td><td>${pill(d.status)}</td><td class="n">${money(d.total)}</td><td class="n">${money(d.balance)}</td></tr>`).join('')}</table>` : ''}`);
+  drawPersonCare(id);
 };
 
 // ---------- giving ----------
