@@ -1,5 +1,7 @@
 # Church CMS
 
+Version 2.0 · Proprietary software. Use is governed by the [End User License Agreement](EULA.md). · [Improvements log](IMPROVEMENTS.md)
+
 A complete business management system for churches. It keeps the books with double-entry, accrual-basis accounting and fund tracking; manages members, giving, pledges and giving statements; tracks ministries, missions, projects and enterprises like a kitchen or farm against their budgets; keeps officer and director rosters; runs sub-corporations as separate entities in one set of books; counts kitchen and farm inventory; creates invoices and bills; and stores your corporate kit (articles, bylaws, minutes, resolutions, tax letters). Everything is saved as Markdown notes inside your Obsidian vault, so you can open, search, link and back up your records in Obsidian.
 
 It runs on your own computer. Nothing is sent anywhere.
@@ -7,7 +9,7 @@ It runs on your own computer. Nothing is sent anywhere.
 ## Start it
 
 1. Install Node.js 18 or newer from https://nodejs.org (the LTS download).
-2. Unzip this folder somewhere permanent, such as your Documents folder.
+2. Get the app. On GitHub, click the green **Code** button, then **Download ZIP**. Unzip it somewhere permanent, such as your Documents folder.
 3. Start the app:
    - Mac: double-click `start-mac.command` (the first time, right-click it and choose Open).
    - Windows: double-click `start-windows.bat`.
@@ -98,6 +100,31 @@ Vaults created by the first version are upgraded automatically the first time th
 
 Be careful editing journal lines by hand in Obsidian: the app trusts that each entry's debits equal its credits.
 
+## Updating to a new version
+
+Download the new version and replace the app folder with it. Your records stay in your vault, so nothing is lost. If a new version needs new folders or settings, it adds them the first time it opens your vault and leaves your data as it was. See the [improvements log](IMPROVEMENTS.md) for what changed.
+
 ## Settings file
 
 `config.json` (created when you choose a vault) remembers the vault path. You can also set `VAULT=/path/to/vault` and `PORT=4580` as environment variables.
+
+## For developers
+
+No build step and no dependencies: plain Node.js on the server and plain JavaScript in the browser.
+
+| Path | What it holds |
+|---|---|
+| `server.js` | Web server, API routes, CSV import and export, backups |
+| `lib/books.js` | Ledger: accounts, funds, entities, programs, journal, invoices, bills, reports |
+| `lib/org.js` | Giving batches, pledges, statements, officers, inventory |
+| `lib/kit.js` | Corporate kit folders, uploads, templates, zip import and export |
+| `lib/store.js` | Reads and writes vault notes |
+| `lib/seed.js` | Starter content for a new vault and upgrades for older vaults |
+| `lib/yaml.js`, `lib/zip.js` | Small YAML and ZIP helpers |
+| `public/` | The browser app (`app.js` core screens, `modules.js` church operations screens) |
+
+Record every change in [IMPROVEMENTS.md](IMPROVEMENTS.md).
+
+## License
+
+Copyright © 2026 Order of Light Ministry. All rights reserved. This software is licensed, not sold, under the [End User License Agreement](EULA.md), which includes a confidentiality (non-disclosure) agreement and a binding arbitration agreement with a class action waiver. Installing or using the software means you accept it.

@@ -1,0 +1,78 @@
+# Improvements Log
+
+A running record of what has changed in Church CMS and what is planned next. Add an entry at the top of **Released** every time a change ships, and keep **Planned** in priority order.
+
+Entry format: version, date, then what changed in plain language under Added, Changed, Fixed or Removed.
+
+---
+
+## Planned
+
+Ranked by value to the church. Status: Planned, In progress, or Done (moved to Released).
+
+| # | Improvement | Why it matters | Status |
+|---|---|---|---|
+| 1 | Bank reconciliation with bank statement CSV import | Confirms the books match the bank every month; the biggest remaining accounting gap | Planned |
+| 2 | Password protection and automatic daily backups | Member and giving records are sensitive; protects against loss | Planned |
+| 3 | Budgets by account and year-end close | Full annual budget against actuals; rolls each year into net assets | Planned |
+| 4 | Recurring transactions | Monthly bills, rent and payroll entries post themselves | Planned |
+| 5 | Attendance, events and volunteer scheduling | Service attendance, event sign-ups, kitchen meal counts | Planned |
+| 6 | Fixed assets and depreciation | Buildings, farm equipment and vehicles with depreciation schedules | Planned |
+| 7 | Online giving import (Stripe, PayPal, Tithe.ly) | Brings online gifts in as giving batches without retyping | Planned |
+| 8 | Email statements and invoices from the app | Sends giving statements and invoices directly | Planned |
+| 9 | EULA acceptance screen on first run | Records that each user accepted the license agreement | Planned |
+
+---
+
+## Released
+
+### 2.0.1 · 2026-10-11
+
+**Added**
+- End User License Agreement (`EULA.md`) with confidentiality (NDA) and binding arbitration terms.
+- This improvements log.
+
+**Changed**
+- README now covers downloading from GitHub, updating, the code layout and licensing.
+- Package marked proprietary (was MIT) to match the EULA.
+
+### 2.0.0 · 2026-10-10
+
+**Added**
+- People: one directory for members, attenders, visitors, donors, customers, vendors and organizations, with households, membership status, envelope numbers, key dates, roles and the ministries each person serves in. Person page with lifetime giving, pledges, offices held, invoices and bills.
+- Giving: deposit batches with envelope-number lookup, gifts split by fund and ministry, non-deductible gifts, printable deposit report, posting to the books.
+- Pledges and campaigns with progress tracking.
+- Year-end giving statements for one donor or everyone, with editable IRS acknowledgment wording.
+- Ministries, missions, projects, departments and enterprises (kitchen and farm included) with leaders, budgets, goals and a budget vs actual page.
+- Officers and directors for the church and each sub-corporation, with terms and one-click roster export to the corporate kit.
+- Sub-corporations as separate entities in one ledger, each balancing on its own, with entity letterhead on invoices and reports, plus their own corporate kit folders.
+- Kitchen and farm inventory with locations, movements, physical counts, low-stock alerts and a printable count sheet.
+- Reports: Ministries and Projects budget vs actual, Giving Summary, and entity and program filters on all ledger reports.
+- New starter accounts: Due From and Due To Related Entities, Inventory, Kitchen and Farm sales, Kitchen and Farm supplies, Project Costs.
+- CSV import for people, gift history and ministries. CSV export for people, gifts, ministries, officers, inventory and sub-corporations.
+
+**Changed**
+- Contacts became People, with many more fields.
+- Each fund now names the revenue account its gifts post to.
+- Vaults from version 1 upgrade automatically the first time they open, without changing existing records.
+
+**Fixed**
+- Imported people now link to their ministries by name.
+
+### 1.0.0 · 2026-10-10
+
+**Added**
+- Double-entry, accrual-basis journal with fund tracking and categories; voiding instead of deleting.
+- Chart of accounts for churches, fully editable, with report groups and special roles (bank, receivable, payable).
+- Funds (restricted and unrestricted).
+- Invoices and bills that post to receivables and payables, partial payments, printable invoices with logo.
+- Reports: Statement of Financial Position, Statement of Activities, Trial Balance, Fund Balances, General Ledger, Receivables and Payables Aging; print, CSV and save to Obsidian.
+- Corporate kit: folders, uploads with properties, templates for minutes, resolutions, rosters and conflict-of-interest statements, zip import and export.
+- Settings: organization details, multiple logos, accent color, numbering, terms, categories.
+- CSV import and export, full backup and restore.
+- All records stored as Markdown notes with properties in an Obsidian vault.
+
+**Fixed**
+- Journal entry memo was not saved.
+- Two contacts with the same name overwrote each other.
+- Typed settings were lost when a logo was uploaded.
