@@ -63,7 +63,7 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 - Quarterly Form 941 worksheet, year-end W-2 worksheet and 1099-NEC worksheet with the reporting threshold.
 
 **Tax filings** (modeled on the tax filing tab at redressright.me/GAAP.html)
-- Form 990, 990-EZ, 990-T (unrelated business income from the kitchen and farm) and 1120 (for-profit subsidiaries) worksheets built from your ledger for any year and entity. Each account goes to a form line by default and you can move any account to another line.
+- Form 990, 990-EZ, 990-T with Schedule A (unrelated business income from the kitchen and farm), 1120 (for-profit subsidiaries), 1041, 1041-ES, 1040, 1040-ES and Schedule C worksheets built from your ledger for any year and entity. Every line of each form appears, numbered and worded as printed on the IRS form. Each account goes to a form line by default and you can move any account to any amount line. You can type or override any figure, including beginning-of-year balances; typed figures are saved in Tax Filings/Worksheets.
 - Save a dated copy to the Tax Filings folder and track prepared, filed and accepted status with the confirmation number. Worksheets are for you or your tax preparer to review; they are not filed returns.
 
 **Compliance calendar**
@@ -153,6 +153,7 @@ No build step and no dependencies: plain Node.js on the server and plain JavaScr
 | `server.js` | Web server, API routes, CSV import and export, backups |
 | `lib/books.js` | Ledger: accounts, funds, entities, programs, journal, invoices, bills, reports |
 | `lib/org.js` | Giving batches, pledges, statements, officers, inventory |
+| `lib/taxforms.js` | Line-by-line definitions of each IRS form used by the tax worksheets |
 | `lib/ops.js` | Kitchen waste log, payroll, tax filing worksheets, compliance calendar and .ics export |
 | `lib/kit.js` | Corporate kit folders, uploads, templates, zip import and export |
 | `lib/store.js` | Reads and writes vault notes |

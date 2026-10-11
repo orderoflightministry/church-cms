@@ -28,6 +28,16 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 ## Released
 
+### 2.1.1 · 2026-10-11
+
+**Fixed**
+- Tax worksheets now list every line of each IRS form, numbered and worded exactly as printed. Earlier worksheets skipped lines and grouped others. The account dropdowns offer every amount line on the form.
+
+**Added**
+- Form 1041, 1041-ES, 1040, 1040-ES and Schedule C worksheets, matching the GAAP tab's forms.
+- Type or override a figure on any line, including beginning-of-year balances, check boxes and text entries. Typed figures are saved per year and entity in Tax Filings/Worksheets.
+- Option to hide lines with no amount.
+
 ### 2.1.0 · 2026-10-11
 
 **Added**

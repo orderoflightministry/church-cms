@@ -166,32 +166,49 @@ async function runAct(id, what) {
 }
 
 // ---------- tax filings ----------
-let taxState = { form: '990', year: '', entity: '' };
+// Every line of each covered part of the IRS form, in the form's order. Amount lines come from
+// the ledger accounts mapped to them, or from a figure typed on the line. Totals follow the form.
+let taxState = { form: '990', year: '', entity: '', hideEmpty: false };
 views.tax = async () => {
   const d = await get('/api/tax');
-  taxState.year ||= String(Number(yearNow()) - (Number(S.today.slice(5, 7)) <= 6 ? 1 : 0));
+  taxState.year ||= String(Number(yearNow()) - 1);
   main(`<h1>Tax Filings<span class="grow"></span><button onclick="window.print()">Print</button><button class="primary" onclick="saveFiling()">Save to filing records</button></h1>
-    <div class="panel row no-print"><label>Form<select id="tf">${d.forms.map(f => `<option value="${esc(f.form)}" ${f.form === taxState.form ? 'selected' : ''}>${esc(f.form)}: ${esc(f.title.replace(/^Form \S+ worksheet ?/, ''))}</option>`).join('')}</select></label>
-      <label class="fit">Tax year<select id="ty">${yearOptions(taxState.year)}</select></label>${hasEntities() ? `<label>Entity<select id="te">${entityOptions(taxState.entity || 'main')}</select></label>` : ''}</div>
+    <div class="panel row no-print"><label>Form<select id="tf">${d.forms.map(f => `<option value="${esc(f.form)}" ${f.form === taxState.form ? 'selected' : ''}>${esc(f.title)} (${f.lines} lines)</option>`).join('')}</select></label>
+      <label class="fit">Tax year<select id="ty">${yearOptions(taxState.year)}</select></label>${hasEntities() ? `<label>Entity<select id="te">${entityOptions(taxState.entity || 'main')}</select></label>` : ''}
+      <label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="th" style="width:auto" ${taxState.hideEmpty ? 'checked' : ''}> Hide lines with no amount</label></div>
     <div id="tout"></div>
     <h2>Filing records</h2>${d.filings.length ? `<table><tr><th>Year</th><th>Form</th><th>Entity</th><th>Status</th><th>Filed</th><th>Confirmation</th><th>Snapshot</th></tr>
       ${d.filings.map(f => `<tr class="click" onclick='editFiling(${JSON.stringify(f.id)})'><td>${esc(f.year)}</td><td>${esc(f.form)}</td><td>${esc(entityName(f.entity))}</td><td>${pill(f.status)}</td><td>${esc(f.filed_date)}</td><td>${esc(f.confirmation)}</td><td class="muted">${esc(f.snapshot)}</td></tr>`).join('')}</table>`
-      : '<p class="muted">None yet. Save a worksheet to keep a dated copy in the vault and track when it was filed.</p>'}
-    <p class="muted">Worksheets total your ledger by IRS form line. Each account goes to a line by its group and name; change any account's line below and the choice is remembered. They are a starting point for you or your tax preparer, not a filed return. Churches are not required to file Form 990.</p>`);
+      : '<p class="muted">None yet. Save a worksheet to keep a dated copy in the vault and track when it was filed.</p>'}`);
   const go = async () => {
-    Object.assign(taxState, { form: $('#tf').value, year: $('#ty').value, entity: $('#te')?.value || '' });
+    Object.assign(taxState, { form: $('#tf').value, year: $('#ty').value, entity: $('#te')?.value || '', hideEmpty: $('#th').checked });
     const w = await get(`/api/tax/${encodeURIComponent(taxState.form)}?year=${taxState.year}&entity=${encodeURIComponent(taxState.entity)}`);
+    const sections = [...new Set(w.choices.map(c => c.section))];
+    const lineSelect = (acct, cur) => `<select class="taxline" data-account="${esc(acct)}" style="width:auto;max-width:340px;font-size:11px;padding:1px 4px">
+      <option value="">Default line</option>${sections.map(sec => `<optgroup label="${esc(sec)}">${w.choices.filter(c => c.section === sec).map(c => `<option value="${esc(c.id)}" ${c.id === cur ? 'selected' : ''}>Line ${esc(c.line)}: ${esc(c.label.length > 70 ? c.label.slice(0, 70) + '…' : c.label)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+    const anyBs = w.lines.some(l => l.bs);
     let section = '';
-    $('#tout').innerHTML = `<div class="doc-head"><div><div class="doc-title">${esc(w.title)}</div><div>${esc(w.organization)}${w.ein ? ' · EIN ' + esc(w.ein) : ''}</div><div class="muted">Tax year ${esc(w.year)}</div></div></div>
-      <p class="muted">${esc(w.note)}</p>
-      <table><tr><th style="width:80px">Line</th><th>Description</th><th class="n">Amount</th></tr>${w.lines.map(l => {
-        const head = l.section !== section ? `<tr><th colspan="3" style="background:var(--bg)">${esc(section = l.section)}</th></tr>` : '';
-        return `${head}<tr class="${l.total ? 'total' : ''}"><td>${esc(l.line)}</td><td>${esc(l.label)}${l.accounts.length ? `<div class="no-print">${l.accounts.map(a => `<div class="muted" style="font-size:12px;display:flex;gap:8px;align-items:center">${esc(a.name)}: ${money(a.amount)}
-          <select class="small taxline" data-account="${esc(a.id)}" style="width:auto;font-size:11px;padding:1px 4px">${w.choices.map(c => `<option value="${esc(c.line)}" ${c.line === l.line ? 'selected' : ''}>Line ${esc(c.line)}</option>`).join('')}<option value="">Use the default line</option></select>${a.override ? '<span title="You chose this line">✎</span>' : ''}</div>`).join('')}</div>` : ''}</td><td class="n">${money(l.amount)}</td></tr>`;
-      }).join('')}</table>`;
+    const input = (l, col) => `<input class="taxval no-print" data-line="${esc(l.id)}" data-col="${col}" value="${esc(col === 'begin' ? l.typed_begin : l.typed_value)}" placeholder="${l.kind === 't' ? 'Override' : 'Type'}" style="width:90px;font-size:12px;padding:2px 4px;margin-left:6px">`;
+    const rows = w.lines.filter(l => !taxState.hideEmpty || l.kind === 'x' ? true : Number(l.amount) || Number(l.begin) || l.typed).map(l => {
+      const head = l.section !== section ? `<tr><th colspan="${anyBs ? 4 : 3}" style="background:var(--bg)">${esc(section = l.section)}</th></tr>` : '';
+      let amount;
+      if (l.kind === 'r') amount = '<span class="muted">Reserved</span>';
+      else if (l.kind === 'x') amount = l.options ? `<select class="taxtext" data-line="${esc(l.id)}" style="width:auto;font-size:12px"><option value="">—</option>${l.options.map(o => `<option ${o === l.text ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+        : `<input class="taxtext" data-line="${esc(l.id)}" value="${esc(l.text)}" style="font-size:12px;padding:2px 4px">`;
+      else amount = `<span class="${l.typed ? 'typed' : ''}">${money(l.amount)}</span>${input(l, 'end')}`;
+      const begin = anyBs ? `<td class="n">${l.bs && l.kind !== 'x' ? `${money(l.begin)}${input(l, 'begin')}` : ''}</td>` : '';
+      const accts = l.accounts.length ? `<div class="no-print">${l.accounts.map(a => `<div class="muted" style="font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${esc(a.name)}: ${money(a.amount)} ${lineSelect(a.id, a.override ? l.id : '')}${a.override ? '<span title="You chose this line">✎</span>' : ''}</div>`).join('')}</div>` : '';
+      return `${head}<tr class="${l.kind === 't' ? 'total' : ''}"><td style="white-space:nowrap">${esc(l.line)}</td><td>${esc(l.label)}${l.memo ? ' <span class="muted">(not added into totals)</span>' : ''}${l.hint ? `<div class="muted" style="font-size:12px">${esc(l.hint)}</div>` : ''}${accts}</td>${begin}<td class="n" style="white-space:nowrap">${amount}</td></tr>`;
+    }).join('');
+    $('#tout').innerHTML = `<div class="doc-head"><div><div class="doc-title">${esc(w.title)}</div><div>${esc(w.organization)}${w.ein ? ' · EIN ' + esc(w.ein) : ''}</div><div class="muted">Tax year ${esc(w.year)} · line numbers and wording from the ${esc(w.formYear)} IRS form</div></div></div>
+      <p class="muted">${esc(w.note)} Every line of each part shown is listed in the form's order. Amounts come from the accounts mapped to each line; move an account with its dropdown, or type a figure on any line to use it instead (clear it to go back). Totals follow the form's own arithmetic. Have a tax professional review before filing.</p>
+      <table><tr><th style="width:70px">Line</th><th>Description</th>${anyBs ? '<th class="n">Beginning of year</th>' : ''}<th class="n">${anyBs ? 'End of year / amount' : 'Amount'}</th></tr>${rows}</table>`;
     $$('.taxline').forEach(s => s.onchange = async () => { await act(() => post('/api/tax/line', { form: taxState.form, account: s.dataset.account, line: s.value }), 'Line updated'); go(); });
+    const entry = async (line, data) => { await act(() => post('/api/tax/entry', { form: taxState.form, year: taxState.year, entity: taxState.entity || 'main', line, ...data }), 'Saved'); go(); };
+    $$('.taxval').forEach(i => i.onchange = () => entry(i.dataset.line, i.dataset.col === 'begin' ? { begin: i.value, value: (w.lines.find(l => l.id === i.dataset.line) || {}).typed_value } : { value: i.value, begin: (w.lines.find(l => l.id === i.dataset.line) || {}).typed_begin }));
+    $$('.taxtext').forEach(i => i.onchange = () => entry(i.dataset.line, { text: i.value }));
   };
-  ['#tf', '#ty', '#te'].forEach(s => { if ($(s)) $(s).onchange = go; }); go();
+  ['#tf', '#ty', '#te', '#th'].forEach(s => { if ($(s)) $(s).onchange = go; }); go();
 };
 async function saveFiling() {
   const r = await act(() => post('/api/tax/filings', { form: taxState.form, year: taxState.year, entity: taxState.entity || 'main' }), 'Saved to Tax Filings in the vault');
