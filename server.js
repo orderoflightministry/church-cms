@@ -12,6 +12,7 @@ const { Volunteers } = require('./lib/volunteers');
 const { Care, KINDS: CARE_KINDS } = require('./lib/care');
 const { Receipts } = require('./lib/receipts');
 const { Audit } = require('./lib/audit');
+const { Budgets } = require('./lib/budgets');
 const { createZip, readZip } = require('./lib/zip');
 const { Org } = require('./lib/org');
 const { Ops, TAX_FORMS, WASTE_REASONS, WORKER_TYPES, PERIODS } = require('./lib/ops');
@@ -36,6 +37,7 @@ const vol = new Volunteers(store, books);
 const care = new Care(store, books);
 const receipts = new Receipts(store, books);
 const audit = new Audit(store);
+const budgets = new Budgets(store, books);
 // Stock counted before inventory posted to the accounts goes on the books once, against Opening Balance Equity.
 try { const posted = org.postOpeningInventory(); if (posted.length) console.log(`Put ${posted.length} inventory item(s) on the books.`); } catch (e) { console.error('Could not post opening inventory:', e.message); }
 
@@ -360,6 +362,13 @@ route('DELETE', '/api/waste/:id', (b, p) => { ops.deleteWaste(decodeURIComponent
 route('GET', '/api/receipts', (b, p, q) => receipts.list({ link: q.get('link') || undefined }));
 route('POST', '/api/receipts', (b) => receipts.save(b, b.originalId));
 route('DELETE', '/api/receipts/:id', (b, p) => { receipts.remove(decodeURIComponent(p.id)); return { ok: true }; });
+
+// Budgets and year-end close.
+route('GET', '/api/budgets', (b, p, q) => { const year = q.get('year') || today().slice(0, 4), entity = q.get('entity') || 'main'; return { year, entity, budget: budgets.get(year, entity) || null, lastYear: budgets.actuals(String(Number(year) - 1), entity), closed_through: budgets.closed(), fiscal: budgets.fiscal(year) }; });
+route('POST', '/api/budgets', (b) => budgets.save(b));
+route('GET', '/api/budgets/report', (b, p, q) => budgets.report({ year: q.get('year') || undefined, from: q.get('from') || undefined, to: q.get('to') || undefined, entity: q.get('entity') || undefined }));
+route('POST', '/api/close', (b) => budgets.close(b.year));
+route('POST', '/api/close/reopen', () => budgets.reopen());
 
 // Audit log.
 route('GET', '/api/audit', (b, p, q) => { const months = audit.months(); const month = q.get('month') || months[0] || ''; return { months, month, rows: month ? audit.rows(month) : [] }; });

@@ -102,7 +102,7 @@ function bindImageFields(root, nameFor) {
 // ---------- layout ----------
 const NAV = [
   ['dashboard', 'Dashboard'],
-  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['reports', 'Reports'],
+  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['budgets', 'Budgets and Year-End'], ['reports', 'Reports'],
   ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'],
   ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['audit', 'Audit Log'], ['settings', 'Settings'],
