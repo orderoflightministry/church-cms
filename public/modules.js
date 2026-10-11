@@ -384,6 +384,9 @@ function editItem(id) {
       <label>Ministry or enterprise<select name="program">${programOptions(i.program)}</select></label></div>
     <div class="row"><label>Category<input name="category" value="${esc(i.category)}" placeholder="Produce, dry goods, feed, eggs…"></label><label>Unit<input name="unit" value="${esc(i.unit)}" placeholder="lb, case, dozen, bale"></label><label>SKU / code<input name="sku" value="${esc(i.sku)}"></label></div>
     <div class="row">${id ? '' : '<label>Starting quantity<input type="number" step="any" name="quantity"></label>'}<label>Reorder when at or below<input type="number" step="any" name="reorder_level" value="${i.reorder_level || ''}"></label><label>Unit cost<input type="number" step="0.01" name="unit_cost" value="${i.unit_cost || ''}"></label></div>
+    <div class="row"><label>Inventory account<select name="asset_account"><option value="">Usual for this location</option>${S.accounts.filter(a => a.type === 'asset').map(a => `<option value="${esc(a.id)}" ${a.id === i.asset_account ? 'selected' : ''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</select></label>
+      <label>Cost account<select name="cost_account"><option value="">Usual for this location</option>${S.accounts.filter(a => a.type === 'expense').map(a => `<option value="${esc(a.id)}" ${a.id === i.cost_account ? 'selected' : ''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</select></label></div>
+    <p class="muted" style="margin-top:-6px">Counts post to the books at quantity × unit cost: stock in is debited to the inventory account, stock used or served goes to the cost account, spoilage to Food Waste and Spoilage, donated food in to In-Kind Contributions.</p>
     <label>Notes<textarea name="notes">${esc(i.notes)}</textarea></label>${id ? '' : `<input type="hidden" name="entity" value="${esc(i.entity)}">`}
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="itdel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   $('#itf').onsubmit = async e => { e.preventDefault(); await act(() => post('/api/inventory', { ...form($('#itf')), originalId: id }), 'Saved'); render(); };
@@ -424,10 +427,18 @@ function receiveFromFarm() {
     <div class="actions"><button class="primary">Next</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   $('#rff').onsubmit = e => { e.preventDefault(); transferItem($('#rff').elements.namedItem('item').value, 'Kitchen'); };
 }
+// Open an item where it lives (kitchen kit folder, a sub-corporation's page or Inventory) with its history showing.
+views.item = async (id) => {
+  const i = (await get('/api/inventory')).find(x => x.id === id);
+  if (!i) return main('<p class="bad">That inventory item no longer exists.</p>');
+  location.replace(isKitchenItem(i) ? '#/kit/' + encodeURIComponent('Kitchen/Inventory Management') : (i.entity || 'main') !== 'main' ? '#/entity/' + encodeURIComponent(i.entity) : '#/inventory');
+  setTimeout(() => window.__items && itemHistory(id), 700);
+};
 function itemHistory(id) {
   const i = window.__items.find(x => x.id === id);
   modal(`<h1>${esc(i.name)}</h1><p>${esc(i.location)} · On hand <strong>${i.quantity} ${esc(i.unit)}</strong> · Value ${money(i.value)}</p>
-    <table><tr><th>Date</th><th class="n">Change</th><th>Reason</th><th>Note</th></tr>${i.movements.slice().reverse().map(m => `<tr><td>${esc(m.date)}</td><td class="n ${m.qty < 0 ? 'bad' : 'good'}">${m.qty > 0 ? '+' : ''}${m.qty}</td><td>${esc(m.reason)}</td><td>${esc(m.note)}</td></tr>`).join('')}</table>
+    <p class="muted">Books: ${esc(acctName(i.asset_account))} (inventory) and ${esc(acctName(i.cost_account))} (cost).</p>
+    <table><tr><th>Date</th><th class="n">Change</th><th>Reason</th><th>Note</th><th>Journal</th></tr>${i.movements.slice().reverse().map(m => `<tr><td>${esc(m.date)}</td><td class="n ${m.qty < 0 ? 'bad' : 'good'}">${m.qty > 0 ? '+' : ''}${m.qty}</td><td>${esc(m.reason)}</td><td>${esc(m.note)}</td><td>${m.journal ? `<a href="javascript:void 0" onclick="viewEntry('${esc(m.journal)}')">${esc(m.journal)}</a>` : /waste log/i.test(m.note) ? '<span class="muted">waste log</span>' : ''}</td></tr>`).join('')}${i.opening_journal ? `<tr><td colspan="4" class="muted">Stock on hand put on the books</td><td><a href="javascript:void 0" onclick="viewEntry('${esc(i.opening_journal)}')">${esc(i.opening_journal)}</a></td></tr>` : ''}</table>
     <div class="actions"><button onclick="closeModal()">Close</button></div>`);
 }
 

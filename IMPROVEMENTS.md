@@ -33,6 +33,7 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 **Changed**
 - The kitchen's screens moved off the main menu into Corporate Kit / Kitchen: the waste log opens in Waste Log, kitchen inventory in Inventory Management, and permit and certification reminders in Health Permits and Food Certification Cards. Waste still posts to the journal and lowers inventory. Each sub-corporation now has its own page with its own inventory; the farm's stock lives there. The main menu's Inventory covers the church's other stock.
 - Inventory transfers between locations: the farm sends 10 lb of collards to the kitchen, and the kitchen goes up 10 while the farm goes down 10.
+- Inventory posts to the accounts: every count, movement and transfer is a journal entry at quantity × unit cost (Kitchen Inventory 1410, Farm Inventory 1420, In-Kind Contributions 4050 are added). A transfer from the farm to the kitchen runs through Due From / Due To Related Entities.
 
 **Fixed**
 - Tax worksheets now list every line of each IRS form, numbered and worded exactly as printed. Earlier worksheets skipped lines and grouped others. The account dropdowns offer every amount line on the form.
@@ -40,7 +41,10 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 **Added**
 - Form 1041, 1041-ES, 1040, 1040-ES and Schedule C worksheets, matching the GAAP tab's forms.
 - Type or override a figure on any line, including beginning-of-year balances, check boxes and text entries. Typed figures are saved per year and entity in Tax Filings/Worksheets.
-- Option to hide lines with no amount.
+- Every remaining part, schedule and column: Form 990 heading and Parts II through VII and XII, Parts VIII and IX columns (B) through (D); 990-EZ heading and Parts III through VI; 990-T heading and Schedule A Parts III through XI with Part I's three columns; 1120 heading and Schedules C, J, K, L, M-1 and M-2; 1041 heading, Schedules A, B, G, I and J and Other Information; 1040 heading, dependents and signature blocks with Schedules 1, 2, 3, A, B, D, SE and 8812; Schedule C heading and Parts III through V.
+- Schedule totals flow to the page-1 lines the form names (for example Schedule 1 line 10 to Form 1040 line 8).
+- Closing net income on the 990 balance sheet splits between net assets with and without donor restrictions by fund.
+- Option to hide empty lines.
 
 ### 2.1.0 · 2026-10-11
 

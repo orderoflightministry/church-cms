@@ -107,7 +107,7 @@ const NAV = [
   ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
 ];
-const NAV_ALIAS = { waste: 'kit', entity: 'entities', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll' };
+const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll' };
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
   const logo = logoImg(S.settings.logo);
@@ -184,7 +184,7 @@ async function viewEntry(id) {
   const j = (await get('/api/journal')).find(x => x.id === id);
   if (!j) return toast('Entry not found', true);
   const srcPath = { giving: 'giving', waste: 'waste', payroll: 'payrun' }[j.source] || (j.source.startsWith('bill') ? 'bill' : 'invoice');
-  const src = j.source === 'manual' ? '' : `<p class="muted">Created by ${esc(j.source)} <a href="#/${srcPath}/${encodeURIComponent(j.source_id)}" onclick="closeModal()">${esc(j.source_id)}</a>. Change or void it there.</p>`;
+  const src = j.source === 'manual' ? '' : j.source === 'inventory' ? `<p class="muted">Created by inventory: <a href="#/item/${encodeURIComponent(j.reference)}" onclick="closeModal()">see the item</a>. Correct it there with a count or a movement.</p>` : `<p class="muted">Created by ${esc(j.source)} <a href="#/${srcPath}/${encodeURIComponent(j.source_id)}" onclick="closeModal()">${esc(j.source_id)}</a>. Change or void it there.</p>`;
   modal(`<h1>${esc(j.id)} ${pill(j.status)}</h1><p>${esc(j.date)} · ${esc(j.memo)} ${j.reference ? '· Ref ' + esc(j.reference) : ''}</p>${src}
     <table><tr><th>Account</th><th>Fund</th><th>Program</th><th>Entity</th><th>Memo</th><th class="n">Debit</th><th class="n">Credit</th></tr>
     ${j.lines.map(l => `<tr><td>${esc(acctName(l.account))}</td><td>${esc(fundName(l.fund))}</td><td>${esc(programName(l.program))}</td><td>${esc(entityName(l.entity))}</td><td>${esc(l.memo)}${l.category ? ` <span class="muted">(${esc(l.category)})</span>` : ''}</td><td class="n">${l.debit ? money(l.debit) : ''}</td><td class="n">${l.credit ? money(l.credit) : ''}</td></tr>`).join('')}

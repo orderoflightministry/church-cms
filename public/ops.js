@@ -206,19 +206,22 @@ views.tax = async () => {
     const answer = l => l.options ? `<select class="taxtext" data-line="${esc(l.id)}" style="width:auto;font-size:12px"><option value="">—</option>${l.options.map(o => `<option ${o === l.text ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
       : `<input class="taxtext" data-line="${esc(l.id)}" value="${esc(l.text)}" placeholder="${esc(l.ask || '')}" style="font-size:12px;padding:2px 4px;min-width:200px">`;
     const filled = l => l.text || Object.values(l.textCols).some(Boolean) || l.typed || Object.values(l.values).some(v => Number(v));
-    const parts = w.sections.map(sec => {
-      const lines = w.lines.filter(l => l.section === sec.title && (!taxState.hideEmpty || filled(l)));
+    const parts = w.sections.map((sec, si) => {
+      const lines = w.lines.filter(l => l.sec === si && (!taxState.hideEmpty || filled(l)));
       if (!lines.length) return '';
+      const onlyAnswers = lines.every(l => !['a', 't'].includes(l.kind));
       const rows = lines.map(l => {
         const accts = l.accounts.length ? `<div class="no-print">${l.accounts.map(a => `<div class="muted" style="font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${esc(a.name)}: ${money(a.amount)} ${lineSelect(a.id, a.override ? l.id : '')}${a.override ? '<span title="You chose this line">✎</span>' : ''}</div>`).join('')}</div>` : '';
         const extra = l.kind !== 'x' && (l.options || l.ask) ? `<div style="margin-top:3px">${answer(l)}</div>` : '';
         let cells;
-        if (l.kind === 'r') cells = `<td class="n" colspan="${sec.cols.length}"><span class="muted">Reserved</span></td>`;
-        else if (l.kind === 'x') cells = `<td colspan="${sec.cols.length}" style="text-align:right">${answer(l)}</td>`;
+        const span = onlyAnswers ? 1 : sec.cols.length;
+        if (l.kind === 'h') cells = `<td colspan="${span}"></td>`;
+        else if (l.kind === 'r') cells = `<td class="n" colspan="${span}"><span class="muted">Reserved</span></td>`;
+        else if (l.kind === 'x') cells = `<td colspan="${span}" style="text-align:right">${answer(l)}</td>`;
         else cells = sec.cols.map(c => `<td class="n" style="white-space:nowrap">${l.cols.includes(c.key) ? cell(l, c.key, c.text) : ''}</td>`).join('');
-        return `<tr class="${l.kind === 't' ? 'total' : ''}"><td style="white-space:nowrap">${esc(l.line)}</td><td>${esc(l.label)}${l.memo ? ' <span class="muted">(not added into totals)</span>' : ''}${l.hint ? `<div class="muted" style="font-size:12px">${esc(l.hint)}</div>` : ''}${extra}${accts}</td>${cells}</tr>`;
+        return `<tr class="${l.kind === 't' ? 'total' : ''}"><td style="white-space:nowrap">${esc(l.line)}</td><td style="min-width:280px">${esc(l.label)}${l.memo ? ' <span class="muted">(not added into totals)</span>' : ''}${l.hint ? `<div class="muted" style="font-size:12px">${esc(l.hint)}</div>` : ''}${extra}${accts}</td>${cells}</tr>`;
       }).join('');
-      return `<h3>${esc(sec.title)}</h3><div style="overflow-x:auto"><table><tr><th style="width:70px">Line</th><th>Description</th>${sec.cols.map(c => `<th class="n">${esc(c.label)}</th>`).join('')}</tr>${rows}</table></div>`;
+      return `<h3>${esc(sec.title)}</h3><div style="overflow-x:auto"><table><tr><th style="width:70px">Line</th><th>Description</th>${onlyAnswers ? '<th class="n">Answer</th>' : sec.cols.map(c => `<th class="n" style="min-width:110px;max-width:180px;white-space:normal">${esc(c.label)}</th>`).join('')}</tr>${rows}</table></div>`;
     }).join('');
     $('#tout').innerHTML = `<div class="doc-head"><div><div class="doc-title">${esc(w.title)}</div><div>${esc(w.organization)}${w.ein ? ' · EIN ' + esc(w.ein) : ''}</div><div class="muted">Tax year ${esc(w.year)} · line numbers and wording from the ${esc(w.formYear)} IRS form</div></div></div>
       <p class="muted">${esc(w.note)} Every line of each part is listed in the form's order, with the form's own columns. Amounts come from the accounts mapped to each line; move an account with its dropdown, or type a figure in any column to use it instead (clear it to go back). Totals follow the form's own arithmetic. Have a tax professional review before filing.</p>
