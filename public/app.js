@@ -103,11 +103,11 @@ function bindImageFields(root, nameFor) {
 const NAV = [
   ['dashboard', 'Dashboard'],
   ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['reports', 'Reports'],
-  ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['inventory', 'Farm and Other Inventory'], ['officers', 'Officers and Directors'],
+  ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'],
   ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
 ];
-const NAV_ALIAS = { waste: 'kit', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll' };
+const NAV_ALIAS = { waste: 'kit', entity: 'entities', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll' };
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
   const logo = logoImg(S.settings.logo);

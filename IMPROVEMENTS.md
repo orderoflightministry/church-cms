@@ -31,7 +31,8 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 ### 2.1.1 · 2026-10-11
 
 **Changed**
-- The kitchen's screens moved off the main menu into Corporate Kit / Kitchen: the waste log opens in Waste Log, kitchen inventory in Inventory Management, and permit and certification reminders in Health Permits and Food Certification Cards. Waste still posts to the journal and lowers inventory. The main menu's inventory now covers the farm and other locations.
+- The kitchen's screens moved off the main menu into Corporate Kit / Kitchen: the waste log opens in Waste Log, kitchen inventory in Inventory Management, and permit and certification reminders in Health Permits and Food Certification Cards. Waste still posts to the journal and lowers inventory. Each sub-corporation now has its own page with its own inventory; the farm's stock lives there. The main menu's Inventory covers the church's other stock.
+- Inventory transfers between locations: the farm sends 10 lb of collards to the kitchen, and the kitchen goes up 10 while the farm goes down 10.
 
 **Fixed**
 - Tax worksheets now list every line of each IRS form, numbered and worded exactly as printed. Earlier worksheets skipped lines and grouped others. The account dropdowns offer every amount line on the form.

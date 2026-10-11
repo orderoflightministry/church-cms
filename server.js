@@ -250,6 +250,7 @@ route('POST', '/api/officers/roster', (b) => ({ path: org.rosterToKit(b.entity) 
 route('GET', '/api/inventory', () => org.items());
 route('POST', '/api/inventory', (b) => org.saveItem(b, b.originalId));
 route('POST', '/api/inventory/:id/move', (b, p) => org.moveItem(decodeURIComponent(p.id), b));
+route('POST', '/api/inventory/:id/transfer', (b, p) => org.transferItem(decodeURIComponent(p.id), b));
 route('DELETE', '/api/inventory/:id', (b, p) => { org.deleteItem(decodeURIComponent(p.id)); return { ok: true }; });
 
 for (const [plural, save, del] of [['accounts', 'saveAccount', 'deleteAccount'], ['funds', 'saveFund', 'deleteFund'], ['contacts', 'saveContact', 'deleteContact']]) {

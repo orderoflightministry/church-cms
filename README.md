@@ -52,7 +52,9 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 - Add LLCs, auxiliaries, schools or DBAs with their own corporate logo, legal name, EIN, contact person, email, phone and address. Every transaction line belongs to an entity, each entity's books must balance on their own (use Due From 1300 and Due To 2400 between entities), and every report runs for one entity or consolidated. Invoices print with the issuing entity's letterhead. Each new entity gets its own corporate kit folders.
 
 **Inventory**
-- Farm and other inventory is on the main menu; the kitchen's inventory is in Corporate Kit / Kitchen / Inventory Management. Items by location with units, cost, reorder level and a full history of what came in (received, purchased, harvested, donated) and went out (used, served, sold, donated, spoiled). Physical counts, low-stock alerts on the dashboard and a printable count sheet.
+- The kitchen's inventory is in Corporate Kit / Kitchen / Inventory Management. Each sub-corporation, such as the farm, has its own page under Sub-Corporations with its own inventory. The church's other stock (office, storage) is under Inventory on the main menu.
+- Transfer stock between locations: when the farm brings 10 lb of collards to the kitchen, the kitchen goes up 10 and the farm goes down 10, and both histories show the transfer. Use Receive from farm in the kitchen, or Transfer on a farm item.
+- Items by location with units, cost, reorder level and a full history of what came in (received, purchased, harvested, donated) and went out (used, served, sold, donated, spoiled). Physical counts, low-stock alerts on the dashboard and a printable count sheet.
 
 **Kitchen waste log** (in Corporate Kit / Kitchen / Waste Log)
 - Record what was lost: "Wednesday we lost 6 lb of chicken, worth $110." Saving it posts a journal entry that moves the $110 from Kitchen Food and Supplies (5500) to Food Waste and Spoilage (5530), so the loss shows on your reports. Pick an inventory item and its count goes down as spoiled. Voiding reverses both. Totals by reason and item; the accounts are set in Settings.

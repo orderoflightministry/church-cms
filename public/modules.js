@@ -309,8 +309,19 @@ views.entities = async () => {
     <p class="muted">Each sub-corporation (an LLC, auxiliary, school, farm or DBA) keeps its own balanced books inside the same ledger. Choose it on journal lines, giving, invoices and bills, then run any report for one entity or consolidated. Transactions between entities use the Due From (1300) and Due To (2400) accounts. Each one also gets its own corporate kit folder.</p>
     <table><tr><th>Name</th><th>Legal name</th><th>Type</th><th>EIN</th><th>State</th><th>Email</th><th>Phone</th><th>Parent</th><th class="n">Net ${yr}</th></tr>
     <tr><td class="who">${avatar(logoPath(S.settings.logo), S.settings.name, 32)}<strong>${esc(S.settings.name)}</strong></td><td>${esc(S.settings.legal_name)}</td><td class="muted">Parent organization</td><td>${esc(S.settings.ein)}</td><td></td><td>${mailLink(S.settings.email)}</td><td>${telLink(S.settings.phone)}</td><td></td><td class="n">${money((a.byEntity.find(x => x.id === 'main') || {}).change)}</td></tr>
-    ${S.entities.map(e => `<tr class="click ${e.active ? '' : 'void'}" onclick="editEntity('${esc(e.id)}')"><td class="who">${avatar(logoPath(e.logo), e.name, 32)}${esc(e.name)}</td><td>${esc(e.legal_name)}</td><td>${esc(e.kind)}</td><td>${esc(e.ein)}</td><td>${esc(e.state)}</td><td>${mailLink(e.email)}</td><td>${telLink(e.phone)}</td><td>${esc(entityName(e.parent))}</td><td class="n">${money((a.byEntity.find(x => x.id === e.id) || {}).change)}</td></tr>`).join('')}</table>
+    ${S.entities.map(e => `<tr class="click ${e.active ? '' : 'void'}" onclick="location.hash='#/entity/${encodeURIComponent(e.id)}'"><td class="who">${avatar(logoPath(e.logo), e.name, 32)}${esc(e.name)}</td><td>${esc(e.legal_name)}</td><td>${esc(e.kind)}</td><td>${esc(e.ein)}</td><td>${esc(e.state)}</td><td>${mailLink(e.email)}</td><td>${telLink(e.phone)}</td><td>${esc(entityName(e.parent))}</td><td class="n">${money((a.byEntity.find(x => x.id === e.id) || {}).change)}</td></tr>`).join('')}</table>
     ${S.entities.length ? `<div class="actions"><a class="btn" href="#/reports/balance-sheet">Balance sheets</a><a class="btn" href="#/reports/activities">Activities by entity</a><a class="btn" href="#/kit/Sub-Corporations">Their corporate kits</a></div>` : ''}`);
+};
+// A sub-corporation's own page: its details, its inventory (the farm's stock lives here) and links to its books and kit.
+views.entity = async (id) => {
+  const e = S.entities.find(x => x.id === id);
+  if (!e) return main('<p class="bad">Sub-corporation not found.</p>');
+  main(`<h1 class="who"><a href="#/entities">Sub-Corporations</a>&nbsp;/&nbsp;${avatar(logoPath(e.logo), e.name, 32)}${esc(e.name)}<span class="grow"></span>
+      <a class="btn" href="#/kit/${encodeURIComponent('Sub-Corporations/' + e.name)}">Corporate kit</a><a class="btn" href="#/reports/balance-sheet">Balance sheet</a><button onclick="editEntity('${esc(e.id)}')">Edit details</button></h1>
+    <div class="panel"><strong>${esc(e.legal_name || e.name)}</strong> · ${esc(e.kind)}${e.ein ? ' · EIN ' + esc(e.ein) : ''}${e.state ? ' · ' + esc(e.state) : ''}
+      <div class="muted">${[e.address, e.city_state_zip].filter(Boolean).map(esc).join(', ')}</div><div>${[e.contact_name && esc(e.contact_name), mailLink(e.email), telLink(e.phone)].filter(Boolean).join(' · ')}</div>${e.description ? `<p style="white-space:pre-wrap">${esc(e.description)}</p>` : ''}</div>
+    <div id="etool"></div>`);
+  mainTarget = $('#etool'); try { await views.inventory('entity:' + e.id); } finally { mainTarget = null; }
 };
 function editEntity(id) {
   const e = S.entities.find(x => x.id === id) || { kind: 'LLC', parent: 'main', active: true };
@@ -338,37 +349,42 @@ const OUT_REASONS = ['used', 'served', 'sold', 'donated', 'spoiled'];
 // inventory covers the farm and everything else.
 const isKitchenItem = i => /^kitchen$/i.test(i.location || '') || i.program === 'kitchen';
 let invScope = '';
+// Scopes: 'kitchen' (inside Corporate Kit / Kitchen), 'entity:<id>' (a sub-corporation's own page,
+// e.g. the farm) or '' (the church's other stock on the main menu).
 views.inventory = async (scope) => {
-  invScope = scope === 'kitchen' ? 'kitchen' : '';
-  const kitchen = invScope === 'kitchen';
+  invScope = scope === 'kitchen' || String(scope || '').startsWith('entity:') ? scope : '';
+  const kitchen = invScope === 'kitchen', ent = invScope.startsWith('entity:') ? invScope.slice(7) : '';
   const all = await get('/api/inventory');
-  const items = all.filter(i => kitchen ? isKitchenItem(i) : !isKitchenItem(i));
-  const locs = kitchen ? [] : [...new Set([...chipList('inventory_locations'), ...items.map(i => i.location).filter(Boolean)])].filter(l => !/^kitchen$/i.test(l));
+  const items = all.filter(i => kitchen ? isKitchenItem(i) : !isKitchenItem(i) && (i.entity || 'main') === (ent || 'main'));
+  const locs = kitchen || ent ? [] : [...new Set([...chipList('inventory_locations'), ...items.map(i => i.location).filter(Boolean)])].filter(l => !/^(kitchen|farm)$/i.test(l));
   if (!locs.includes(invLocation)) invLocation = '';
-  main(`<h1>${kitchen ? 'Kitchen Inventory' : 'Farm and Other Inventory'}<span class="grow"></span><button onclick="window.print()">Print count sheet</button>${kitchen ? '<button onclick="editWaste()">Record waste</button>' : ''}<button class="primary" onclick="editItem()">Add item</button></h1>
-    ${kitchen ? '<p class="muted">Live counts for the kitchen. Recording waste here lowers the count and posts the loss to the journal.</p>' : `${tabs('itabs', [['', 'All'], ...locs.map(l => [l, l])], invLocation)}`}
+  main(`<h1>${kitchen ? 'Kitchen Inventory' : ent ? `${esc(entityName(ent))} Inventory` : 'Inventory'}<span class="grow"></span><button onclick="window.print()">Print count sheet</button>${kitchen ? '<button onclick="receiveFromFarm()">Receive from farm</button><button onclick="editWaste()">Record waste</button>' : ''}<button class="primary" onclick="editItem()">Add item</button></h1>
+    ${kitchen ? '<p class="muted">Live counts for the kitchen. Use Receive from farm when the farm brings produce in: the kitchen goes up and the farm goes down by the same amount. Recording waste lowers the count and posts the loss to the journal.</p>'
+      : ent ? '<p class="muted">Use Transfer on a row to send stock to the kitchen: the farm goes down and the kitchen goes up by the same amount.</p>' : `<p class="muted">The church's own stock. Kitchen inventory is in Corporate Kit / Kitchen / Inventory Management, and each sub-corporation's (such as the farm's) is on its page under Sub-Corporations.</p>${tabs('itabs', [['', 'All'], ...locs.map(l => [l, l])], invLocation)}`}
     <div class="panel row no-print"><label>Search<input id="iq"></label><label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="ilow" style="width:auto"> Low stock only</label></div><div id="iout"></div>`);
   const draw = () => {
     const q = $('#iq').value.toLowerCase();
     const rows = items.filter(i => (!invLocation || i.location === invLocation) && (!$('#ilow').checked || i.low) && (!q || [i.name, i.category, i.sku].join(' ').toLowerCase().includes(q)));
     $('#iout').innerHTML = rows.length ? `<table><tr><th>Item</th><th>Location</th><th>Category</th><th class="n">On hand</th><th class="n">Reorder at</th><th class="n">Unit cost</th><th class="n">Value</th><th class="no-print"></th></tr>
       ${rows.map(i => `<tr><td><a href="javascript:itemHistory('${esc(i.id)}')">${esc(i.name)}</a>${i.low ? ' <span class="pill void">low</span>' : ''}</td><td>${esc(i.location)}</td><td class="muted">${esc(i.category)}</td><td class="n">${i.quantity} ${esc(i.unit)}</td><td class="n">${i.reorder_level || ''}</td><td class="n">${i.unit_cost ? money(i.unit_cost) : ''}</td><td class="n">${money(i.value)}</td>
-        <td class="right no-print" style="white-space:nowrap"><button class="small" onclick="moveItem('${esc(i.id)}','in')">+ In</button> <button class="small" onclick="moveItem('${esc(i.id)}','out')">− Out</button> <button class="small" onclick="moveItem('${esc(i.id)}','count')">Count</button> <button class="small" onclick="editItem('${esc(i.id)}')">Edit</button></td></tr>`).join('')}
+        <td class="right no-print" style="white-space:nowrap"><button class="small" onclick="moveItem('${esc(i.id)}','in')">+ In</button> <button class="small" onclick="moveItem('${esc(i.id)}','out')">− Out</button> <button class="small" onclick="moveItem('${esc(i.id)}','count')">Count</button> <button class="small" onclick="transferItem('${esc(i.id)}')">Transfer</button> <button class="small" onclick="editItem('${esc(i.id)}')">Edit</button></td></tr>`).join('')}
       <tr class="total"><td colspan="6">Total value</td><td class="n">${money(rows.reduce((t, i) => t + i.value, 0))}</td><td></td></tr></table>`
       : '<p class="muted">No items here yet. Track pantry stock, kitchen supplies, seed, feed, harvests and anything else you count.</p>';
   };
-  window.__items = items;
-  if (!kitchen) onTabs('itabs', k => { invLocation = k; draw(); });
+  window.__items = all;
+  if (!kitchen && !ent) onTabs('itabs', k => { invLocation = k; draw(); });
   $('#iq').addEventListener('input', draw); $('#ilow').addEventListener('input', draw); draw();
 };
 function editItem(id) {
-  const i = (window.__items || []).find(x => x.id === id) || { location: invScope === 'kitchen' ? 'Kitchen' : invLocation || chipList('inventory_locations').find(l => !/^kitchen$/i.test(l)) || '', program: invScope === 'kitchen' && S.programs.find(p => p.id === 'kitchen') ? 'kitchen' : '', unit: 'each' };
+  const ent = invScope.startsWith('entity:') ? invScope.slice(7) : '';
+  const i = (window.__items || []).find(x => x.id === id) || { location: invScope === 'kitchen' ? 'Kitchen' : ent ? (/farm/i.test(entityName(ent)) ? 'Farm' : entityName(ent)) : invLocation || chipList('inventory_locations').find(l => !/^(kitchen|farm)$/i.test(l)) || '',
+    entity: ent || 'main', program: invScope === 'kitchen' && S.programs.find(p => p.id === 'kitchen') ? 'kitchen' : '', unit: 'each' };
   modal(`<h1>${id ? esc(i.name) : 'Add inventory item'}</h1><form id="itf">
     <div class="row"><label>Item<input name="name" value="${esc(i.name)}" required></label><label>Location<input name="location" list="ilocs" value="${esc(i.location)}"><datalist id="ilocs">${chipList('inventory_locations').map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label>
       <label>Ministry or enterprise<select name="program">${programOptions(i.program)}</select></label></div>
     <div class="row"><label>Category<input name="category" value="${esc(i.category)}" placeholder="Produce, dry goods, feed, eggs…"></label><label>Unit<input name="unit" value="${esc(i.unit)}" placeholder="lb, case, dozen, bale"></label><label>SKU / code<input name="sku" value="${esc(i.sku)}"></label></div>
     <div class="row">${id ? '' : '<label>Starting quantity<input type="number" step="any" name="quantity"></label>'}<label>Reorder when at or below<input type="number" step="any" name="reorder_level" value="${i.reorder_level || ''}"></label><label>Unit cost<input type="number" step="0.01" name="unit_cost" value="${i.unit_cost || ''}"></label></div>
-    <label>Notes<textarea name="notes">${esc(i.notes)}</textarea></label>
+    <label>Notes<textarea name="notes">${esc(i.notes)}</textarea></label>${id ? '' : `<input type="hidden" name="entity" value="${esc(i.entity)}">`}
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="itdel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   $('#itf').onsubmit = async e => { e.preventDefault(); await act(() => post('/api/inventory', { ...form($('#itf')), originalId: id }), 'Saved'); render(); };
   if (id) $('#itdel').onclick = async () => { if (confirm(`Delete ${i.name} and its history?`)) { await act(() => api('DELETE', `/api/inventory/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
@@ -385,6 +401,28 @@ function moveItem(id, dir) {
     if (dir === 'in') v.qty = Math.abs(Number(v.qty));
     await act(() => post(`/api/inventory/${encodeURIComponent(id)}/move`, v), 'Recorded'); render();
   };
+}
+// Send stock from one location to another (farm to kitchen and back). One side goes down, the other goes up by the same amount.
+function transferItem(id, to) {
+  const i = window.__items.find(x => x.id === id);
+  const locs = [...new Set([...chipList('inventory_locations'), ...window.__items.map(x => x.location).filter(Boolean)])].filter(l => l !== i.location);
+  const dflt = to || (/^farm$/i.test(i.location) ? 'Kitchen' : /^kitchen$/i.test(i.location) ? 'Farm' : locs[0]);
+  modal(`<h1>Transfer ${esc(i.name)}</h1><p class="muted">${esc(i.location)} has ${i.quantity} ${esc(i.unit)} on hand.</p><form id="trf"><div class="row">
+    <label>To<select name="to_location">${locs.map(l => `<option ${l === dflt ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <label>Quantity (${esc(i.unit)})<input type="number" step="any" min="0" name="qty" required></label><label>Date<input type="date" name="date" value="${S.today}"></label></div>
+    <label>Note<input name="note" placeholder="e.g. Saturday harvest"></label>
+    <p class="muted" id="trmsg"></p>
+    <div class="actions"><button class="primary">Transfer</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  const f = $('#trf'), msg = () => { const q = Number(f.elements.namedItem('qty').value) || 0; $('#trmsg').textContent = q ? `${f.elements.namedItem('to_location').value}: +${q} ${i.unit}. ${i.location}: −${q} ${i.unit}.` : ''; };
+  f.oninput = msg;
+  f.onsubmit = async e => { e.preventDefault(); await act(() => post(`/api/inventory/${encodeURIComponent(id)}/transfer`, form(f)), 'Transferred'); closeModal(); render(); };
+}
+function receiveFromFarm() {
+  const farm = window.__items.filter(x => (/^farm$/i.test(x.location) || ((x.entity || 'main') !== 'main' && /farm/i.test(entityName(x.entity)))) && !isKitchenItem(x) && x.quantity > 0);
+  if (!farm.length) return toast('The farm has nothing on hand to send. Add the farm’s items on its page under Sub-Corporations.');
+  modal(`<h1>Receive from the farm</h1><form id="rff"><label>Farm item<select name="item">${farm.map(x => `<option value="${esc(x.id)}">${esc(x.name)} (${x.quantity} ${esc(x.unit)} on hand)</option>`).join('')}</select></label>
+    <div class="actions"><button class="primary">Next</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#rff').onsubmit = e => { e.preventDefault(); transferItem($('#rff').elements.namedItem('item').value, 'Kitchen'); };
 }
 function itemHistory(id) {
   const i = window.__items.find(x => x.id === id);
