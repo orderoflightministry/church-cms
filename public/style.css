@@ -12,7 +12,9 @@ a { color: var(--accent); text-decoration: none; }
 #side { width: 220px; flex: none; background: var(--panel); border-right: 1px solid var(--line); padding: 16px 12px; position: sticky; top: 0; height: 100vh; overflow: auto; }
 #brand { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 15px; margin-bottom: 18px; }
 #brand img { max-width: 44px; max-height: 44px; border-radius: 6px; }
-#brand .app-name { font-size: 17px; letter-spacing: .02em; }
+#brand .app-name { font-size: 17px; letter-spacing: .02em; display: flex; align-items: flex-start; }
+#brand img.wordmark { max-width: 150px; max-height: none; width: 150px; border-radius: 0; margin: -10px 0 -8px -8px; }
+#brand .app-name sup { font-size: 11px; color: #8a4dff; margin-top: 6px; }
 #brand .org-name { font-size: 12px; font-weight: 500; color: var(--muted); }
 #brand .org-logo img { max-width: 32px; max-height: 32px; }
 #nav a { display: block; padding: 7px 10px; border-radius: 6px; color: var(--text); margin-bottom: 2px; }

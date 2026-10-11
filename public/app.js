@@ -111,7 +111,7 @@ const NAV_ALIAS = { invoice: 'invoices', bill: 'bills', program: 'programs', per
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
   const logo = logoImg(S.settings.logo);
-  $('#brand').innerHTML = `<img src="/assets/drma-logo.png" alt="" onerror="this.remove()"><div><div class="app-name">DRMA™</div><div class="org-name">${esc(S.settings.name || '')}</div></div>${logo ? `<span class="org-logo">${logo}</span>` : ''}`;
+  $('#brand').innerHTML = `<div><div class="app-name"><img class="wordmark" src="/assets/drma-wordmark.png" alt="DRMA" onerror="this.replaceWith('DRMA')"><sup>™</sup></div><div class="org-name">${esc(S.settings.name || '')}</div></div>${logo ? `<span class="org-logo">${logo}</span>` : ''}`;
   const cur = location.hash.slice(2).split(/[/?]/)[0] || 'dashboard';
   $('#nav').innerHTML = NAV.map(([k, l]) => k === 'sep' ? `<div class="sep">${esc(l)}</div>` : `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`).join('');
   $('#vault-hint').textContent = `Vault: ${S.config.vault}/${S.config.appFolder}`;
