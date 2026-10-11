@@ -32,6 +32,8 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 - Bank reconciliation: statement CSV import with automatic matching, one-click entries for fees and interest, monthly finish at a 0.00 difference, a reconciliation note with outstanding items, and a warning when an earlier cleared entry changes. Saved next to each set of books (the church's in 463 in a numbered vault).
 - Volunteers: shifts with sign-ups and weekly repeats, hours served by person and ministry, and background check and safety training dates with expiry flags. Editing a person now keeps any extra properties on their note.
+- Receipts: photos or PDFs linked to journal entries and bills, kept next to the books.
+- Audit log of every change (time, computer user, area, record) in monthly notes.
 - Care Log: visits, calls, letters, counseling and prayer requests per person with follow-ups and a confidential flag, shown on each person's page.
 
 ### 2.1.1 · 2026-10-11

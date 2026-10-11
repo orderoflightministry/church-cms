@@ -28,6 +28,8 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 - Every line carries an account, a fund and an optional category (ministry or department).
 - Invoices post to Accounts Receivable when issued and payments clear them later. Bills post to Accounts Payable the same way. That is what makes it accrual: income and expenses are recorded when earned or incurred, not when cash moves.
 - Posted entries are never deleted. Voiding keeps an audit trail, and voiding an invoice or bill voids its entries and payments.
+- **Receipts** (Money → Receipts): add a photo or PDF of each receipt (a phone camera works) and link it to its journal entry or bill. The file is kept next to the books with a note that shows it in Obsidian; each entry and bill lists its receipts, and receipts not yet linked are flagged.
+- **Audit log** (Audit Log): every change made in the app, with the time, the computer user, the area and the record, in monthly notes in the app folder that are only ever added to.
 - **Bank reconciliation** (Money → Bank Reconciliation): enter the statement's ending date and balance, import the bank's CSV download, and tick what cleared. Statement lines with the same amount within ten days are matched for you; anything missing from the books (fees, interest, automatic payments) is added to the journal in one click. A month is finished when the difference is 0.00, and each reconciliation is saved as a note with its outstanding items. Only the latest month can be reopened, and a warning shows if an entry cleared in an earlier month was later changed or voided.
 
 **People and membership**

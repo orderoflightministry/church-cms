@@ -10,6 +10,8 @@ const { Kit, TEMPLATES, csvCell } = require('./lib/kit');
 const { Recon } = require('./lib/recon');
 const { Volunteers } = require('./lib/volunteers');
 const { Care, KINDS: CARE_KINDS } = require('./lib/care');
+const { Receipts } = require('./lib/receipts');
+const { Audit } = require('./lib/audit');
 const { createZip, readZip } = require('./lib/zip');
 const { Org } = require('./lib/org');
 const { Ops, TAX_FORMS, WASTE_REASONS, WORKER_TYPES, PERIODS } = require('./lib/ops');
@@ -32,6 +34,8 @@ const ops = new Ops(store, books, org);
 const recon = new Recon(store, books);
 const vol = new Volunteers(store, books);
 const care = new Care(store, books);
+const receipts = new Receipts(store, books);
+const audit = new Audit(store);
 // Stock counted before inventory posted to the accounts goes on the books once, against Opening Balance Equity.
 try { const posted = org.postOpeningInventory(); if (posted.length) console.log(`Put ${posted.length} inventory item(s) on the books.`); } catch (e) { console.error('Could not post opening inventory:', e.message); }
 
@@ -352,6 +356,14 @@ route('POST', '/api/waste/:id/void', (b, p) => ops.voidWaste(decodeURIComponent(
 route('DELETE', '/api/waste/:id', (b, p) => { ops.deleteWaste(decodeURIComponent(p.id)); return { ok: true }; });
 
 // ---------- payroll ----------
+// Receipts.
+route('GET', '/api/receipts', (b, p, q) => receipts.list({ link: q.get('link') || undefined }));
+route('POST', '/api/receipts', (b) => receipts.save(b, b.originalId));
+route('DELETE', '/api/receipts/:id', (b, p) => { receipts.remove(decodeURIComponent(p.id)); return { ok: true }; });
+
+// Audit log.
+route('GET', '/api/audit', (b, p, q) => { const months = audit.months(); const month = q.get('month') || months[0] || ''; return { months, month, rows: month ? audit.rows(month) : [] }; });
+
 // Contact history and pastoral care.
 route('GET', '/api/care', (b, p, q) => ({ entries: care.entries({ contact: q.get('contact') || undefined }), followUps: care.followUps(), kinds: CARE_KINDS }));
 route('POST', '/api/care', (b) => care.save(b, b.originalId));
@@ -471,7 +483,10 @@ const server = http.createServer(async (req, res) => {
           for await (const c of req) { size += c.length; if (size > 300e6) throw new BookError('Upload is too large.'); chunks.push(c); }
           body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {};
         }
-        return send(res, 200, strip(await r.fn(body, m.groups || {}, url.searchParams)));
+        const result = await r.fn(body, m.groups || {}, url.searchParams);
+        // Every change is written to the audit log; a failure to log never blocks the change.
+        try { audit.record(req.method, pathname, body, result); } catch (e) { console.error('audit log:', e.message); }
+        return send(res, 200, strip(result));
       }
       return send(res, 404, { error: 'Not found' });
     }

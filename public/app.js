@@ -102,10 +102,10 @@ function bindImageFields(root, nameFor) {
 // ---------- layout ----------
 const NAV = [
   ['dashboard', 'Dashboard'],
-  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['reports', 'Reports'],
+  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['reports', 'Reports'],
   ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'],
   ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
-  ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
+  ['sep', ''], ['data', 'Import and Export'], ['audit', 'Audit Log'], ['settings', 'Settings'],
 ];
 const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll' };
 function chrome() {
@@ -190,7 +190,9 @@ async function viewEntry(id) {
     ${j.lines.map(l => `<tr><td>${esc(acctName(l.account))}</td><td>${esc(fundName(l.fund))}</td><td>${esc(programName(l.program))}</td><td>${esc(entityName(l.entity))}</td><td>${esc(l.memo)}${l.category ? ` <span class="muted">(${esc(l.category)})</span>` : ''}</td><td class="n">${l.debit ? money(l.debit) : ''}</td><td class="n">${l.credit ? money(l.credit) : ''}</td></tr>`).join('')}
     <tr class="total"><td colspan="5">Total</td><td class="n">${money(j.total)}</td><td class="n">${money(j.total)}</td></tr></table>
     <div class="actions">${j.source === 'manual' && j.status !== 'void' ? `<button onclick="editEntry('${esc(j.id)}')">Edit</button><button class="danger" onclick="voidEntry('${esc(j.id)}')">Void</button>` : ''}
-    <button onclick="editEntry(null, '${esc(j.id)}')">Duplicate</button><span class="grow"></span><button onclick="closeModal()">Close</button></div>`);
+    <button onclick="editEntry(null, '${esc(j.id)}')">Duplicate</button><button onclick="editReceipt(null, '${esc(j.id)}')">Attach receipt</button><span class="grow"></span><button onclick="closeModal()">Close</button></div>
+    <div id="receipts-for"></div>`);
+  drawReceiptsFor(j.id);
 }
 async function voidEntry(id) {
   if (!confirm(`Void ${id}? It stays in the journal marked void and stops counting in reports.`)) return;
@@ -338,7 +340,9 @@ async function showDoc(kind, id) {
     ${docView(kind, d)}
     <div class="no-print">${d.journal ? `<h2>Ledger</h2><p>Posted as <a href="javascript:viewEntry('${esc(d.journal)}')">${esc(d.journal)}</a>.</p>` : '<p class="muted">Drafts are not in the ledger until you post them.</p>'}
     ${d.payments.length ? `<h2>Payments</h2><table><tr><th>Date</th><th>Account</th><th>Method</th><th>Reference</th><th>Entry</th><th class="n">Amount</th></tr>
-      ${d.payments.map(p => `<tr class="${p.status === 'void' ? 'void' : ''}"><td>${esc(p.date)}</td><td>${esc(acctName(p.account))}</td><td>${esc(p.method)}</td><td>${esc(p.reference)}</td><td><a href="javascript:viewEntry('${esc(p.journal)}')">${esc(p.journal)}</a></td><td class="n">${money(p.amount)}</td></tr>`).join('')}</table>` : ''}</div>`);
+      ${d.payments.map(p => `<tr class="${p.status === 'void' ? 'void' : ''}"><td>${esc(p.date)}</td><td>${esc(acctName(p.account))}</td><td>${esc(p.method)}</td><td>${esc(p.reference)}</td><td><a href="javascript:viewEntry('${esc(p.journal)}')">${esc(p.journal)}</a></td><td class="n">${money(p.amount)}</td></tr>`).join('')}</table>` : ''}
+    ${kind === 'bill' ? `<h2>Receipts<span class="grow"></span><button class="small" onclick="editReceipt(null, '${esc(d.id)}')">Attach receipt</button></h2><div id="receipts-for"></div>` : ''}</div>`);
+  if (kind === 'bill') drawReceiptsFor(d.id);
 }
 views.invoice = id => showDoc('invoice', id);
 views.bill = id => showDoc('bill', id);
@@ -595,7 +599,7 @@ views.data = async () => {
   main(`<h1>Import & Export</h1>
   <div class="grid">
     <div class="panel"><h2 style="margin-top:0">Export to spreadsheet (CSV)</h2>
-      ${[['contacts', 'People'], ['gifts', 'Gifts'], ['programs', 'Ministries and projects'], ['officers', 'Officers'], ['inventory', 'Inventory'], ['entities', 'Sub-corporations'], ['accounts', 'Accounts'], ['funds', 'Funds'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['invoices', 'Invoices'], ['bills', 'Bills']].map(([k, l]) => `<a class="btn" style="margin:0 6px 6px 0" href="/export/${k}.csv">${l}</a>`).join('')}
+      ${[['contacts', 'People'], ['gifts', 'Gifts'], ['programs', 'Ministries and projects'], ['officers', 'Officers'], ['inventory', 'Inventory'], ['entities', 'Sub-corporations'], ['accounts', 'Accounts'], ['funds', 'Funds'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['invoices', 'Invoices'], ['bills', 'Bills']].map(([k, l]) => `<a class="btn" style="margin:0 6px 6px 0" href="/export/${k}.csv">${l}</a>`).join('')}
       <p class="muted">Reports have their own CSV, print and Save to Obsidian buttons.</p></div>
     <div class="panel"><h2 style="margin-top:0">Import from CSV</h2>
       <form id="imp"><div class="row"><label>What<select name="kind" id="ikind"><option value="accounts">Chart of accounts</option><option value="funds">Funds</option><option value="contacts">People (members, donors, vendors)</option><option value="gifts">Gifts (from another church system)</option><option value="programs">Ministries and projects</option><option value="journal">Journal entries</option></select></label>
