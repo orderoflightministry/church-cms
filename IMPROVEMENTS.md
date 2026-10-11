@@ -18,7 +18,7 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 | 2 | Password protection and automatic daily backups | Member and giving records are sensitive; protects against loss | Planned |
 | 3 | Budgets by account and year-end close | Full annual budget against actuals; rolls each year into net assets | Planned |
 | 4 | Recurring transactions | Monthly bills, rent and payroll entries post themselves | Planned |
-| 5 | Attendance, events and volunteer scheduling | Service attendance, event sign-ups, kitchen meal counts | Planned |
+| 5 | Attendance, events and volunteer scheduling | Service attendance, event sign-ups, kitchen meal counts | Volunteer scheduling done (2.2.0); attendance and events planned |
 | 6 | Fixed assets and depreciation | Buildings, farm equipment and vehicles with depreciation schedules | Planned |
 | 7 | Online giving import (Stripe, PayPal, Tithe.ly) | Brings online gifts in as giving batches without retyping | Planned |
 | 8 | Email statements and invoices from the app | Sends giving statements and invoices directly | Planned |
@@ -31,6 +31,7 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 ### 2.2.0 · 2026-10-11
 
 - Bank reconciliation: statement CSV import with automatic matching, one-click entries for fees and interest, monthly finish at a 0.00 difference, a reconciliation note with outstanding items, and a warning when an earlier cleared entry changes. Saved next to each set of books (the church's in 463 in a numbered vault).
+- Volunteers: shifts with sign-ups and weekly repeats, hours served by person and ministry, and background check and safety training dates with expiry flags. Editing a person now keeps any extra properties on their note.
 
 ### 2.1.1 · 2026-10-11
 

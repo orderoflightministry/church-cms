@@ -34,6 +34,7 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 - Every member and officer has a Member ID (assigned automatically, editable), a headshot, email, phone and mobile. Click an email address to write to them in your default mail program (Thunderbird, Outlook, or Gmail if your browser handles email links); click a phone number to call with your computer's calling app or your phone.
 - One directory for members, attenders, visitors, donors, customers, vendors and organizations, with households, membership status, envelope numbers, member-since, baptism and birthday dates, roles, and the ministries each person serves in. Filter, group by household and print the directory.
 - Each person's page shows lifetime giving by year, pledges, offices held, invoices and bills.
+- **Volunteers** (People and work → Volunteers): shifts with a role, time, ministry, location and how many people are needed, repeated weekly if you like. Sign people up, print the sign-up sheet, then record who served and their hours. Track each volunteer's background check and safety training with expiry dates (expiring and missing ones are flagged), and see hours by person and by ministry for the year, with a CSV download. In a numbered vault shifts are saved in `004 / 43 / 435. VOLUNTEERS / Shifts`.
 
 **Giving**
 - Enter each Sunday or deposit as a batch: type an envelope number to fill in the donor, split gifts across funds and ministries, and mark gifts that are not tax deductible. Posting a batch records the deposit in the books.

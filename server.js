@@ -8,6 +8,7 @@ const { Store, fileSafe } = require('./lib/store');
 const { Books, BookError, TYPES, today } = require('./lib/books');
 const { Kit, TEMPLATES, csvCell } = require('./lib/kit');
 const { Recon } = require('./lib/recon');
+const { Volunteers } = require('./lib/volunteers');
 const { createZip, readZip } = require('./lib/zip');
 const { Org } = require('./lib/org');
 const { Ops, TAX_FORMS, WASTE_REASONS, WORKER_TYPES, PERIODS } = require('./lib/ops');
@@ -28,6 +29,7 @@ const kit = new Kit(store);
 const org = new Org(store, books);
 const ops = new Ops(store, books, org);
 const recon = new Recon(store, books);
+const vol = new Volunteers(store, books);
 // Stock counted before inventory posted to the accounts goes on the books once, against Opening Balance Equity.
 try { const posted = org.postOpeningInventory(); if (posted.length) console.log(`Put ${posted.length} inventory item(s) on the books.`); } catch (e) { console.error('Could not post opening inventory:', e.message); }
 
@@ -67,6 +69,7 @@ const EXPORTS = {
   entities: () => toCSV(['id', 'name', 'legal_name', 'kind', 'ein', 'state', 'incorporated', 'parent', 'address', 'city_state_zip', 'contact_name', 'phone', 'email', 'website', 'logo'], books.entities()),
   gifts: () => toCSV(['batch', 'date', 'donor', 'envelope', 'fund', 'program', 'amount', 'method', 'check_no', 'deductible', 'memo'], org.gifts().map(x => ({ ...x, donor: books.contact(x.donor)?.name || '', envelope: books.contact(x.donor)?.envelope || '', fund: books.fund(x.fund)?.name || x.fund, program: books.program(x.program)?.name || '' }))),
   officers: () => toCSV(['entity', 'body', 'title', 'display', 'member_id', 'email', 'phone', 'term_start', 'term_end', 'current', 'resolution'], org.officers().map(o => ({ ...o, entity: books.entityProfile(o.entity).name, member_id: o.member_id_shown, email: o.email_shown, phone: o.phone_shown }))),
+  volunteer_hours: () => toCSV(['date', 'role', 'ministry', 'name', 'hours'], vol.shifts().flatMap(sh => sh.people.filter(p => p.served).map(p => ({ date: sh.date, role: sh.role, ministry: books.program(sh.program)?.name || '', name: books.contact(p.contact)?.name || p.contact, hours: p.hours })))),
   waste: () => toCSV(['id', 'date', 'item', 'qty', 'unit', 'unit_cost', 'value', 'reason', 'status', 'journal', 'recorded_by', 'notes'], ops.waste()),
   employees: () => toCSV(['id', 'name', 'worker_type', 'title', 'pay_type', 'rate', 'pay_frequency', 'housing_allowance', 'email', 'phone', 'hire_date', 'active'], ops.employees()),
   payroll: () => toCSV(['run', 'pay_date', 'status', 'name', 'worker_type', 'hours', 'gross', 'housing', 'federal', 'state', 'ss', 'medicare', 'other', 'net', 'er_ss', 'er_medicare', 'futa', 'suta'],
@@ -347,6 +350,15 @@ route('POST', '/api/waste/:id/void', (b, p) => ops.voidWaste(decodeURIComponent(
 route('DELETE', '/api/waste/:id', (b, p) => { ops.deleteWaste(decodeURIComponent(p.id)); return { ok: true }; });
 
 // ---------- payroll ----------
+// Volunteers.
+route('GET', '/api/volunteers', (b, p, q) => ({ shifts: vol.shifts(), volunteers: vol.volunteers(), hours: vol.hours({ from: q.get('from') || undefined, to: q.get('to') || undefined }) }));
+route('POST', '/api/volunteers/shifts', (b) => vol.saveShift(b, b.originalId));
+route('DELETE', '/api/volunteers/shifts/:id', (b, p) => { vol.deleteShift(decodeURIComponent(p.id)); return { ok: true }; });
+route('POST', '/api/volunteers/shifts/:id/signup', (b, p) => vol.signUp(decodeURIComponent(p.id), b.contact));
+route('POST', '/api/volunteers/shifts/:id/drop', (b, p) => vol.drop(decodeURIComponent(p.id), b.contact));
+route('POST', '/api/volunteers/shifts/:id/record', (b, p) => vol.record(decodeURIComponent(p.id), b.rows));
+route('POST', '/api/volunteers/clearance/:id', (b, p) => vol.saveClearance(decodeURIComponent(p.id), b));
+
 // Bank reconciliation.
 route('GET', '/api/recon', () => recon.list().map(r => { const d = recon.detail(r.id); return { id: d.id, account: d.account, account_name: d.account_name, entity: d.entity, statement_date: d.statement_date, statement_balance: d.statement_balance, difference: d.difference, status: d.status, unmatched: d.unmatched }; }));
 route('POST', '/api/recon', (b) => recon.detail(recon.start(b).id));

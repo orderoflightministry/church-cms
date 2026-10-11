@@ -103,7 +103,7 @@ function bindImageFields(root, nameFor) {
 const NAV = [
   ['dashboard', 'Dashboard'],
   ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['reports', 'Reports'],
-  ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'],
+  ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'],
   ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
 ];
