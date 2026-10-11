@@ -151,7 +151,7 @@ If your vault already has numbered sections (`003. ENTITIES`, `004. CHURCH RECOR
 | Kitchen permits, food safety cards and health inspections | that entity's permits folder (`6. MISC FORMS - PERMITS` for an LLC) |
 | Settings, compliance calendar, logos and backups | `006. OPERATIONS/DRMA` |
 
-A new entity's kit folders follow its type: LLC, corporation, sole proprietor, trust, association or order, or nonprofit. To use a folder you already have, put its path in **Folder in the vault** when you add the entity; missing kit folders are added and nothing there is moved. The Corporate Kit screen shows the church's kit (`004. CHURCH RECORDS`) and each entity's kit under its name.
+Every new corporation gets its own folder in `003. ENTITIES`, with kit folders that follow its type: LLC, corporation, sole proprietor, trust, association or order, or nonprofit (a nonprofit uses the LLC's nine folders, 1. FORMATION AND CHARTER through 9. CONTRACTS AND AGREEMENTS). To use a folder you already have, put its path in **Folder in the vault** when you add the entity; missing kit folders are added and nothing there is moved. The Corporate Kit screen shows the church's kit (`004. CHURCH RECORDS`) and each entity's kit under its name.
 
 The folders are shared with your own notes, so the app only reads notes it wrote, which carry `drma: <kind of record>` in their properties. It never writes over a note it did not make; if a name is taken it adds a number. Backups include the app folder and every note the app keeps in the vault's sections.
 
