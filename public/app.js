@@ -102,7 +102,7 @@ function bindImageFields(root, nameFor) {
 // ---------- layout ----------
 const NAV = [
   ['dashboard', 'Dashboard'],
-  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['reports', 'Reports'],
+  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['reports', 'Reports'],
   ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'],
   ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
@@ -595,7 +595,7 @@ views.data = async () => {
   main(`<h1>Import & Export</h1>
   <div class="grid">
     <div class="panel"><h2 style="margin-top:0">Export to spreadsheet (CSV)</h2>
-      ${[['contacts', 'People'], ['gifts', 'Gifts'], ['programs', 'Ministries and projects'], ['officers', 'Officers'], ['inventory', 'Inventory'], ['entities', 'Sub-corporations'], ['accounts', 'Accounts'], ['funds', 'Funds'], ['journal', 'Journal'], ['invoices', 'Invoices'], ['bills', 'Bills']].map(([k, l]) => `<a class="btn" style="margin:0 6px 6px 0" href="/export/${k}.csv">${l}</a>`).join('')}
+      ${[['contacts', 'People'], ['gifts', 'Gifts'], ['programs', 'Ministries and projects'], ['officers', 'Officers'], ['inventory', 'Inventory'], ['entities', 'Sub-corporations'], ['accounts', 'Accounts'], ['funds', 'Funds'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['invoices', 'Invoices'], ['bills', 'Bills']].map(([k, l]) => `<a class="btn" style="margin:0 6px 6px 0" href="/export/${k}.csv">${l}</a>`).join('')}
       <p class="muted">Reports have their own CSV, print and Save to Obsidian buttons.</p></div>
     <div class="panel"><h2 style="margin-top:0">Import from CSV</h2>
       <form id="imp"><div class="row"><label>What<select name="kind" id="ikind"><option value="accounts">Chart of accounts</option><option value="funds">Funds</option><option value="contacts">People (members, donors, vendors)</option><option value="gifts">Gifts (from another church system)</option><option value="programs">Ministries and projects</option><option value="journal">Journal entries</option></select></label>

@@ -7,6 +7,7 @@ const path = require('path');
 const { Store, fileSafe } = require('./lib/store');
 const { Books, BookError, TYPES, today } = require('./lib/books');
 const { Kit, TEMPLATES, csvCell } = require('./lib/kit');
+const { Recon } = require('./lib/recon');
 const { createZip, readZip } = require('./lib/zip');
 const { Org } = require('./lib/org');
 const { Ops, TAX_FORMS, WASTE_REASONS, WORKER_TYPES, PERIODS } = require('./lib/ops');
@@ -26,6 +27,7 @@ const books = new Books(store);
 const kit = new Kit(store);
 const org = new Org(store, books);
 const ops = new Ops(store, books, org);
+const recon = new Recon(store, books);
 // Stock counted before inventory posted to the accounts goes on the books once, against Opening Balance Equity.
 try { const posted = org.postOpeningInventory(); if (posted.length) console.log(`Put ${posted.length} inventory item(s) on the books.`); } catch (e) { console.error('Could not post opening inventory:', e.message); }
 
@@ -345,6 +347,18 @@ route('POST', '/api/waste/:id/void', (b, p) => ops.voidWaste(decodeURIComponent(
 route('DELETE', '/api/waste/:id', (b, p) => { ops.deleteWaste(decodeURIComponent(p.id)); return { ok: true }; });
 
 // ---------- payroll ----------
+// Bank reconciliation.
+route('GET', '/api/recon', () => recon.list().map(r => { const d = recon.detail(r.id); return { id: d.id, account: d.account, account_name: d.account_name, entity: d.entity, statement_date: d.statement_date, statement_balance: d.statement_balance, difference: d.difference, status: d.status, unmatched: d.unmatched }; }));
+route('POST', '/api/recon', (b) => recon.detail(recon.start(b).id));
+route('GET', '/api/recon/:id', (b, p) => recon.detail(decodeURIComponent(p.id)));
+route('POST', '/api/recon/:id', (b, p) => recon.update(decodeURIComponent(p.id), b));
+route('POST', '/api/recon/:id/import', (b, p) => recon.importStatement(decodeURIComponent(p.id), parseCSV(b.csv || '')));
+route('POST', '/api/recon/:id/match', (b, p) => recon.match(decodeURIComponent(p.id), b.index, b.key || ''));
+route('POST', '/api/recon/:id/add-entry', (b, p) => recon.addEntry(decodeURIComponent(p.id), b.index, b));
+route('POST', '/api/recon/:id/finish', (b, p) => recon.finish(decodeURIComponent(p.id)));
+route('POST', '/api/recon/:id/reopen', (b, p) => recon.reopen(decodeURIComponent(p.id)));
+route('DELETE', '/api/recon/:id', (b, p) => { recon.remove(decodeURIComponent(p.id)); return { ok: true }; });
+
 route('GET', '/api/payroll', () => ({ employees: ops.employees(), runs: ops.runs(), types: WORKER_TYPES, periods: Object.keys(PERIODS) }));
 route('POST', '/api/payroll/employees', (b) => ops.saveEmployee(b, b.originalId));
 route('DELETE', '/api/payroll/employees/:id', (b, p) => { ops.deleteEmployee(decodeURIComponent(p.id)); return { ok: true }; });

@@ -28,6 +28,7 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 - Every line carries an account, a fund and an optional category (ministry or department).
 - Invoices post to Accounts Receivable when issued and payments clear them later. Bills post to Accounts Payable the same way. That is what makes it accrual: income and expenses are recorded when earned or incurred, not when cash moves.
 - Posted entries are never deleted. Voiding keeps an audit trail, and voiding an invoice or bill voids its entries and payments.
+- **Bank reconciliation** (Money → Bank Reconciliation): enter the statement's ending date and balance, import the bank's CSV download, and tick what cleared. Statement lines with the same amount within ten days are matched for you; anything missing from the books (fees, interest, automatic payments) is added to the journal in one click. A month is finished when the difference is 0.00, and each reconciliation is saved as a note with its outstanding items. Only the latest month can be reopened, and a warning shows if an entry cleared in an earlier month was later changed or voided.
 
 **People and membership**
 - Every member and officer has a Member ID (assigned automatically, editable), a headshot, email, phone and mobile. Click an email address to write to them in your default mail program (Thunderbird, Outlook, or Gmail if your browser handles email links); click a phone number to call with your computer's calling app or your phone.

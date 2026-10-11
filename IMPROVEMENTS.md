@@ -14,7 +14,7 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 | # | Improvement | Why it matters | Status |
 |---|---|---|---|
-| 1 | Bank reconciliation with bank statement CSV import | Confirms the books match the bank every month; the biggest remaining accounting gap | Planned |
+| 1 | Bank reconciliation with bank statement CSV import | Confirms the books match the bank every month; the biggest remaining accounting gap | Done (2.2.0) |
 | 2 | Password protection and automatic daily backups | Member and giving records are sensitive; protects against loss | Planned |
 | 3 | Budgets by account and year-end close | Full annual budget against actuals; rolls each year into net assets | Planned |
 | 4 | Recurring transactions | Monthly bills, rent and payroll entries post themselves | Planned |
@@ -27,6 +27,10 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 ---
 
 ## Released
+
+### 2.2.0 · 2026-10-11
+
+- Bank reconciliation: statement CSV import with automatic matching, one-click entries for fees and interest, monthly finish at a 0.00 difference, a reconciliation note with outstanding items, and a warning when an earlier cleared entry changes. Saved next to each set of books (the church's in 463 in a numbered vault).
 
 ### 2.1.1 · 2026-10-11
 
