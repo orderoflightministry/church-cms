@@ -1,0 +1,656 @@
+// Church CMS front end: a small hash-routed single-page app with no build step.
+let S = null; // app state from /api/state
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sym = () => S?.settings.currency_symbol || '$';
+const num = n => Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = n => (Number(n) < 0 ? '-' : '') + sym() + num(Math.abs(Number(n || 0)));
+const pill = s => `<span class="pill ${esc(s)}">${esc(s)}</span>`;
+const TYPE_LABEL = { asset: 'Assets', liability: 'Liabilities', equity: 'Net Assets / Equity', revenue: 'Revenue', expense: 'Expenses' };
+const ROLE_LABEL = { '': 'None', bank: 'Bank or cash', receivable: 'Accounts receivable (invoices)', payable: 'Accounts payable (bills)' };
+
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const data = await r.json().catch(() => ({ error: `Request failed (${r.status})` }));
+  if (!r.ok) throw new Error(data.error || `Request failed (${r.status})`);
+  return data;
+}
+const get = url => api('GET', url);
+const post = (url, body = {}) => api('POST', url, body);
+
+function toast(msg, err = false) {
+  const t = $('#toast'); t.textContent = msg; t.className = err ? 'err' : '';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = 'hidden', err ? 6000 : 2500);
+}
+async function act(fn, ok) {
+  try { const r = await fn(); if (ok) toast(ok); return r; } catch (e) { toast(e.message, true); e.shown = true; throw e; }
+}
+// Errors already shown in a toast stop the action that raised them without further noise.
+window.addEventListener('unhandledrejection', e => { if (e.reason?.shown) e.preventDefault(); });
+function modal(html) { $('#modal-body').innerHTML = html; $('#modal').classList.remove('hidden'); document.body.classList.add('modal-open'); }
+function closeModal() { $('#modal').classList.add('hidden'); document.body.classList.remove('modal-open'); $('#modal-body').innerHTML = ''; }
+$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+const fileB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(f); });
+const fileText = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(f); });
+const form = el => Object.fromEntries(new FormData(el).entries());
+const vaultUrl = rel => '/vault/' + rel.split('/').map(encodeURIComponent).join('/');
+
+// ---------- option helpers ----------
+function accountOptions(selected, filterTypes) {
+  return S.types.filter(t => !filterTypes || filterTypes.includes(t)).map(t => {
+    const accts = S.accounts.filter(a => a.type === t && (a.active || a.id === String(selected)));
+    return accts.length ? `<optgroup label="${TYPE_LABEL[t]}">${accts.map(a => `<option value="${esc(a.id)}" ${a.id === String(selected) ? 'selected' : ''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</optgroup>` : '';
+  }).join('');
+}
+const fundOptions = sel => S.funds.filter(f => f.active || f.id === sel).map(f => `<option value="${esc(f.id)}" ${f.id === sel ? 'selected' : ''}>${esc(f.name)}</option>`).join('');
+const catOptions = (sel, list = S.settings.categories || []) => `<option value="">—</option>` + list.map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join('');
+const contactOptions = (sel, kinds) => `<option value="">Choose…</option>` + S.contacts.filter(c => !kinds || kinds.includes(c.kind) || c.id === sel).map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+const defaultFund = () => (S.funds.find(f => f.restriction === 'unrestricted' && f.active) || S.funds[0] || {}).id || '';
+const acctName = id => { const a = S.accounts.find(x => x.id === String(id)); return a ? `${a.code} ${a.name}` : id; };
+const fundName = id => S.funds.find(f => f.id === id)?.name || id || '';
+const programName = id => S.programs.find(p => p.id === id)?.name || id || '';
+const entityName = id => !id || id === 'main' ? S.settings.name : S.entities.find(e => e.id === id)?.name || id;
+const hasEntities = () => S.entities.length > 0;
+const programOptions = (sel, blank = '—') => `<option value="">${blank}</option>` + ['ministry', 'mission', 'project', 'enterprise', 'department'].map(k => {
+  const ps = S.programs.filter(p => p.kind === k && (p.active || p.id === sel));
+  return ps.length ? `<optgroup label="${PROGRAM_KINDS[k]}">${ps.map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>` : '';
+}).join('');
+const entityOptions = (sel, all) => (all ? `<option value="">All entities (consolidated)</option>` : '') + `<option value="main" ${sel === 'main' ? 'selected' : ''}>${esc(S.settings.name)}</option>` +
+  S.entities.filter(e => e.active || e.id === sel).map(e => `<option value="${esc(e.id)}" ${e.id === sel ? 'selected' : ''}>${esc(e.name)}</option>`).join('');
+const PROGRAM_KINDS = { ministry: 'Ministries', mission: 'Missions', project: 'Projects', enterprise: 'Enterprises (kitchen, farm…)', department: 'Departments' };
+// Header details for whichever organization issues a document: the main church or a sub-corporation.
+function entityProfile(id) {
+  const s = S.settings, e = id && id !== 'main' ? S.entities.find(x => x.id === id) : null;
+  const main = { name: s.name, legal_name: s.legal_name, ein: s.ein, address: s.address, city_state_zip: s.city_state_zip, phone: s.phone, email: s.email, website: s.website, logo: s.logo };
+  if (!e) return main;
+  return { name: e.name, legal_name: e.legal_name || e.name, ein: e.ein, address: e.address || main.address, city_state_zip: e.city_state_zip || main.city_state_zip,
+    phone: e.phone || main.phone, email: e.email || main.email, website: e.website || main.website, logo: e.logo || main.logo };
+}
+const logoImg = file => file ? `<img src="${vaultUrl('Assets/Logos/' + file)}" alt="">` : '';
+const contactName = id => S.contacts.find(c => c.id === id)?.name || id || '';
+
+// ---------- layout ----------
+const NAV = [
+  ['dashboard', 'Dashboard'],
+  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reports', 'Reports'],
+  ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['inventory', 'Kitchen and Farm Inventory'], ['officers', 'Officers and Directors'],
+  ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
+  ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
+];
+const NAV_ALIAS = { invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving' };
+function chrome() {
+  document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
+  const logo = logoImg(S.settings.logo);
+  $('#brand').innerHTML = `${logo}<span>${esc(S.settings.name || 'Church CMS')}</span>`;
+  const cur = location.hash.slice(2).split(/[/?]/)[0] || 'dashboard';
+  $('#nav').innerHTML = NAV.map(([k, l]) => k === 'sep' ? `<div class="sep">${esc(l)}</div>` : `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`).join('');
+  $('#vault-hint').textContent = `Vault: ${S.config.vault}/${S.config.appFolder}`;
+  document.title = `${S.settings.name || 'Church'} · Church CMS`;
+}
+async function refresh() { S = await get('/api/state'); chrome(); }
+
+const views = {};
+async function render() {
+  closeModal();
+  const [name, ...args] = (location.hash.slice(2).split('?')[0] || 'dashboard').split('/').map(decodeURIComponent);
+  chrome();
+  const view = views[name] || views.dashboard;
+  try { await view(...args); } catch (e) { $('#main').innerHTML = `<div class="panel bad">${esc(e.message)}</div>`; }
+}
+window.addEventListener('hashchange', render);
+const main = html => { $('#main').innerHTML = html; };
+
+// ---------- dashboard ----------
+views.dashboard = async () => {
+  const d = await get('/api/reports/dashboard');
+  const cash = d.cash.reduce((t, a) => t + a.balance, 0);
+  main(`<h1>${esc(S.settings.name)}<span class="grow"></span>
+    <button onclick="editBatch()">Enter giving</button><button onclick="editEntry()">New journal entry</button><button onclick="editDoc('invoice')">New invoice</button><button onclick="editDoc('bill')">New bill</button></h1>
+  <div class="grid">
+    <div class="panel stat"><div class="label">Cash and bank</div><div class="value">${money(cash)}</div></div>
+    <div class="panel stat"><div class="label">Owed to us (receivables)</div><div class="value">${money(d.ar.total)}</div></div>
+    <div class="panel stat"><div class="label">We owe (payables)</div><div class="value">${money(d.ap.total)}</div></div>
+    <div class="panel stat"><div class="label">Change in net assets since ${esc(d.from)}</div><div class="value ${d.activities.change < 0 ? 'bad' : 'good'}">${money(d.activities.change)}</div></div>
+    <div class="panel stat"><div class="label">Giving since ${esc(d.from)}</div><div class="value">${money(d.giving.total)}</div></div>
+    <div class="panel stat"><div class="label">Members</div><div class="value">${d.members}</div></div>
+  </div>
+  ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a></div>` : ''}
+  <h2>Ministries and projects this year</h2>${RENDER.programs(d.programs)}
+  <div class="grid">
+    <div><h2>Funds</h2><table><tr><th>Fund</th><th>Restriction</th><th class="n">Balance</th></tr>
+      ${d.funds.map(f => `<tr><td>${esc(f.name)}</td><td class="muted">${esc(f.restriction)}</td><td class="n">${money(f.balance)}</td></tr>`).join('')}</table></div>
+    <div><h2>Bank and cash accounts</h2><table><tr><th>Account</th><th class="n">Balance</th></tr>
+      ${d.cash.map(a => `<tr><td>${esc(a.code)} ${esc(a.name)}</td><td class="n">${money(a.balance)}</td></tr>`).join('')}</table></div>
+  </div>
+  <h2>Recent journal entries</h2>
+  ${journalTable(d.recent)}
+  ${d.recent.length ? '' : '<p class="muted">No entries yet. Start with an opening balance entry, an offering deposit, or an invoice.</p>'}`);
+};
+
+// ---------- journal ----------
+function journalTable(rows) {
+  return `<table><tr><th>Date</th><th>No.</th><th>Memo</th><th>Source</th><th>Status</th><th class="n">Amount</th></tr>
+    ${rows.map(j => `<tr class="click ${j.status === 'void' ? 'void' : ''}" onclick="viewEntry('${esc(j.id)}')"><td>${esc(j.date)}</td><td>${esc(j.id)}</td><td>${esc(j.memo)}</td>
+      <td class="muted">${j.source === 'manual' ? 'Manual' : esc(j.source + ' ' + (j.source_id || ''))}</td><td>${pill(j.status)}</td><td class="n">${money(j.total)}</td></tr>`).join('')}</table>`;
+}
+views.journal = async () => {
+  const all = (await get('/api/journal')).reverse();
+  main(`<h1>Journal<span class="grow"></span><button class="primary" onclick="editEntry()">New entry</button></h1>
+    <div class="panel row no-print"><label>From<input type="date" id="jf"></label><label>To<input type="date" id="jt"></label><label>Search<input id="jq" placeholder="Memo, number, account…"></label></div>
+    <div id="jlist"></div>`);
+  const draw = () => {
+    const f = $('#jf').value, t = $('#jt').value, q = $('#jq').value.toLowerCase();
+    const rows = all.filter(j => (!f || j.date >= f) && (!t || j.date <= t) && (!q || JSON.stringify([j.id, j.memo, j.reference, j.lines.map(l => [acctName(l.account), l.memo])]).toLowerCase().includes(q)));
+    $('#jlist').innerHTML = rows.length ? journalTable(rows) : '<p class="muted">No entries match.</p>';
+  };
+  ['#jf', '#jt', '#jq'].forEach(s => $(s).addEventListener('input', draw)); draw();
+};
+
+async function viewEntry(id) {
+  const j = (await get('/api/journal')).find(x => x.id === id);
+  if (!j) return toast('Entry not found', true);
+  const srcPath = j.source === 'giving' ? 'giving' : j.source.startsWith('bill') ? 'bill' : 'invoice';
+  const src = j.source === 'manual' ? '' : `<p class="muted">Created by ${esc(j.source)} <a href="#/${srcPath}/${encodeURIComponent(j.source_id)}" onclick="closeModal()">${esc(j.source_id)}</a>. Change or void it there.</p>`;
+  modal(`<h1>${esc(j.id)} ${pill(j.status)}</h1><p>${esc(j.date)} · ${esc(j.memo)} ${j.reference ? '· Ref ' + esc(j.reference) : ''}</p>${src}
+    <table><tr><th>Account</th><th>Fund</th><th>Program</th><th>Entity</th><th>Memo</th><th class="n">Debit</th><th class="n">Credit</th></tr>
+    ${j.lines.map(l => `<tr><td>${esc(acctName(l.account))}</td><td>${esc(fundName(l.fund))}</td><td>${esc(programName(l.program))}</td><td>${esc(entityName(l.entity))}</td><td>${esc(l.memo)}${l.category ? ` <span class="muted">(${esc(l.category)})</span>` : ''}</td><td class="n">${l.debit ? money(l.debit) : ''}</td><td class="n">${l.credit ? money(l.credit) : ''}</td></tr>`).join('')}
+    <tr class="total"><td colspan="5">Total</td><td class="n">${money(j.total)}</td><td class="n">${money(j.total)}</td></tr></table>
+    <div class="actions">${j.source === 'manual' && j.status !== 'void' ? `<button onclick="editEntry('${esc(j.id)}')">Edit</button><button class="danger" onclick="voidEntry('${esc(j.id)}')">Void</button>` : ''}
+    <button onclick="editEntry(null, '${esc(j.id)}')">Duplicate</button><span class="grow"></span><button onclick="closeModal()">Close</button></div>`);
+}
+async function voidEntry(id) {
+  if (!confirm(`Void ${id}? It stays in the journal marked void and stops counting in reports.`)) return;
+  await act(() => post(`/api/journal/${encodeURIComponent(id)}/void`), 'Entry voided'); render();
+}
+
+function lineRow(l = {}) {
+  return `<tr><td style="min-width:200px"><select name="account"><option value="">Account…</option>${accountOptions(l.account)}</select></td>
+    <td><select name="fund">${fundOptions(l.fund || defaultFund())}</select></td>
+    <td><select name="program">${programOptions(l.program)}</select></td>
+    ${hasEntities() ? `<td><select name="entity">${entityOptions(l.entity || 'main')}</select></td>` : ''}
+    <td><select name="category">${catOptions(l.category)}</select></td>
+    <td><input name="memo" value="${esc(l.memo)}"></td>
+    <td style="width:110px"><input name="debit" type="number" step="0.01" min="0" value="${l.debit || ''}"></td>
+    <td style="width:110px"><input name="credit" type="number" step="0.01" min="0" value="${l.credit || ''}"></td>
+    <td><button class="small" type="button" onclick="this.closest('tr').remove(); jeTotals()">✕</button></td></tr>`;
+}
+async function editEntry(id, copyFrom) {
+  const all = id || copyFrom ? await get('/api/journal') : [];
+  const j = all.find(x => x.id === (id || copyFrom)) || { date: S.today, lines: [{}, {}] };
+  modal(`<h1>${id ? 'Edit ' + esc(id) : 'New journal entry'}</h1>
+  <form id="je"><div class="row"><label class="fit">Date<input type="date" name="date" value="${esc(id ? j.date : S.today)}" required></label>
+    <label>Memo<input name="entry_memo" value="${esc(j.memo)}" placeholder="e.g. Sunday offering deposit"></label><label class="fit">Reference<input name="reference" value="${esc(id ? j.reference : '')}"></label></div>
+  <table class="lines"><thead><tr><th>Account</th><th>Fund</th><th>Program</th>${hasEntities() ? '<th>Entity</th>' : ''}<th>Category</th><th>Memo</th><th class="n">Debit</th><th class="n">Credit</th><th></th></tr></thead>
+    <tbody id="jelines">${j.lines.map(lineRow).join('')}</tbody>
+    <tfoot><tr class="total"><td colspan="${hasEntities() ? 6 : 5}"><button class="small" type="button" onclick="addJeLine()">Add line</button> <span id="jediff"></span></td><td class="n" id="jedr"></td><td class="n" id="jecr"></td><td></td></tr></tfoot></table>
+  <div class="actions"><button class="primary" id="jesave">Save entry</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#jelines').addEventListener('input', jeTotals); jeTotals();
+  $('#je').onsubmit = async e => {
+    e.preventDefault();
+    const f = { date: $('#je [name=date]').value, memo: $('#je [name=entry_memo]').value, reference: $('#je [name=reference]').value };
+    const lines = $$('#jelines tr').map(tr => Object.fromEntries($$('select,input', tr).map(i => [i.name, i.value])));
+    await act(() => post('/api/journal', { ...f, lines, originalId: id || undefined }), 'Entry saved');
+    closeModal(); render();
+  };
+}
+function addJeLine() { $('#jelines').insertAdjacentHTML('beforeend', lineRow()); }
+function jeTotals() {
+  let dr = 0, cr = 0;
+  $$('#jelines tr').forEach(tr => { dr += Math.round(Number($('[name=debit]', tr).value || 0) * 100); cr += Math.round(Number($('[name=credit]', tr).value || 0) * 100); });
+  $('#jedr').textContent = money(dr / 100); $('#jecr').textContent = money(cr / 100);
+  $('#jediff').innerHTML = dr === cr ? (dr ? '<span class="good">Balanced</span>' : '') : `<span class="bad">Out of balance by ${money(Math.abs(dr - cr) / 100)}</span>`;
+}
+
+// ---------- invoices & bills ----------
+const DOC = {
+  invoice: { title: 'Invoice', plural: 'Invoices', path: 'invoices', who: 'Bill to', kinds: ['customer', 'member', 'attender', 'donor', 'organization', 'other'], types: ['revenue', 'liability', 'equity', 'asset'] },
+  bill: { title: 'Bill', plural: 'Bills', path: 'bills', who: 'Vendor', kinds: ['vendor', 'organization', 'other'], types: ['expense', 'asset', 'liability'] },
+};
+async function listDocs(kind) {
+  const D = DOC[kind];
+  const all = await get(`/api/${D.path}`);
+  main(`<h1>${D.plural}<span class="grow"></span><button class="primary" onclick="editDoc('${kind}')">New ${D.title.toLowerCase()}</button></h1>
+    <div class="tabs no-print" id="dtabs">${['all', 'draft', 'open', 'partial', 'paid', 'void'].map(s => `<a href="javascript:void 0" data-s="${s}" class="${s === 'all' ? 'on' : ''}">${s[0].toUpperCase() + s.slice(1)}</a>`).join('')}</div>
+    <div id="dlist"></div>`);
+  const draw = s => {
+    const rows = all.filter(d => s === 'all' || d.status === s);
+    $('#dlist').innerHTML = rows.length ? `<table><tr><th>No.</th><th>${D.who}</th><th>Date</th><th>Due</th><th>Status</th><th class="n">Total</th><th class="n">Balance</th></tr>
+      ${rows.map(d => `<tr class="click" onclick="location.hash='#/${kind}/${encodeURIComponent(d.id)}'"><td>${esc(d.id)}</td><td>${esc(contactName(d.contact))}</td><td>${esc(d.date)}</td><td>${esc(d.due_date)}</td><td>${pill(d.status)}</td><td class="n">${money(d.total)}</td><td class="n">${money(d.balance)}</td></tr>`).join('')}</table>` : '<p class="muted">Nothing here yet.</p>';
+  };
+  $('#dtabs').onclick = e => { const s = e.target.dataset.s; if (!s) return; $$('#dtabs a').forEach(a => a.classList.toggle('on', a === e.target)); draw(s); };
+  draw('all');
+}
+views.invoices = () => listDocs('invoice');
+views.bills = () => listDocs('bill');
+
+function docLine(kind, l = {}) {
+  return `<tr><td><input name="description" value="${esc(l.description)}"></td>
+    <td style="width:70px"><input name="qty" type="number" step="any" value="${l.qty ?? 1}"></td>
+    <td style="width:110px"><input name="rate" type="number" step="0.01" value="${l.rate ?? ''}"></td>
+    <td style="min-width:180px"><select name="account"><option value="">Account…</option>${accountOptions(l.account, DOC[kind].types)}</select></td>
+    <td><select name="fund">${fundOptions(l.fund || defaultFund())}</select></td>
+    <td><select name="program">${programOptions(l.program)}</select></td>
+    <td><select name="category">${catOptions(l.category)}</select></td>
+    <td class="n amt"></td><td><button class="small" type="button" onclick="this.closest('tr').remove(); docTotals()">✕</button></td></tr>`;
+}
+async function editDoc(kind, id) {
+  const D = DOC[kind];
+  const d = id ? (await get(`/api/${D.path}`)).find(x => x.id === id) : { date: S.today, lines: [{}] };
+  modal(`<h1>${id ? 'Edit ' + esc(id) : 'New ' + D.title.toLowerCase()}</h1>
+  <form id="doc">${hasEntities() ? `<label>Issued by<select name="entity">${entityOptions(d.entity || 'main')}</select></label>` : ''}<div class="row">
+    <label>${D.who}<select name="contact" id="dcontact" required>${contactOptions(d.contact, D.kinds)}</select></label>
+    <div class="fit"><button type="button" onclick="quickContact('${kind}')">New contact</button></div>
+    <label class="fit">Date<input type="date" name="date" value="${esc(d.date)}" required></label>
+    <label class="fit">Due date<input type="date" name="due_date" value="${esc(d.due_date || '')}" placeholder="Uses default terms"></label>
+    <label class="fit">Reference<input name="reference" value="${esc(d.reference)}"></label></div>
+  <table class="lines"><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Account</th><th>Fund</th><th>Program</th><th>Category</th><th class="n">Amount</th><th></th></tr></thead>
+    <tbody id="dlines">${d.lines.map(l => docLine(kind, l)).join('')}</tbody>
+    <tfoot><tr class="total"><td colspan="7"><button class="small" type="button" onclick="$('#dlines').insertAdjacentHTML('beforeend', docLine('${kind}'))">Add line</button></td><td class="n" id="dtotal"></td><td></td></tr></tfoot></table>
+  <label>Notes (shown on the ${D.title.toLowerCase()})<textarea name="notes">${esc(d.notes)}</textarea></label>
+  <div class="actions"><button class="primary">Save draft</button><button type="button" id="dsavepost">Save and post</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#dlines').addEventListener('input', docTotals); docTotals();
+  const save = async () => {
+    const f = form($('#doc'));
+    const lines = $$('#dlines tr').map(tr => Object.fromEntries($$('select,input', tr).map(i => [i.name, i.value])));
+    return act(() => post(`/api/${D.path}`, { ...f, lines, originalId: id || undefined }));
+  };
+  $('#doc').onsubmit = async e => { e.preventDefault(); const r = await save(); toast('Draft saved'); closeModal(); location.hash = `#/${kind}/${encodeURIComponent(r.id)}`; render(); };
+  $('#dsavepost').onclick = async () => { const r = await save(); await act(() => post(`/api/${D.path}/${encodeURIComponent(r.id)}/post`), 'Posted to the ledger'); closeModal(); location.hash = `#/${kind}/${encodeURIComponent(r.id)}`; render(); };
+}
+function docTotals() {
+  let t = 0;
+  $$('#dlines tr').forEach(tr => { const a = Math.round(Number($('[name=qty]', tr).value || 0) * Number($('[name=rate]', tr).value || 0) * 100); t += a; $('.amt', tr).textContent = money(a / 100); });
+  $('#dtotal').textContent = money(t / 100);
+}
+async function quickContact(kind) {
+  const name = prompt('Name of the new contact');
+  if (!name) return;
+  const before = new Set(S.contacts.map(c => c.id));
+  S = await act(() => post('/api/contacts', { name, kind: kind === 'bill' ? 'vendor' : 'customer' }));
+  const added = S.contacts.find(c => !before.has(c.id));
+  $('#dcontact').innerHTML = contactOptions(added?.id, DOC[kind].kinds);
+}
+
+function docView(kind, d) {
+  const D = DOC[kind], c = S.contacts.find(x => x.id === d.contact) || {};
+  const s = { ...S.settings, ...entityProfile(d.entity) };
+  const logo = logoImg(s.logo);
+  return `<div class="doc" id="printable">
+    <div class="doc-head"><div>${logo}<div style="margin-top:8px"><strong>${esc(s.legal_name || s.name)}</strong><br>${esc(s.address)}<br>${esc(s.city_state_zip)}
+      ${s.phone ? '<br>' + esc(s.phone) : ''}${s.email ? '<br>' + esc(s.email) : ''}${s.website ? '<br>' + esc(s.website) : ''}${s.ein ? '<br>EIN ' + esc(s.ein) : ''}</div></div>
+      <div class="right"><div class="doc-title">${D.title.toUpperCase()}</div><table class="meta" style="width:auto;margin-left:auto">
+        <tr><td>Number</td><td><strong>${esc(d.id)}</strong></td></tr><tr><td>Date</td><td>${esc(d.date)}</td></tr><tr><td>Due</td><td>${esc(d.due_date)}</td></tr>
+        ${d.reference ? `<tr><td>Reference</td><td>${esc(d.reference)}</td></tr>` : ''}<tr class="no-print"><td>Status</td><td>${pill(d.status)}</td></tr></table></div></div>
+    <p><span style="color:#777">${D.who}</span><br><strong>${esc(c.name || d.contact)}</strong>${c.address ? '<br>' + esc(c.address).replace(/\n/g, '<br>') : ''}${c.email ? '<br>' + esc(c.email) : ''}</p>
+    <table><tr><th>Description</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr>
+      ${d.lines.map(l => `<tr><td>${esc(l.description)}<div class="no-print" style="font-size:11px;color:#888">${esc(acctName(l.account))} · ${esc(fundName(l.fund))}${l.program ? ' · ' + esc(programName(l.program)) : ''}${l.category ? ' · ' + esc(l.category) : ''}</div></td><td class="n">${l.qty}</td><td class="n">${money(l.rate)}</td><td class="n">${money(l.amount)}</td></tr>`).join('')}
+      <tr class="total"><td colspan="3">Total</td><td class="n">${money(d.total)}</td></tr>
+      ${d.paid ? `<tr><td colspan="3">Paid</td><td class="n">${money(-d.paid)}</td></tr><tr class="sub"><td colspan="3">Balance due</td><td class="n">${money(d.balance)}</td></tr>` : ''}</table>
+    ${d.notes ? `<p style="white-space:pre-wrap">${esc(d.notes)}</p>` : ''}
+    ${kind === 'invoice' && s.payment_instructions ? `<p style="white-space:pre-wrap"><strong>How to pay</strong><br>${esc(s.payment_instructions)}</p>` : ''}
+    ${kind === 'invoice' && s.invoice_footer ? `<p style="color:#777;margin-top:30px;text-align:center">${esc(s.invoice_footer)}</p>` : ''}
+  </div>`;
+}
+async function showDoc(kind, id) {
+  const D = DOC[kind];
+  const d = (await get(`/api/${D.path}`)).find(x => x.id === id);
+  if (!d) return main(`<p class="bad">${D.title} ${esc(id)} not found.</p>`);
+  const live = d.status !== 'void' && d.status !== 'draft';
+  main(`<h1 class="no-print"><a href="#/${D.path}">${D.plural}</a> / ${esc(d.id)} ${pill(d.status)}<span class="grow"></span>
+    ${d.status === 'draft' ? `<button onclick="editDoc('${kind}','${esc(d.id)}')">Edit</button><button class="primary" onclick="docAction('${kind}','${esc(d.id)}','post')">Post to ledger</button><button class="danger" onclick="docDelete('${kind}','${esc(d.id)}')">Delete</button>` : ''}
+    ${live && d.balance > 0 ? `<button class="primary" onclick="payDoc('${kind}','${esc(d.id)}',${d.balance})">Record payment</button>` : ''}
+    ${d.status !== 'void' && d.status !== 'draft' ? `<button class="danger" onclick="docAction('${kind}','${esc(d.id)}','void')">Void</button>` : ''}
+    <button onclick="window.print()">Print or save PDF</button></h1>
+    ${docView(kind, d)}
+    <div class="no-print">${d.journal ? `<h2>Ledger</h2><p>Posted as <a href="javascript:viewEntry('${esc(d.journal)}')">${esc(d.journal)}</a>.</p>` : '<p class="muted">Drafts are not in the ledger until you post them.</p>'}
+    ${d.payments.length ? `<h2>Payments</h2><table><tr><th>Date</th><th>Account</th><th>Method</th><th>Reference</th><th>Entry</th><th class="n">Amount</th></tr>
+      ${d.payments.map(p => `<tr class="${p.status === 'void' ? 'void' : ''}"><td>${esc(p.date)}</td><td>${esc(acctName(p.account))}</td><td>${esc(p.method)}</td><td>${esc(p.reference)}</td><td><a href="javascript:viewEntry('${esc(p.journal)}')">${esc(p.journal)}</a></td><td class="n">${money(p.amount)}</td></tr>`).join('')}</table>` : ''}</div>`);
+}
+views.invoice = id => showDoc('invoice', id);
+views.bill = id => showDoc('bill', id);
+async function docAction(kind, id, what) {
+  if (what === 'void' && !confirm(`Void ${id}? Its ledger entries and payments are voided too.`)) return;
+  await act(() => post(`/api/${DOC[kind].path}/${encodeURIComponent(id)}/${what}`), what === 'post' ? 'Posted to the ledger' : 'Voided'); render();
+}
+async function docDelete(kind, id) {
+  if (!confirm(`Delete draft ${id}?`)) return;
+  await act(() => api('DELETE', `/api/${DOC[kind].path}/${encodeURIComponent(id)}`), 'Deleted'); location.hash = `#/${DOC[kind].path}`;
+}
+function payDoc(kind, id, balance) {
+  const banks = S.accounts.filter(a => a.role === 'bank' && a.active);
+  modal(`<h1>Record payment for ${esc(id)}</h1><form id="pay"><div class="row">
+    <label>Date<input type="date" name="date" value="${S.today}" required></label><label>Amount<input type="number" step="0.01" name="amount" value="${balance}" required></label>
+    <label>${kind === 'invoice' ? 'Deposit to' : 'Paid from'}<select name="account">${banks.map(a => `<option value="${esc(a.id)}">${esc(a.code)} ${esc(a.name)}</option>`).join('')}<option disabled>──────</option>${accountOptions('', ['asset'])}</select></label></div>
+    <div class="row"><label>Method<select name="method"><option>Check</option><option>Cash</option><option>ACH / bank transfer</option><option>Card</option><option>Online</option><option>Other</option></select></label>
+    <label>Reference / check no.<input name="reference"></label></div>
+    <div class="actions"><button class="primary">Record payment</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#pay').onsubmit = async e => { e.preventDefault(); await act(() => post(`/api/${DOC[kind].path}/${encodeURIComponent(id)}/pay`, form($('#pay'))), 'Payment recorded'); closeModal(); render(); };
+}
+
+// ---------- contacts ----------
+const KINDS = ['customer', 'vendor', 'member', 'donor', 'other'];
+views.contactsOld = async () => {
+  main(`<h1>Contacts<span class="grow"></span><button class="primary" onclick="editContact()">New contact</button></h1>
+    <table><tr><th>Name</th><th>Type</th><th>Email</th><th>Phone</th></tr>
+    ${S.contacts.map(c => `<tr class="click" onclick="editContact('${esc(c.id)}')"><td>${esc(c.name)}</td><td>${esc(c.kind)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td></tr>`).join('')}</table>
+    ${S.contacts.length ? '' : '<p class="muted">No contacts yet.</p>'}`);
+};
+function editContact(id) {
+  const c = S.contacts.find(x => x.id === id) || { kind: 'customer' };
+  modal(`<h1>${id ? esc(c.name) : 'New contact'}</h1><form id="cf"><div class="row"><label>Name<input name="name" value="${esc(c.name)}" required></label>
+    <label>Type<select name="kind">${KINDS.map(k => `<option ${k === c.kind ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
+    <div class="row"><label>Email<input name="email" value="${esc(c.email)}"></label><label>Phone<input name="phone" value="${esc(c.phone)}"></label></div>
+    <label>Address<textarea name="address">${esc(c.address)}</textarea></label><label>Notes<textarea name="notes">${esc(c.notes)}</textarea></label>
+    <div class="actions"><button class="primary">Save</button>${id ? `<button type="button" class="danger" id="cdel">Delete</button>` : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#cf').onsubmit = async e => { e.preventDefault(); S = await act(() => post('/api/contacts', { ...form($('#cf')), originalId: id }), 'Saved'); render(); };
+  if (id) $('#cdel').onclick = async () => { if (confirm('Delete this contact?')) { S = await act(() => api('DELETE', `/api/contacts/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
+}
+
+// ---------- accounts ----------
+views.accounts = async () => {
+  const tb = await get('/api/reports/trial-balance');
+  const bal = Object.fromEntries(tb.rows.map(r => [r.code, ['asset', 'expense'].includes(r.type) ? r.debit - r.credit : r.credit - r.debit]));
+  main(`<h1>Chart of Accounts<span class="grow"></span><button class="primary" onclick="editAccount()">New account</button></h1>
+    <p class="muted">Add, rename or regroup accounts any time. Groups control how accounts are subtotaled on reports. Accounts with history can be made inactive instead of deleted.</p>
+    ${S.types.map(t => `<h2>${TYPE_LABEL[t]}</h2><table><tr><th style="width:80px">No.</th><th>Name</th><th>Group</th><th>Role</th><th class="n">Balance</th></tr>
+      ${S.accounts.filter(a => a.type === t).map(a => `<tr class="click ${a.active ? '' : 'void'}" onclick="editAccount('${esc(a.id)}')"><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td class="muted">${esc(a.group)}</td><td class="muted">${a.role ? esc(ROLE_LABEL[a.role]) : ''}</td><td class="n">${money(bal[a.code] || 0)}</td></tr>`).join('')}</table>`).join('')}`);
+};
+function editAccount(id) {
+  const a = S.accounts.find(x => x.id === id) || { type: 'expense', active: true };
+  const groups = [...new Set(S.accounts.map(x => x.group).filter(Boolean))];
+  modal(`<h1>${id ? esc(a.code + ' ' + a.name) : 'New account'}</h1><form id="af"><div class="row">
+    <label class="fit">Number<input name="code" value="${esc(a.code)}" required style="width:110px"></label><label>Name<input name="name" value="${esc(a.name)}" required></label></div>
+    <div class="row"><label>Type<select name="type">${S.types.map(t => `<option value="${t}" ${t === a.type ? 'selected' : ''}>${TYPE_LABEL[t]}</option>`).join('')}</select></label>
+    <label>Report group<input name="group" list="groups" value="${esc(a.group)}" placeholder="e.g. Ministry"><datalist id="groups">${groups.map(g => `<option>${esc(g)}</option>`).join('')}</datalist></label>
+    <label>Special role<select name="role">${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${k === (a.role || '') ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
+    <label>Description<textarea name="description">${esc(a.description)}</textarea></label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" ${a.active ? 'checked' : ''} style="width:auto"> Active</label>
+    <div class="actions"><button class="primary">Save</button>${id ? `<button type="button" class="danger" id="adel">Delete</button>` : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#af').onsubmit = async e => { e.preventDefault(); const f = form($('#af')); S = await act(() => post('/api/accounts', { ...f, active: !!f.active, originalId: id }), 'Saved'); render(); };
+  if (id) $('#adel').onclick = async () => { if (confirm('Delete this account?')) { S = await act(() => api('DELETE', `/api/accounts/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
+}
+
+// ---------- funds ----------
+views.funds = async () => {
+  const fb = await get('/api/reports/funds');
+  main(`<h1>Funds<span class="grow"></span><button class="primary" onclick="editFund()">New fund</button></h1>
+    <p class="muted">Every journal line is tagged with a fund, so you can track restricted gifts (building, missions) separately from general operations.</p>
+    <table><tr><th>Fund</th><th>Restriction</th><th>Description</th><th class="n">Cash</th><th class="n">Balance</th></tr>
+    ${S.funds.map(f => { const b = fb.find(x => x.id === f.id) || {}; return `<tr class="click ${f.active ? '' : 'void'}" onclick="editFund('${esc(f.id)}')"><td>${esc(f.name)}</td><td>${esc(f.restriction)}</td><td class="muted">${esc(f.description)}</td><td class="n">${money(b.cash)}</td><td class="n">${money(b.balance)}</td></tr>`; }).join('')}</table>`);
+};
+function editFund(id) {
+  const f = S.funds.find(x => x.id === id) || { restriction: 'unrestricted', active: true };
+  modal(`<h1>${id ? esc(f.name) : 'New fund'}</h1><form id="ff"><div class="row"><label>Name<input name="name" value="${esc(f.name)}" required></label>
+    <label>Restriction<select name="restriction"><option value="unrestricted">Without donor restrictions</option><option value="restricted" ${f.restriction === 'restricted' ? 'selected' : ''}>With donor restrictions</option></select></label></div>
+    <label>Gifts to this fund post to<select name="revenue_account"><option value="">Choose…</option>${accountOptions(f.revenue_account, ['revenue'])}</select></label>
+    <label>Description<textarea name="description">${esc(f.description)}</textarea></label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" ${f.active ? 'checked' : ''} style="width:auto"> Active</label>
+    <div class="actions"><button class="primary">Save</button>${id ? `<button type="button" class="danger" id="fdel">Delete</button>` : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#ff').onsubmit = async e => { e.preventDefault(); const v = form($('#ff')); S = await act(() => post('/api/funds', { ...v, active: !!v.active, originalId: id }), 'Saved'); render(); };
+  if (id) $('#fdel').onclick = async () => { if (confirm('Delete this fund?')) { S = await act(() => api('DELETE', `/api/funds/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
+}
+
+// ---------- reports ----------
+const REPORTS = {
+  'balance-sheet': ['Statement of Financial Position', ['to', 'fund', 'entity']],
+  activities: ['Statement of Activities', ['from', 'to', 'fund', 'entity', 'program']],
+  'trial-balance': ['Trial Balance', ['to', 'fund', 'entity']],
+  funds: ['Fund Balances', ['to']],
+  ledger: ['General Ledger', ['account', 'from', 'to', 'fund', 'entity', 'program']],
+  programs: ['Ministries and Projects: Budget vs Actual', ['from', 'to', 'entity']],
+  giving: ['Giving Summary', ['from', 'to']],
+  'ar-aging': ['Receivables Aging', ['to', 'entity']],
+  'ap-aging': ['Payables Aging', ['to', 'entity']],
+};
+views.reports = async (type = 'balance-sheet') => {
+  const [title, fields] = REPORTS[type] || REPORTS['balance-sheet'];
+  const q = new URLSearchParams(location.hash.split('?')[1] || '');
+  const yr = S.today.slice(0, 4);
+  const v = { from: q.get('from') || `${yr}-01-01`, to: q.get('to') || S.today, fund: q.get('fund') || '', entity: q.get('entity') || '', program: q.get('program') || '', account: q.get('account') || (S.accounts.find(a => a.role === 'bank') || {}).id || '' };
+  main(`<h1 class="no-print">Reports</h1>
+    <div class="tabs no-print">${Object.entries(REPORTS).map(([k, [t]]) => `<a href="#/reports/${k}" class="${k === type ? 'on' : ''}">${t}</a>`).join('')}</div>
+    <form class="panel row no-print" id="rf">
+      ${fields.includes('account') ? `<label>Account<select name="account">${accountOptions(v.account)}</select></label>` : ''}
+      ${fields.includes('from') ? `<label class="fit">From<input type="date" name="from" value="${v.from}"></label>` : ''}
+      ${fields.includes('to') ? `<label class="fit">${fields.includes('from') ? 'To' : 'As of'}<input type="date" name="to" value="${v.to}"></label>` : ''}
+      ${fields.includes('fund') ? `<label>Fund<select name="fund"><option value="">All funds</option>${fundOptions(v.fund)}</select></label>` : ''}
+      ${fields.includes('entity') && hasEntities() ? `<label>Entity<select name="entity">${entityOptions(v.entity, true)}</select></label>` : ''}
+      ${fields.includes('program') ? `<label>Program<select name="program">${programOptions(v.program, 'All programs')}</select></label>` : ''}
+      <div class="fit"><button class="primary">Run</button></div>
+      <div class="fit"><button type="button" onclick="window.print()">Print or PDF</button> <button type="button" onclick="reportCSV()">CSV</button> <button type="button" onclick="reportSave()">Save to Obsidian</button></div>
+    </form><div class="doc" id="printable"><div id="rout"></div></div>`);
+  $('#rf').onsubmit = e => { e.preventDefault(); const p = new URLSearchParams(Object.entries(form($('#rf'))).filter(([, x]) => x)); location.hash = `#/reports/${type}?${p}`; };
+  const params = new URLSearchParams(Object.entries(v).filter(([k, x]) => x && fields.includes(k)));
+  const r = await get(`/api/reports/${type}?${params}`);
+  const sub = [fields.includes('from') ? `${v.from} to ${v.to}` : `As of ${v.to}`, v.fund && fields.includes('fund') ? fundName(v.fund) : fields.includes('fund') ? 'All funds' : '',
+    v.program && fields.includes('program') ? programName(v.program) : '', hasEntities() && fields.includes('entity') ? (v.entity ? entityName(v.entity) : 'Consolidated') : ''].filter(Boolean).join(' · ');
+  const prof = entityProfile(v.entity || 'main');
+  const head = `<div class="doc-head"><div><div class="doc-title" id="rtitle">${title}</div><div>${esc(prof.legal_name || prof.name)}</div><div class="muted" id="rsub">${esc(sub)}</div></div>${logoImg(prof.logo)}</div>`;
+  $('#rout').innerHTML = head + (RENDER[type] || (() => ''))(r);
+};
+const sectionRows = sec => sec.groups.map(g => `<tr class="sub"><td colspan="2">${esc(g.name)}</td></tr>${g.rows.map(r => `<tr><td class="indent">${esc(r.code)} ${esc(r.name)}</td><td class="n">${money(r.amount)}</td></tr>`).join('')}<tr><td class="indent muted">Total ${esc(g.name)}</td><td class="n">${money(g.total)}</td></tr>`).join('');
+const RENDER = {
+  'balance-sheet': r => `<table><tr><th>Assets</th><th class="n">Amount</th></tr>${sectionRows(r.assets)}<tr class="total"><td>Total assets</td><td class="n">${money(r.assets.total)}</td></tr>
+    <tr><th>Liabilities</th><th></th></tr>${sectionRows(r.liabilities)}<tr class="total"><td>Total liabilities</td><td class="n">${money(r.liabilities.total)}</td></tr>
+    <tr><th>Net assets</th><th></th></tr>${sectionRows(r.equity)}<tr><td class="indent">Change in net assets (current activity)</td><td class="n">${money(r.changeInNetAssets)}</td></tr>
+    <tr class="total"><td>Total net assets</td><td class="n">${money(r.totalNetAssets)}</td></tr>
+    <tr class="total"><td>Total liabilities and net assets</td><td class="n">${money(r.totalLiabilitiesAndNetAssets)}</td></tr></table>
+    ${r.balanced ? '' : '<p class="bad">Assets do not equal liabilities plus net assets. Check the trial balance.</p>'}`,
+  activities: r => `<table><tr><th>Revenue and support</th><th class="n">Amount</th></tr>${sectionRows(r.revenue)}<tr class="total"><td>Total revenue</td><td class="n">${money(r.revenue.total)}</td></tr>
+    <tr><th>Expenses</th><th></th></tr>${sectionRows(r.expense)}<tr class="total"><td>Total expenses</td><td class="n">${money(r.expense.total)}</td></tr>
+    <tr class="total"><td>Change in net assets</td><td class="n">${money(r.change)}</td></tr></table>
+    ${byTable('By program', r.byProgram)}${hasEntities() ? byTable('By entity', r.byEntity) : ''}
+    ${r.byFund.length ? `<h2>By fund</h2><table><tr><th>Fund</th><th class="n">Revenue</th><th class="n">Expenses</th><th class="n">Change</th></tr>${r.byFund.map(f => `<tr><td>${esc(f.name)}</td><td class="n">${money(f.revenue)}</td><td class="n">${money(f.expense)}</td><td class="n">${money(f.change)}</td></tr>`).join('')}</table>` : ''}`,
+  'trial-balance': r => `<table><tr><th>Account</th><th class="n">Debit</th><th class="n">Credit</th></tr>${r.rows.map(x => `<tr><td>${esc(x.code)} ${esc(x.name)}</td><td class="n">${x.debit ? money(x.debit) : ''}</td><td class="n">${x.credit ? money(x.credit) : ''}</td></tr>`).join('')}
+    <tr class="total"><td>Total</td><td class="n">${money(r.totalDebit)}</td><td class="n">${money(r.totalCredit)}</td></tr></table>`,
+  funds: r => `<table><tr><th>Fund</th><th>Restriction</th><th class="n">Cash</th><th class="n">Fund balance</th></tr>${r.map(f => `<tr><td>${esc(f.name)}</td><td>${esc(f.restriction)}</td><td class="n">${money(f.cash)}</td><td class="n">${money(f.balance)}</td></tr>`).join('')}
+    <tr class="total"><td colspan="2">Total</td><td class="n">${money(r.reduce((t, f) => t + f.cash, 0))}</td><td class="n">${money(r.reduce((t, f) => t + f.balance, 0))}</td></tr></table>`,
+  ledger: r => `<h2>${esc(r.account.code)} ${esc(r.account.name)}</h2><table><tr><th>Date</th><th>Entry</th><th>Memo</th><th>Fund</th><th class="n">Debit</th><th class="n">Credit</th><th class="n">Balance</th></tr>
+    <tr><td colspan="6">Opening balance</td><td class="n">${money(r.opening)}</td></tr>
+    ${r.rows.map(x => `<tr><td>${esc(x.date)}</td><td><a href="javascript:viewEntry('${esc(x.entry)}')">${esc(x.entry)}</a></td><td>${esc(x.memo)}</td><td>${esc(fundName(x.fund))}</td><td class="n">${x.debit ? money(x.debit) : ''}</td><td class="n">${x.credit ? money(x.credit) : ''}</td><td class="n">${money(x.balance)}</td></tr>`).join('')}
+    <tr class="total"><td colspan="6">Closing balance</td><td class="n">${money(r.closing)}</td></tr></table>`,
+  'ar-aging': r => agingTable(r), 'ap-aging': r => agingTable(r),
+};
+const byTable = (title, rows) => rows && rows.length ? `<h2>${title}</h2><table><tr><th>Name</th><th class="n">Revenue</th><th class="n">Expenses</th><th class="n">Change</th></tr>${rows.map(f => `<tr><td>${esc(f.name)}</td><td class="n">${money(f.revenue)}</td><td class="n">${money(f.expense)}</td><td class="n">${money(f.change)}</td></tr>`).join('')}</table>` : '';
+RENDER.programs = r => `<table><tr><th>Name</th><th>Type</th><th class="n">Revenue</th><th class="n">Expenses</th><th class="n">Net</th><th class="n">Budget</th><th class="n">Used</th><th class="n">Remaining</th></tr>
+  ${r.map(p => `<tr><td><a href="#/program/${encodeURIComponent(p.id)}">${esc(p.name)}</a></td><td class="muted">${esc(p.kind)}</td><td class="n">${money(p.revenue)}</td><td class="n">${money(p.expense)}</td><td class="n">${money(p.change)}</td>
+    <td class="n">${p.budget ? money(p.budget) : ''}</td><td class="n ${p.used > 100 ? 'bad' : ''}">${p.used === null ? '' : p.used + '%'}</td><td class="n">${p.remaining === null ? '' : money(p.remaining)}</td></tr>`).join('')}
+  <tr class="total"><td colspan="2">Total</td><td class="n">${money(r.reduce((t, p) => t + p.revenue, 0))}</td><td class="n">${money(r.reduce((t, p) => t + p.expense, 0))}</td><td class="n">${money(r.reduce((t, p) => t + p.change, 0))}</td><td class="n">${money(r.reduce((t, p) => t + p.budget, 0))}</td><td></td><td></td></tr></table>`;
+RENDER.giving = r => `<p>${r.count} gifts totaling <strong>${money(r.total)}</strong>.</p>
+  ${[['By donor', r.donors, true], ['By fund', r.funds, true], ['By program', r.programs, true], ['By month', r.months, false]].map(([t, rows, c]) => `<h2>${t}</h2><table><tr><th>Name</th>${c ? '<th class="n">Gifts</th>' : ''}<th class="n">Total</th></tr>${rows.map(x => `<tr><td>${esc(x.name)}</td>${c ? `<td class="n">${x.count}</td>` : ''}<td class="n">${money(x.total)}</td></tr>`).join('')}</table>`).join('')}`;
+const agingTable = r => `<table><tr><th>No.</th><th>Contact</th><th>Due</th><th class="n">Days late</th>${r.buckets.map(b => `<th class="n">${b}</th>`).join('')}</tr>
+  ${r.rows.map(x => `<tr><td>${esc(x.id)}</td><td>${esc(x.contact)}</td><td>${esc(x.due_date)}</td><td class="n">${x.days_late}</td>${r.buckets.map(b => `<td class="n">${x.bucket === b ? money(x.balance) : ''}</td>`).join('')}</tr>`).join('')}
+  <tr class="total"><td colspan="4">Total ${money(r.total)}</td>${r.buckets.map(b => `<td class="n">${money(r.totals[b])}</td>`).join('')}</tr></table>`;
+
+// Convert whatever report is on screen to CSV or Markdown, so every report exports the same way.
+function tableData() {
+  return $$('#rout table').map(t => $$('tr', t).map(tr => $$('th,td', tr).flatMap(c => [c.innerText.trim(), ...Array(Math.max(0, (c.colSpan || 1) - 1)).fill('')])));
+}
+function reportCSV() {
+  const cell = s => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const csv = tableData().map(t => t.map(r => r.map(cell).join(',')).join('\n')).join('\n\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+  a.download = `${$('#rtitle').innerText} ${S.today}.csv`; a.click();
+}
+async function reportSave() {
+  const title = $('#rtitle').innerText;
+  const md = `# ${title}\n\n${S.settings.legal_name || S.settings.name}\n${$('#rsub').innerText}\n\n` + tableData().map(t => {
+    const w = Math.max(...t.map(r => r.length));
+    const rows = t.map(r => '| ' + [...r, ...Array(w - r.length).fill('')].map(c => c.replace(/\|/g, '\\|')).join(' | ') + ' |');
+    return [rows[0], '|' + Array(w).fill('---').join('|') + '|', ...rows.slice(1)].join('\n');
+  }).join('\n\n');
+  const r = await act(() => post('/api/reports/save', { title, markdown: md }));
+  toast(`Saved to your vault: ${r.path}`);
+}
+
+// ---------- corporate kit ----------
+let kitFolder = '';
+views.kit = async (folder) => {
+  if (folder !== undefined) kitFolder = folder;
+  const k = await get('/api/kit');
+  const docs = k.documents.filter(d => !kitFolder || d.folder === kitFolder || d.folder.startsWith(kitFolder + '/'));
+  main(`<h1>Corporate Kit<span class="grow"></span>
+      <button onclick="kitTemplate()">New from template</button>
+      <label class="btn" style="margin:0;color:var(--text)">Upload files<input type="file" multiple id="kup" class="hidden"></label>
+      <label class="btn" style="margin:0;color:var(--text)">Import .zip<input type="file" accept=".zip" id="kzip" class="hidden"></label>
+      <a class="btn" href="/export/kit.zip?folder=${encodeURIComponent(kitFolder)}">Export ${kitFolder ? 'folder' : 'kit'} as .zip</a></h1>
+    <div class="kit"><div class="panel"><div class="folders">
+      <a href="#/kit/" class="${kitFolder ? '' : 'on'}">All documents (${k.documents.length})</a>
+      ${k.folders.map(f => `<a href="#/kit/${encodeURIComponent(f)}" class="${f === kitFolder ? 'on' : ''}" style="padding-left:${8 + 14 * (f.split('/').length - 1)}px">${esc(f.split('/').pop())} <span class="muted">(${k.documents.filter(d => d.folder === f).length})</span></a>`).join('')}</div>
+      <div class="actions"><button class="small" onclick="kitAddFolder()">Add folder</button>${kitFolder ? `<button class="small" onclick="kitRenameFolder()">Rename</button><button class="small danger" onclick="kitDeleteFolder()">Delete</button>` : ''}</div></div>
+    <div><div class="panel row" id="kdrop"><label>Search<input id="kq" placeholder="Title, category, tag…"></label>
+      <label>Category for uploads<select id="kcat">${catOptions('', S.settings.document_categories || [])}</select></label>
+      <div class="fit muted">Drop files here to upload into ${esc(kitFolder || 'the kit')}.</div></div>
+    <div id="klist"></div></div></div>`);
+  const draw = () => {
+    const q = $('#kq').value.toLowerCase();
+    const rows = docs.filter(d => !q || JSON.stringify([d.title, d.name, d.category, d.tags, d.description]).toLowerCase().includes(q));
+    $('#klist').innerHTML = rows.length ? `<table><tr><th>Title</th><th>Folder</th><th>Category</th><th>Date</th><th>Tags</th><th class="n">Size</th><th></th></tr>
+      ${rows.map(d => `<tr><td><a href="${vaultUrl(d.path)}" target="_blank">${esc(d.title)}</a><div class="muted" style="font-size:11px">${esc(d.name)}</div></td><td class="muted">${esc(d.folder)}</td><td>${esc(d.category)}</td><td>${esc(d.date)}</td>
+        <td>${d.tags.map(esc).join(', ')}</td><td class="n">${(d.size / 1024).toFixed(0)} KB</td>
+        <td class="right" style="white-space:nowrap"><a class="btn small" href="${vaultUrl(d.path)}?download">Download</a> <button class="small" onclick='kitEdit(${JSON.stringify(d).replace(/'/g, '&#39;')})'>Edit</button> <button class="small danger" onclick='kitDelete(${JSON.stringify(d.path).replace(/'/g, '&#39;')})'>Delete</button></td></tr>`).join('')}</table>`
+      : '<div class="panel muted">No documents here yet. Upload files, import a .zip, or create one from a template.</div>';
+  };
+  $('#kq').addEventListener('input', draw); draw();
+  const upload = async files => {
+    for (const f of files) await act(async () => post('/api/kit/upload', { folder: kitFolder, filename: f.name, data: await fileB64(f), meta: { category: $('#kcat').value, date: S.today } }));
+    toast(`Uploaded ${files.length} file${files.length === 1 ? '' : 's'}`); render();
+  };
+  $('#kup').onchange = e => upload([...e.target.files]);
+  $('#kzip').onchange = async e => { const f = e.target.files[0]; if (!f) return; const r = await act(async () => post('/api/kit/import', { folder: kitFolder, data: await fileB64(f) })); toast(`Imported ${r.imported} files`); render(); };
+  const drop = $('#main');
+  drop.ondragover = e => { e.preventDefault(); }; drop.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files.length) upload([...e.dataTransfer.files]); };
+};
+async function kitAddFolder() { const name = prompt(`New folder name${kitFolder ? ` (inside ${kitFolder})` : ''}`); if (!name) return; await act(() => post('/api/kit/folders', { name, parent: kitFolder }), 'Folder added'); await refresh(); render(); }
+async function kitRenameFolder() { const name = prompt('Rename folder to', kitFolder.split('/').pop()); if (!name) return; await act(() => post('/api/kit/folders/rename', { folder: kitFolder, name }), 'Renamed'); kitFolder = [...kitFolder.split('/').slice(0, -1), name].join('/'); await refresh(); location.hash = '#/kit/' + encodeURIComponent(kitFolder); render(); }
+async function kitDeleteFolder() { if (!confirm(`Delete the empty folder "${kitFolder}"?`)) return; await act(() => post('/api/kit/folders/delete', { folder: kitFolder }), 'Folder deleted'); kitFolder = ''; await refresh(); location.hash = '#/kit/'; }
+async function kitDelete(path) { if (!confirm('Delete this document from the vault?')) return; await act(() => post('/api/kit/delete', { path }), 'Deleted'); render(); }
+function kitEdit(d) {
+  modal(`<h1>${esc(d.name)}</h1><form id="kf">${d.isNote ? '<p class="muted">This is a Markdown note. Edit its contents in Obsidian; here you can move it to another folder.</p>' : `
+    <div class="row"><label>Title<input name="title" value="${esc(d.title)}"></label><label class="fit">Date<input type="date" name="date" value="${esc(d.date)}"></label></div>
+    <div class="row"><label>Category<select name="category">${catOptions(d.category, S.settings.document_categories || [])}</select></label><label>Tags (comma separated)<input name="tags" value="${esc(d.tags.join(', '))}"></label></div>
+    <label>Description<textarea name="description">${esc(d.description)}</textarea></label>`}
+    <label>Folder<select name="folder">${S.kitFolders.map(f => `<option ${f === d.folder ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
+    <div class="actions"><button class="primary">Save</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#kf').onsubmit = async e => { e.preventDefault(); await act(() => post('/api/kit/meta', { path: d.path, ...form($('#kf')) }), 'Saved'); closeModal(); render(); };
+}
+function kitTemplate() {
+  modal(`<h1>New document from template</h1><form id="tf"><div class="row">
+    <label>Template<select name="template">${Object.entries(S.templates).map(([k, t]) => `<option value="${k}">${esc(t.title)}</option>`).join('')}</select></label>
+    <label>Folder<select name="folder"><option value="">Template's usual folder</option>${S.kitFolders.map(f => `<option ${f === kitFolder ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
+    <label class="fit">Date<input type="date" name="date" value="${S.today}"></label></div>
+    <label>Title (optional)<input name="title"></label>
+    <p class="muted">The document is created as a Markdown note in your vault. Open it in Obsidian to fill it in.</p>
+    <div class="actions"><button class="primary">Create</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#tf').onsubmit = async e => { e.preventDefault(); const f = form($('#tf')); const r = await act(() => post('/api/kit/template', { folder: f.folder, template: f.template, fields: { date: f.date, title: f.title } })); toast(`Created ${r.path}`); closeModal(); render(); };
+}
+
+// ---------- import & export ----------
+const SAMPLES = {
+  accounts: 'code,name,type,group,role,description,active\n5250,Hospitality,expense,Ministry,,Coffee and fellowship meals,true\n',
+  funds: 'name,restriction,description,active\nYouth Camp Fund,restricted,Gifts for summer camp,true\n',
+  contacts: 'name,kind,membership_status,household,email,phone,address,member_since,baptism_date,birthday,envelope,roles,programs,notes\nMary Johnson,member,Member,Johnson,mary@example.com,555-0100,1 Elm St,2015-05-01,2015-06-14,1970-03-02,101,Usher,Kitchen; Children\'s Ministry,\nCity Water Co,vendor,,,billing@citywater.example,,,,,,,,,\n',
+  gifts: 'batch,date,deposit_account,donor,envelope,fund,program,amount,method,check_no,deductible,memo\nB1,2026-01-04,1000,Mary Johnson,101,General Fund,,100.00,Check,1234,true,\nB1,2026-01-04,1000,,,General Fund,,42.50,Cash,,true,Loose offering\n',
+  programs: 'name,kind,status,budget,start,end,description\nVacation Bible School,ministry,active,2500,2026-06-01,2026-08-31,Summer program\n',
+  journal: 'entry,date,memo,reference,account,fund,category,line_memo,debit,credit\n1,2026-01-04,Sunday offering,,1000,General Fund,Worship,,1250.00,\n1,2026-01-04,Sunday offering,,4000,General Fund,Worship,,,1250.00\n',
+};
+views.data = async () => {
+  main(`<h1>Import & Export</h1>
+  <div class="grid">
+    <div class="panel"><h2 style="margin-top:0">Export to spreadsheet (CSV)</h2>
+      ${[['contacts', 'People'], ['gifts', 'Gifts'], ['programs', 'Ministries and projects'], ['officers', 'Officers'], ['inventory', 'Inventory'], ['entities', 'Sub-corporations'], ['accounts', 'Accounts'], ['funds', 'Funds'], ['journal', 'Journal'], ['invoices', 'Invoices'], ['bills', 'Bills']].map(([k, l]) => `<a class="btn" style="margin:0 6px 6px 0" href="/export/${k}.csv">${l}</a>`).join('')}
+      <p class="muted">Reports have their own CSV, print and Save to Obsidian buttons.</p></div>
+    <div class="panel"><h2 style="margin-top:0">Import from CSV</h2>
+      <form id="imp"><div class="row"><label>What<select name="kind" id="ikind"><option value="accounts">Chart of accounts</option><option value="funds">Funds</option><option value="contacts">People (members, donors, vendors)</option><option value="gifts">Gifts (from another church system)</option><option value="programs">Ministries and projects</option><option value="journal">Journal entries</option></select></label>
+      <label>File<input type="file" accept=".csv,text/csv" name="file" required></label></div>
+      <div class="actions"><button class="primary">Import</button><button type="button" onclick="sampleCSV()">Download sample file</button></div></form>
+      <div id="impout"></div></div>
+    <div class="panel"><h2 style="margin-top:0">Full backup</h2>
+      <p class="muted">Everything in the app folder of your vault (books, kit, logos, settings) as one .zip.</p>
+      <a class="btn primary" href="/export/backup.zip">Download backup</a>
+      <h2>Restore</h2><p class="muted">Files in the backup replace files with the same name. A safety copy of the current data is saved to the Backups folder first.</p>
+      <label class="btn">Restore from backup .zip<input type="file" accept=".zip" id="restore" class="hidden"></label></div>
+  </div>`);
+  $('#imp').onsubmit = async e => {
+    e.preventDefault();
+    const kind = $('#ikind').value, file = $('#imp [name=file]').files[0];
+    const r = await act(async () => post(`/api/import/${kind}`, { text: await fileText(file) }));
+    $('#impout').innerHTML = `<p class="${r.errors.length ? 'warn' : 'good'}">Imported ${r.imported}. ${r.errors.length ? r.errors.length + ' problem(s):' : ''}</p>${r.errors.length ? `<ul>${r.errors.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
+    await refresh();
+  };
+  $('#restore').onchange = async e => {
+    const f = e.target.files[0]; if (!f || !confirm('Restore this backup over your current data?')) return;
+    const r = await act(async () => post('/api/restore', { data: await fileB64(f) }));
+    toast(`Restored ${r.restored} files`); await refresh(); render();
+  };
+};
+function sampleCSV() {
+  const k = $('#ikind').value;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([SAMPLES[k]], { type: 'text/csv' })); a.download = `sample-${k}.csv`; a.click();
+}
+
+// ---------- settings ----------
+views.settings = async () => {
+  const s = S.settings;
+  const f = (k, label, type = 'text') => `<label>${label}<input type="${type}" name="${k}" value="${esc(s[k])}"></label>`;
+  main(`<h1>Settings</h1>
+  <form id="sf">
+  <div class="panel"><h2 style="margin-top:0">Organization</h2>
+    <div class="row">${f('name', 'Display name')}${f('legal_name', 'Legal name (on invoices and reports)')}${f('ein', 'EIN')}</div>
+    <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}</div>
+    <div class="row">${f('phone', 'Phone')}${f('email', 'Email')}${f('website', 'Website')}</div></div>
+  <div class="panel"><h2 style="margin-top:0">Logos and color</h2>
+    <div class="logos">${S.logos.map(l => `<div class="logo ${l === s.logo ? 'on' : ''}"><img src="${vaultUrl('Assets/Logos/' + l)}" alt=""><div style="font-size:11px;word-break:break-all">${esc(l)}</div>
+      <div class="actions" style="justify-content:center">${l === s.logo ? '<span class="pill paid">Primary</span>' : `<button type="button" class="small" onclick='setLogo(${JSON.stringify(l)})'>Use</button>`}<button type="button" class="small danger" onclick='delLogo(${JSON.stringify(l)})'>✕</button></div></div>`).join('')}
+      <label class="logo btn" style="display:flex;align-items:center;justify-content:center;min-height:110px">Upload logo<input type="file" accept="image/*" id="logoup" class="hidden"></label></div>
+    <div class="row" style="margin-top:12px"><label class="fit">Accent color<input type="color" name="accent_color" value="${esc(s.accent_color || '#3b5bdb')}" style="width:80px;height:36px"></label></div></div>
+  <div class="panel"><h2 style="margin-top:0">Invoices, bills and numbering</h2>
+    <div class="row">${f('invoice_prefix', 'Invoice prefix')}${f('next_invoice_number', 'Next invoice number', 'number')}${f('bill_prefix', 'Bill prefix')}${f('next_bill_number', 'Next bill number', 'number')}</div>
+    <div class="row">${f('journal_prefix', 'Journal prefix')}${f('next_journal_number', 'Next journal number', 'number')}${f('default_terms_days', 'Payment terms (days)', 'number')}${f('currency_symbol', 'Currency symbol')}</div>
+    <div class="row"><label>Fiscal year starts (MM-DD)<input name="fiscal_year_start" value="${esc(s.fiscal_year_start || '01-01')}" pattern="\\d{2}-\\d{2}"></label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:18px"><input type="checkbox" name="require_fund_balance" ${s.require_fund_balance ? 'checked' : ''} style="width:auto"> Require every fund to balance within each journal entry</label></div>
+    <div class="row">${f('batch_prefix', 'Giving batch prefix')}${f('next_batch_number', 'Next giving batch number', 'number')}</div>
+    <label>Giving statement wording<textarea name="statement_text">${esc(s.statement_text)}</textarea></label>
+    <label>Payment instructions (on invoices)<textarea name="payment_instructions">${esc(s.payment_instructions)}</textarea></label>
+    <label>Invoice footer<input name="invoice_footer" value="${esc(s.invoice_footer)}"></label></div>
+  <div class="panel"><h2 style="margin-top:0">Categories</h2>
+    <p class="muted">Transaction categories tag journal, invoice and bill lines (for ministries or departments). Document categories tag corporate kit files.</p>
+    <div class="row"><div><strong>Transaction categories</strong><div class="chips" id="cats"></div><div class="row"><input id="newcat" placeholder="Add a category"><button type="button" class="fit" onclick="addChip('categories','newcat')">Add</button></div></div>
+    <div><strong>Document categories</strong><div class="chips" id="dcats"></div><div class="row"><input id="newdcat" placeholder="Add a category"><button type="button" class="fit" onclick="addChip('document_categories','newdcat')">Add</button></div></div></div>
+    <div class="row" style="margin-top:14px">${[['membership_statuses', 'Membership statuses'], ['officer_bodies', 'Boards and bodies'], ['inventory_locations', 'Inventory locations']].map(([k, l]) => `<div><strong>${l}</strong><div class="chips" id="chips-${k}"></div><div class="row"><input id="new-${k}" placeholder="Add"><button type="button" class="fit" onclick="addChip('${k}','new-${k}')">Add</button></div></div>`).join('')}</div></div>
+  <div class="actions"><button class="primary">Save settings</button></div></form>
+  <form id="vf" class="panel" style="margin-top:16px"><h2 style="margin-top:0">Obsidian vault</h2>
+    <p class="muted">The app keeps its data in a folder inside your Obsidian vault. Point it at your vault and the app creates its folder there (existing data in that folder is used as-is).</p>
+    <div class="row"><label>Vault folder (full path)<input name="vault" value="${esc(S.config.vault)}"></label><label>App folder inside the vault<input name="appFolder" value="${esc(S.config.appFolder)}"></label><div class="fit"><button class="primary">Use this vault</button></div></div></form>`);
+  drawChips();
+  $('#sf').onsubmit = async e => {
+    e.preventDefault();
+    const v = form($('#sf'));
+    S = await act(() => post('/api/settings', { ...v, require_fund_balance: !!v.require_fund_balance, ...Object.fromEntries(CHIP_KEYS.map(k => [k, S.settings[k] || []])) }), 'Settings saved');
+    render();
+  };
+  $('#logoup').onchange = async e => { const file = e.target.files[0]; if (!file) return; S = await act(async () => post('/api/logos', { filename: file.name, data: await fileB64(file) }), 'Logo uploaded'); keepForm(render); };
+  $('#vf').onsubmit = async e => { e.preventDefault(); S = await act(() => post('/api/config', form($('#vf'))), 'Vault connected'); render(); };
+};
+const CHIP_KEYS = ['categories', 'document_categories', 'membership_statuses', 'officer_bodies', 'inventory_locations'];
+function drawChips() {
+  for (const [key, el] of [['categories', '#cats'], ['document_categories', '#dcats'], ...CHIP_KEYS.slice(2).map(k => [k, '#chips-' + k])])
+    $(el).innerHTML = (S.settings[key] || []).map((c, i) => `<span>${esc(c)}<button type="button" onclick="S.settings['${key}'].splice(${i},1); drawChips()">✕</button></span>`).join('');
+}
+function addChip(key, input) {
+  const v = $('#' + input).value.trim(); if (!v) return;
+  S.settings[key] = [...(S.settings[key] || []).filter(x => x !== v), v]; $('#' + input).value = ''; drawChips();
+}
+async function setLogo(name) { S = await act(() => post('/api/settings', { logo: name }), 'Logo updated'); keepForm(render); }
+async function delLogo(name) { if (!confirm(`Delete ${name}?`)) return; S = await act(() => api('DELETE', `/api/logos/${encodeURIComponent(name)}`), 'Logo deleted'); keepForm(render); }
+// Re-render the settings page without losing fields the user has typed but not saved yet.
+async function keepForm(redraw) {
+  const vals = $$('#sf input[name], #sf textarea[name]').map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value]);
+  await redraw();
+  for (const [n, v] of vals) { const i = $(`#sf [name="${n}"]`); if (i) i.type === 'checkbox' ? i.checked = v : i.value = v; }
+}
+
+
