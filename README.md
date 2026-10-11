@@ -142,7 +142,10 @@ If your vault already has numbered sections (`003. ENTITIES`, `004. CHURCH RECOR
 | Officers and board members | `005. PEOPLE/53. OFFICERS AND BOARD MEMBERS` |
 | Invoices and bills | `006. OPERATIONS/67. INVOICES/Invoices` and `/Bills` |
 | Ministries and projects | `006. OPERATIONS/Projects` |
-| The church's chart of accounts, funds, giving, pledges, journal and tax filings | `004. CHURCH RECORDS/46. PERMITS, LICENSES AND TAXES` |
+| The church's journal, chart of accounts and funds | `004. CHURCH RECORDS/46. PERMITS, LICENSES AND TAXES/463. ACCOUNTS AND LEDGERS` |
+| The church's giving and pledges, payroll, tax filings, and budgets and reports | `46/464`, `46/465`, `46/466`, `46/467` |
+| The church's minutes and resolutions | `44. MINUTES/441. BOARD AND COUNCIL`, `44/444. RESOLUTIONS AND DECREES` |
+| The church's officer roster and staff files | `43. GOVERNANCE/432. OFFICERS AND BOARD`, `43/434. STAFF AND EMPLOYEES` |
 | A new entity | `003. ENTITIES/<TYPE>/<NAME>`, with its note `<NAME>.md` beside the folder |
 | An entity's journal, tax filings and payroll | its accounting folder (`8. TAXES AND ACCOUNTING` for an LLC, corporation or sole proprietor; `6. REPORTING` for a trust; `6. ADMINISTRATION` for an association or order) |
 | An entity's inventory | its assets folder (`7. ASSETS AND RECORDS` for an LLC) |
@@ -152,6 +155,8 @@ If your vault already has numbered sections (`003. ENTITIES`, `004. CHURCH RECOR
 | Settings, compliance calendar, logos and backups | `006. OPERATIONS/DRMA` |
 
 Every new corporation gets its own folder in `003. ENTITIES`, with kit folders that follow its type: LLC, corporation, sole proprietor, trust, association or order, or nonprofit (a nonprofit uses the LLC's nine folders, 1. FORMATION AND CHARTER through 9. CONTRACTS AND AGREEMENTS). To use a folder you already have, put its path in **Folder in the vault** when you add the entity; missing kit folders are added and nothing there is moved. The Corporate Kit screen shows the church's kit (`004. CHURCH RECORDS`) and each entity's kit under its name.
+
+The church's kit keeps the nine folders 41 to 49 and adds numbered sub-folders inside each one (411. CHARTER AND ARTICLES through 491. ECCLESIASTICAL TERMS): registers for baptisms, marriages, burials and members in 45, liturgies, prayers, sermons and hymns in 47, and the church's books in 46. Missing sub-folders are added when the app starts; your own notes stay where they are. Church records saved by an earlier version in `46` (Journal, Accounts, Funds and so on) are moved into the new sub-folders.
 
 The folders are shared with your own notes, so the app only reads notes it wrote, which carry `drma: <kind of record>` in their properties. It never writes over a note it did not make; if a name is taken it adds a number. Backups include the app folder and every note the app keeps in the vault's sections.
 
