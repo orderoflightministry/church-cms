@@ -170,10 +170,18 @@ function ensureKit(e, isNew) {
     const r = store.entityRoots().find(x => x.id === e.id);
     if (!r) return;
     for (const f of r.kit.folders) fs.mkdirSync(path.join(r.dir, f), { recursive: true });
+    const kitchen = r.kitchen ? [layouts.KITCHEN_DIR, ...layouts.KITCHEN_FOLDERS.map(f => `${layouts.KITCHEN_DIR}/${f}`)] : [];
     if (r.kitchen) { for (const f of layouts.KITCHEN_FOLDERS) fs.mkdirSync(path.join(r.dir, layouts.KITCHEN_DIR, f), { recursive: true }); fs.mkdirSync(path.join(r.dir, r.kit.permits), { recursive: true }); }
+    // A table of contents in the entity's folder and in each of its kit folders, unless one is there already.
+    require('./lib/toc').writeTocs(store.vault, r.dir, [...r.kit.folders, ...kitchen], r.kit.about);
     return;
   }
   if (isNew) for (const f of ['Articles of Incorporation', 'Bylaws', 'Board Minutes', 'Resolutions', 'State Filings', 'IRS and Tax']) fs.mkdirSync(store.p('Corporate Kit', 'Sub-Corporations', fileSafe(e.name), f), { recursive: true });
+}
+
+// Entities saved before a kit change get any missing kit folders and TOC notes.
+function ensureKits() {
+  if (store.layout) for (const e of store.list('Entities')) { try { ensureKit(e, false); } catch (err) { console.error(err.message); } }
 }
 
 // ---------- routing ----------
@@ -203,6 +211,7 @@ route('POST', '/api/config', (b) => {
   const appFolder = fileSafe(b.appFolder || defaultAppFolder(full));
   const layout = ['drma', 'numbered'].includes(b.layout) ? b.layout : '';
   store.setRoot(full, appFolder, layout);
+  ensureKits();
   fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...config, vault: full, appFolder, layout }, null, 2));
   config = loadConfig();
   return state();
@@ -444,6 +453,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
+  ensureKits();
   server.listen(config.port, '127.0.0.1', () => {
     console.log(`DRMA™ is running at http://localhost:${config.port}`);
     console.log(`Vault folder: ${path.join(store.vault, store.appFolder)}`);

@@ -158,6 +158,8 @@ Every new corporation gets its own folder in `003. ENTITIES`, with kit folders t
 
 The church's kit keeps the nine folders 41 to 49 and adds numbered sub-folders inside each one (411. CHARTER AND ARTICLES through 491. ECCLESIASTICAL TERMS): registers for baptisms, marriages, burials and members in 45, liturgies, prayers, sermons and hymns in 47, and the church's books in 46. Missing sub-folders are added when the app starts; your own notes stay where they are. Church records saved by an earlier version in `46` (Journal, Accounts, Funds and so on) are moved into the new sub-folders.
 
+Every kit folder, the church's and each entity's, gets a table of contents note named the vault's way (`00. TOC, FORMATION.md`). It links up to its parent folder's TOC and down to each sub-folder's, and lists the notes inside with Obsidian's built-in embedded search, so it stays current without plugins. A folder that already has a TOC note keeps it; the app never writes over one.
+
 The folders are shared with your own notes, so the app only reads notes it wrote, which carry `drma: <kind of record>` in their properties. It never writes over a note it did not make; if a name is taken it adds a number. Backups include the app folder and every note the app keeps in the vault's sections.
 
 ## Email and phone links
