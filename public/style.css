@@ -106,3 +106,13 @@ td.who { display: flex; align-items: center; gap: 8px; }
 .profile-name { font-size: 18px; font-weight: 600; }
 a[href^="mailto:"], a[href^="tel:"] { white-space: nowrap; }
 .typed { color: var(--accent); font-weight: 600; }
+
+/* Events calendar */
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin-bottom: 10px; }
+.cal-head { padding: 6px; font-size: 12px; color: var(--muted); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; }
+.cal-day { min-height: 92px; padding: 4px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; }
+.cal-day.other { opacity: .45; }
+.cal-day.today .cal-num { background: var(--accent); color: #fff; border-radius: 10px; display: inline-block; padding: 0 6px; }
+.cal-num { font-size: 12px; margin-bottom: 3px; }
+.cal-ev { display: block; font-size: 12px; padding: 1px 4px; margin-bottom: 2px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
+@media (max-width: 700px) { .cal-day { min-height: 60px; } .cal-ev b { display: none; } }

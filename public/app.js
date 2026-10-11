@@ -103,11 +103,11 @@ function bindImageFields(root, nameFor) {
 const NAV = [
   ['dashboard', 'Dashboard'],
   ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['budgets', 'Budgets and Year-End'], ['reports', 'Reports'],
-  ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'],
+  ['sep', 'People and work'], ['people', 'People'], ['events', 'Events Calendar'], ['messages', 'Messages'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'],
   ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['audit', 'Audit Log'], ['settings', 'Settings'],
 ];
-const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll' };
+const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events' };
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
   const logo = logoImg(S.settings.logo);
@@ -147,6 +147,7 @@ views.dashboard = async () => {
     <div class="panel stat"><div class="label">Members</div><div class="value">${d.members}</div></div>
   </div>
   ${d.compliance.length ? `<div class="panel"><h2 style="margin-top:0">Compliance due soon <a href="#/compliance" style="font-size:13px;font-weight:400">Open the calendar</a></h2><table>${d.compliance.map(c => `<tr><td>${esc(c.title)}</td><td>${esc(c.next_due)}</td><td class="${c.days < 0 ? 'bad' : c.days <= 7 ? 'warn' : 'muted'}">${c.days < 0 ? `${-c.days} days overdue` : c.days === 0 ? 'Today' : `in ${c.days} days`}</td></tr>`).join('')}</table></div>` : ''}
+  <div id="dash-people"></div>
   ${d.waste.count ? `<div class="panel">Kitchen waste since ${esc(d.from)}: <strong>${money(d.waste.total)}</strong> across ${d.waste.count} ${d.waste.count === 1 ? 'entry' : 'entries'}. <a href="${kitchenLink('waste')}">Waste log</a></div>` : ''}
   ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a> · <a href="${kitchenLink('inventory')}">Kitchen inventory</a></div>` : ''}
   <h2>Ministries and projects this year</h2>${RENDER.programs(d.programs)}
@@ -159,6 +160,7 @@ views.dashboard = async () => {
   <h2>Recent journal entries</h2>
   ${journalTable(d.recent)}
   ${d.recent.length ? '' : '<p class="muted">No entries yet. Start with an opening balance entry, an offering deposit, or an invoice.</p>'}`);
+  drawDashPeople().catch(() => {});
 };
 
 // ---------- journal ----------
@@ -599,7 +601,7 @@ views.data = async () => {
   main(`<h1>Import & Export</h1>
   <div class="grid">
     <div class="panel"><h2 style="margin-top:0">Export to spreadsheet (CSV)</h2>
-      ${[['contacts', 'People'], ['gifts', 'Gifts'], ['programs', 'Ministries and projects'], ['officers', 'Officers'], ['inventory', 'Inventory'], ['entities', 'Sub-corporations'], ['accounts', 'Accounts'], ['funds', 'Funds'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['invoices', 'Invoices'], ['bills', 'Bills']].map(([k, l]) => `<a class="btn" style="margin:0 6px 6px 0" href="/export/${k}.csv">${l}</a>`).join('')}
+      ${[['contacts', 'People'], ['gifts', 'Gifts'], ['programs', 'Ministries and projects'], ['officers', 'Officers'], ['inventory', 'Inventory'], ['entities', 'Sub-corporations'], ['accounts', 'Accounts'], ['funds', 'Funds'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['events', 'Events'], ['event_registrations', 'Event sign-ups']].map(([k, l]) => `<a class="btn" style="margin:0 6px 6px 0" href="/export/${k}.csv">${l}</a>`).join('')}
       <p class="muted">Reports have their own CSV, print and Save to Obsidian buttons.</p></div>
     <div class="panel"><h2 style="margin-top:0">Import from CSV</h2>
       <form id="imp"><div class="row"><label>What<select name="kind" id="ikind"><option value="accounts">Chart of accounts</option><option value="funds">Funds</option><option value="contacts">People (members, donors, vendors)</option><option value="gifts">Gifts (from another church system)</option><option value="programs">Ministries and projects</option><option value="journal">Journal entries</option></select></label>

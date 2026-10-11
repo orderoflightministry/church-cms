@@ -18,15 +18,25 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 | 2 | Password protection and automatic daily backups | Member and giving records are sensitive; protects against loss | Planned |
 | 3 | Budgets by account and year-end close | Full annual budget against actuals; rolls each year into net assets | Done (2.2.0) |
 | 4 | Recurring transactions | Monthly bills, rent and payroll entries post themselves | Planned |
-| 5 | Attendance, events and volunteer scheduling | Service attendance, event sign-ups, kitchen meal counts | Volunteer scheduling done (2.2.0); attendance and events planned |
+| 5 | Attendance, events and volunteer scheduling | Service attendance, event sign-ups, kitchen meal counts | Volunteers (2.2.0), events with sign-ups and check-in (2.3.0) done; service attendance planned |
 | 6 | Fixed assets and depreciation | Buildings, farm equipment and vehicles with depreciation schedules | Planned |
 | 7 | Online giving import (Stripe, PayPal, Tithe.ly) | Brings online gifts in as giving batches without retyping | Planned |
-| 8 | Email statements and invoices from the app | Sends giving statements and invoices directly | Planned |
+| 8 | Email statements and invoices from the app | Sends giving statements and invoices directly | Email and texting added (2.3.0); statements and invoices next |
+| 10 | Branded Android app for members | Events, giving, prayer requests and push notifications on members' phones | Waiting on a decision about hosting |
 | 9 | EULA acceptance screen on first run | Records that each user accepted the license agreement | Planned |
 
 ---
 
 ## Released
+
+### 2.3.0 · 2026-10-11
+
+- Events Calendar: month and list views, weekly or monthly repeats, sign-ups with a limit on places, guests, reminders by text or email, check-in by QR scan or Member ID (walk-ins added), CSV of sign-ups, and publishing to a WordPress site with The Events Calendar plugin.
+- Messages: texts (Twilio) and emails (the church's own mail server) to everyone, members, a ministry, a household, an event's sign-ups or chosen people, with first names filled in and a saved record of who each send reached.
+- Birthday and anniversary wishes sent on the day, never twice, skipping anyone marked deceased or inactive. People get a wedding anniversary date and "no texts" and "no emails" choices.
+- ID card export for IDCreator: members spreadsheet with photos and a Member ID column for the card's QR code.
+- Dashboard shows the next two weeks' events, birthdays and anniversaries.
+- Account details for texting, email and the website are kept in config.json on this computer, never in the vault.
 
 ### 2.2.0 · 2026-10-11
 

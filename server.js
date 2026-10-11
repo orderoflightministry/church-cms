@@ -13,6 +13,10 @@ const { Care, KINDS: CARE_KINDS } = require('./lib/care');
 const { Receipts } = require('./lib/receipts');
 const { Audit } = require('./lib/audit');
 const { Budgets } = require('./lib/budgets');
+const { Events } = require('./lib/events');
+const { Messages } = require('./lib/messages');
+const { sendText, sendEmails } = require('./lib/mailer');
+const wordpress = require('./lib/wordpress');
 const { createZip, readZip } = require('./lib/zip');
 const { Org } = require('./lib/org');
 const { Ops, TAX_FORMS, WASTE_REASONS, WORKER_TYPES, PERIODS } = require('./lib/ops');
@@ -38,6 +42,11 @@ const care = new Care(store, books);
 const receipts = new Receipts(store, books);
 const audit = new Audit(store);
 const budgets = new Budgets(store, books);
+// Accounts for texting, email and the website live in config.json beside the app, never in the vault.
+const rawConfig = () => { try { return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch { return {}; } };
+const msgConfig = () => rawConfig().messaging || {};
+const events = new Events(store, books);
+const messages = new Messages(store, books, events, msgConfig);
 // Stock counted before inventory posted to the accounts goes on the books once, against Opening Balance Equity.
 try { const posted = org.postOpeningInventory(); if (posted.length) console.log(`Put ${posted.length} inventory item(s) on the books.`); } catch (e) { console.error('Could not post opening inventory:', e.message); }
 
@@ -72,11 +81,13 @@ const toCSV = (cols, rows) => [cols.join(','), ...rows.map(r => cols.map(c => cs
 const EXPORTS = {
   accounts: () => toCSV(['code', 'name', 'type', 'group', 'role', 'active', 'description'], books.accounts()),
   funds: () => toCSV(['id', 'name', 'restriction', 'active', 'description'], books.funds()),
-  contacts: () => toCSV(['id', 'member_id', 'name', 'kind', 'membership_status', 'household', 'email', 'phone', 'mobile', 'address', 'photo', 'member_since', 'baptism_date', 'birthday', 'envelope', 'roles', 'programs', 'notes'], books.contacts().map(c => ({ ...c, programs: (c.programs || []).join('; ') }))),
+  contacts: () => toCSV(['id', 'member_id', 'name', 'kind', 'membership_status', 'household', 'email', 'phone', 'mobile', 'address', 'photo', 'member_since', 'baptism_date', 'birthday', 'anniversary', 'no_texts', 'no_email', 'envelope', 'roles', 'programs', 'notes'], books.contacts().map(c => ({ ...c, programs: (c.programs || []).join('; ') }))),
   programs: () => toCSV(['id', 'name', 'kind', 'status', 'entity', 'budget', 'start', 'end', 'description'], books.programs()),
   entities: () => toCSV(['id', 'name', 'legal_name', 'kind', 'ein', 'state', 'incorporated', 'parent', 'address', 'city_state_zip', 'contact_name', 'phone', 'email', 'website', 'logo'], books.entities()),
   gifts: () => toCSV(['batch', 'date', 'donor', 'envelope', 'fund', 'program', 'amount', 'method', 'check_no', 'deductible', 'memo'], org.gifts().map(x => ({ ...x, donor: books.contact(x.donor)?.name || '', envelope: books.contact(x.donor)?.envelope || '', fund: books.fund(x.fund)?.name || x.fund, program: books.program(x.program)?.name || '' }))),
   officers: () => toCSV(['entity', 'body', 'title', 'display', 'member_id', 'email', 'phone', 'term_start', 'term_end', 'current', 'resolution'], org.officers().map(o => ({ ...o, entity: books.entityProfile(o.entity).name, member_id: o.member_id_shown, email: o.email_shown, phone: o.phone_shown }))),
+  events: () => toCSV(['date', 'end_date', 'start', 'end', 'title', 'category', 'location', 'ministry', 'capacity', 'registered', 'attended'], events.all().map(e => ({ ...e, ministry: books.program(e.program)?.name || '', registered: e.count, attended: e.attended }))),
+  event_registrations: () => toCSV(['date', 'event', 'name', 'member_id', 'email', 'mobile', 'guests', 'checked_in', 'registered_at', 'source'], events.all().flatMap(e => e.registrations.map(r => { const c = books.contact(r.contact); return { date: e.date, event: e.title, name: c?.name || r.name, member_id: c?.member_id || '', email: c ? c.email : r.email, mobile: c ? c.mobile || c.phone : r.phone, guests: r.guests, checked_in: r.checked_in ? 'yes' : '', registered_at: r.at, source: r.source }; }))),
   volunteer_hours: () => toCSV(['date', 'role', 'ministry', 'name', 'hours'], vol.shifts().flatMap(sh => sh.people.filter(p => p.served).map(p => ({ date: sh.date, role: sh.role, ministry: books.program(sh.program)?.name || '', name: books.contact(p.contact)?.name || p.contact, hours: p.hours })))),
   waste: () => toCSV(['id', 'date', 'item', 'qty', 'unit', 'unit_cost', 'value', 'reason', 'status', 'journal', 'recorded_by', 'notes'], ops.waste()),
   employees: () => toCSV(['id', 'name', 'worker_type', 'title', 'pay_type', 'rate', 'pay_frequency', 'housing_allowance', 'email', 'phone', 'hire_date', 'active'], ops.employees()),
@@ -209,7 +220,8 @@ route('POST', '/api/settings', (b) => {
     'require_fund_balance', 'categories', 'document_categories', 'payment_instructions',
     'batch_prefix', 'next_batch_number', 'statement_text', 'membership_statuses', 'officer_bodies', 'inventory_locations',
     'member_prefix', 'next_member_number', 'waste_expense_account', 'waste_credit_account', 'payroll_ss_rate', 'payroll_medicare_rate', 'payroll_ss_wage_base',
-    'payroll_addl_medicare_threshold', 'payroll_futa_rate', 'payroll_suta_rate', 'form1099_threshold', 'compliance_email'];
+    'payroll_addl_medicare_threshold', 'payroll_futa_rate', 'payroll_suta_rate', 'form1099_threshold', 'compliance_email',
+    'wishes_on', 'wishes_channel', 'wishes_hour', 'birthday_message', 'anniversary_message', 'event_reminder_message', 'reminder_channel', 'event_categories'];
   for (const k of allowed) if (b[k] !== undefined) s[k] = b[k];
   for (const k of ['payroll_ss_rate', 'payroll_medicare_rate', 'payroll_ss_wage_base', 'payroll_addl_medicare_threshold', 'payroll_futa_rate', 'payroll_suta_rate', 'form1099_threshold']) if (s[k] !== undefined) s[k] = Math.max(0, Number(s[k]) || 0);
   for (const k of ['next_invoice_number', 'next_bill_number', 'next_journal_number', 'next_batch_number', 'next_member_number', 'default_terms_days']) s[k] = Math.max(0, parseInt(s[k], 10) || 0) || 1;
@@ -225,7 +237,7 @@ route('POST', '/api/config', (b) => {
   const layout = ['drma', 'numbered'].includes(b.layout) ? b.layout : '';
   store.setRoot(full, appFolder, layout);
   ensureKits();
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...config, vault: full, appFolder, layout }, null, 2));
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...rawConfig(), vault: full, appFolder, layout }, null, 2));
   config = loadConfig();
   return state();
 });
@@ -379,6 +391,77 @@ route('POST', '/api/care', (b) => care.save(b, b.originalId));
 route('POST', '/api/care/:id/done', (b, p) => care.setDone(decodeURIComponent(p.id), b.done !== false));
 route('DELETE', '/api/care/:id', (b, p) => { care.remove(decodeURIComponent(p.id)); return { ok: true }; });
 
+// Events calendar, sign-ups, check-in and the church website.
+const publishEvent = async e => {
+  if (!e.publish && !e.wp_id) return { published: false };
+  try {
+    if (!e.publish) { await wordpress.unpublishEvent(msgConfig(), e.wp_id); events.setWpId(e.id, ''); return { published: false }; }
+    const r = await wordpress.publishEvent(msgConfig(), e, store.readSettings().name);
+    if (r.id) events.setWpId(e.id, r.id);
+    return { published: true, url: r.url };
+  } catch (err) { return { published: false, warning: `Saved, but not put on the website: ${err.message}` }; }
+};
+route('GET', '/api/events', (b, p, q) => {
+  const from = q.get('from'), to = q.get('to');
+  return { events: from && to ? events.between(from, to) : events.all(), categories: store.readSettings().event_categories || [], website: !!(msgConfig().wp_url && msgConfig().wp_user && msgConfig().wp_app_password) };
+});
+route('GET', '/api/events/:id', (b, p) => { const e = events.event(decodeURIComponent(p.id)); if (!e) throw new BookError('Event not found.'); return e; });
+route('POST', '/api/events', async (b) => {
+  const saved = events.save(b, b.originalId);
+  const web = [];
+  for (const id of saved.made) { const r = await publishEvent(events.event(id)); if (r.warning) { web.push(r.warning); break; } }
+  return { ...events.event(saved.id), made: saved.made, warning: web[0] || '' };
+});
+route('DELETE', '/api/events/:id', async (b, p) => {
+  const e = events.remove(decodeURIComponent(p.id));
+  if (e.wp_id) { try { await wordpress.unpublishEvent(msgConfig(), e.wp_id); } catch (err) { return { ok: true, warning: `Deleted here, but still on the website: ${err.message}` }; } }
+  return { ok: true };
+});
+route('POST', '/api/events/:id/register', (b, p) => events.register(decodeURIComponent(p.id), b));
+route('POST', '/api/events/:id/unregister', (b, p) => events.unregister(decodeURIComponent(p.id), Number(b.index)));
+route('POST', '/api/events/:id/checkin', (b, p) => events.checkIn(decodeURIComponent(p.id), Number(b.index), b.on !== false));
+route('POST', '/api/events/:id/checkin-member', (b, p) => events.checkInMember(decodeURIComponent(p.id), b.member_id));
+route('POST', '/api/events/:id/publish', async (b, p) => {
+  const e = events.event(decodeURIComponent(p.id));
+  if (!e) throw new BookError('Event not found.');
+  const r = await wordpress.publishEvent(msgConfig(), e, store.readSettings().name);
+  if (r.id) events.setWpId(e.id, r.id);
+  return { ...events.event(e.id), url: r.url };
+});
+
+// Messages: texts and emails, reminders, and birthday and anniversary wishes.
+const secretFlags = () => {
+  const c = msgConfig();
+  return { twilio_sid: c.twilio_sid || '', twilio_from: c.twilio_from || '', twilio_service: c.twilio_service || '', twilio_token_set: !!c.twilio_token,
+    smtp_host: c.smtp_host || '', smtp_port: c.smtp_port || '', smtp_security: c.smtp_security || '', smtp_user: c.smtp_user || '', smtp_from: c.smtp_from || '', smtp_from_name: c.smtp_from_name || '', smtp_pass_set: !!c.smtp_pass,
+    wp_url: c.wp_url || '', wp_user: c.wp_user || '', wp_app_password_set: !!c.wp_app_password, ready: messages.ready() };
+};
+route('GET', '/api/messages', () => ({ log: messages.log().slice(0, 200), ready: messages.ready(), settings: messages.settings(), upcoming: messages.upcoming(30), households: [...new Set(books.contacts().map(c => c.household).filter(Boolean))].sort() }));
+route('GET', '/api/messages/:id', (b, p) => { const m = messages.entry(decodeURIComponent(p.id)); if (!m) throw new BookError('Message not found.'); return m; });
+route('POST', '/api/messages/preview', (b) => {
+  const list = messages.recipients(b.to);
+  const text = list.filter(r => r.mobile && !r.no_texts).length, email = list.filter(r => r.email && !r.no_email).length;
+  return { total: list.length, text, email, none: list.filter(r => !(r.mobile && !r.no_texts) && !(r.email && !r.no_email)).map(r => r.name) };
+});
+route('POST', '/api/messages/send', (b) => messages.send({ channel: b.channel, subject: String(b.subject || ''), body: String(b.body || ''), to: b.to, title: b.title }));
+route('POST', '/api/messages/run', () => messages.tick().then(done => ({ sent: done.length })));
+route('GET', '/api/messaging/config', () => secretFlags());
+route('POST', '/api/messaging/config', (b) => {
+  const raw = rawConfig(), c = { ...(raw.messaging || {}) };
+  for (const k of ['twilio_sid', 'twilio_from', 'twilio_service', 'smtp_host', 'smtp_port', 'smtp_security', 'smtp_user', 'smtp_from', 'smtp_from_name', 'wp_url', 'wp_user']) if (b[k] !== undefined) c[k] = String(b[k]).trim();
+  // Passwords are only replaced when a new one is typed; "clear" removes it.
+  for (const k of ['twilio_token', 'smtp_pass', 'wp_app_password']) { if (b[k] === 'clear') delete c[k]; else if (b[k]) c[k] = String(b[k]).trim(); }
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...raw, messaging: c }, null, 2));
+  return secretFlags();
+});
+route('POST', '/api/messaging/test', async (b) => {
+  const c = msgConfig();
+  if (b.channel === 'text') { await sendText(c, b.to, `Test message from DRMA™ for ${store.readSettings().name || 'your church'}.`); return { ok: true }; }
+  const [r] = await sendEmails(c, [{ to: String(b.to || ''), subject: 'DRMA™ test email', text: `Test email from DRMA™ for ${store.readSettings().name || 'your church'}. Email is working.` }]);
+  if (!r.ok) throw new BookError(r.error);
+  return { ok: true };
+});
+
 // Volunteers.
 route('GET', '/api/volunteers', (b, p, q) => ({ shifts: vol.shifts(), volunteers: vol.volunteers(), hours: vol.hours({ from: q.get('from') || undefined, to: q.get('to') || undefined }) }));
 route('POST', '/api/volunteers/shifts', (b) => vol.saveShift(b, b.originalId));
@@ -472,6 +555,29 @@ const server = http.createServer(async (req, res) => {
       const ids = url.searchParams.get('id') ? url.searchParams.getAll('id') : null;
       return send(res, 200, ops.ics(ids), 'text/calendar; charset=utf-8', { 'Content-Disposition': `attachment; filename="${ids && ids.length === 1 ? fileSafe(ids[0]) : 'compliance-calendar'}.ics"` });
     }
+    // Members for printing ID cards in IDCreator (or any badge maker): a spreadsheet plus each person's photo.
+    if (pathname === '/export/id-cards.zip') {
+      const s = store.readSettings();
+      const status = url.searchParams.get('status') || '';
+      const people = books.contacts().filter(c => c.member_id && !['vendor', 'customer', 'organization'].includes(c.kind) && (!status || c.membership_status === status));
+      const files = [], used = new Set();
+      const rows = people.map(c => {
+        let photo = '';
+        const src = c.photo ? store.safe(c.photo) : '';
+        if (src && fs.existsSync(src)) {
+          photo = `${fileSafe(c.member_id)}${path.extname(src).toLowerCase()}`;
+          if (!used.has(photo)) { used.add(photo); files.push({ name: `photos/${photo}`, data: fs.readFileSync(src) }); }
+        }
+        const parts = c.name.trim().split(/\s+/);
+        return { 'Member ID': c.member_id, 'First Name': parts.length > 1 ? parts.slice(0, -1).join(' ') : parts[0], 'Last Name': parts.length > 1 ? parts[parts.length - 1] : '', 'Full Name': c.name,
+          Title: c.roles || '', Membership: c.membership_status || '', 'Member Since': c.member_since || '', Household: c.household || '', Email: c.email || '', Phone: c.mobile || c.phone || '',
+          Birthday: c.birthday || '', Photo: photo, 'QR Code': c.member_id, Organization: s.name || '' };
+      });
+      const cols = ['Member ID', 'First Name', 'Last Name', 'Full Name', 'Title', 'Membership', 'Member Since', 'Household', 'Email', 'Phone', 'Birthday', 'Photo', 'QR Code', 'Organization'];
+      files.unshift({ name: 'members.csv', data: Buffer.from('\ufeff' + toCSV(cols, rows)) });
+      files.push({ name: 'README.txt', data: Buffer.from(`ID card data from DRMA(TM), ${today()}.\r\n\r\nmembers.csv has one row per member. The Photo column names the file in the photos folder.\r\nThe QR Code column holds the Member ID: point a QR code on your card design at that column, and the card can be scanned to check in at events.\r\n${people.length - files.filter(f => f.name.startsWith('photos/')).length} member(s) have no photo yet.\r\n`) });
+      return send(res, 200, createZip(files), 'application/zip', { 'Content-Disposition': `attachment; filename="id-cards-${today()}.zip"` });
+    }
     if (pathname === '/export/kit.zip') {
       const folder = url.searchParams.get('folder') || '';
       return send(res, 200, kit.exportZip(folder), 'application/zip', { 'Content-Disposition': `attachment; filename="${encodeURIComponent((folder || 'Corporate Kit').replace(/\//g, ' - '))}-${today()}.zip"` });
@@ -512,6 +618,10 @@ const server = http.createServer(async (req, res) => {
 
 if (require.main === module) {
   ensureKits();
+  // Event reminders and birthday and anniversary wishes go out while the app is running: checked shortly after
+  // it starts and every 15 minutes. Nothing is sent until texting or email is set up in Settings.
+  const run = () => messages.tick().then(d => d.length && console.log(`Sent ${d.length} reminder(s) or wish(es).`)).catch(e => console.error('messages:', e.message));
+  setTimeout(run, 20000); setInterval(run, 15 * 60000);
   server.listen(config.port, '127.0.0.1', () => {
     console.log(`DRMA™ is running at http://localhost:${config.port}`);
     console.log(`Vault folder: ${path.join(store.vault, store.appFolder)}`);

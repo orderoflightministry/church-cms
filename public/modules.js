@@ -10,7 +10,7 @@ const personOptions = (sel, blank = 'Choose…') => `<option value="">${blank}</
 
 // ---------- people ----------
 views.people = async () => {
-  main(`<h1>People<span class="grow"></span><button onclick="window.print()">Print directory</button><button class="primary" onclick="editPerson()">Add person or organization</button></h1>
+  main(`<h1>People<span class="grow"></span><button onclick="window.print()">Print directory</button><a class="btn" href="/export/id-cards.zip" title="A spreadsheet of members with their photos and Member ID QR codes, for IDCreator or another badge maker">ID cards</a><button class="primary" onclick="editPerson()">Add person or organization</button></h1>
     <div class="panel row no-print">
       <label>Search<input id="pq" placeholder="Name, Member ID, email, phone, household…"></label>
       <label>Type<select id="pk"><option value="">All types</option>${PERSON_KINDS.map(k => `<option>${k}</option>`).join('')}</select></label>
@@ -47,7 +47,8 @@ function editPerson(id) {
     <div class="row">${f('email', 'Email', 'email')}${f('phone', 'Phone')}${f('mobile', 'Mobile')}</div>
     <p class="muted" style="margin-top:-6px">Leave Member ID blank to assign the next number automatically. Vendors, customers and organizations don't get one.</p>
     <label>Address<textarea name="address">${esc(c.address)}</textarea></label>
-    <div class="row">${f('member_since', 'Member since', 'date')}${f('baptism_date', 'Baptism date', 'date')}${f('birthday', 'Birthday', 'date')}</div>
+    <div class="row">${f('member_since', 'Member since', 'date')}${f('baptism_date', 'Baptism date', 'date')}${f('birthday', 'Birthday', 'date')}${f('anniversary', 'Wedding anniversary', 'date')}</div>
+    <div class="row"><label class="fit"><span>No text messages</span><input type="checkbox" name="no_texts" ${c.no_texts ? 'checked' : ''}></label><label class="fit"><span>No emails</span><input type="checkbox" name="no_email" ${c.no_email ? 'checked' : ''}></label></div>
     ${f('roles', 'Roles and gifts (usher, choir, cook…)')}
     <label>Serves in</label><div class="chips">${S.programs.map(p => `<label style="display:inline-flex;gap:4px;align-items:center;margin:0 12px 6px 0;color:var(--text)"><input type="checkbox" name="programs" value="${esc(p.id)}" style="width:auto" ${(c.programs || []).includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('')}</div>
     <label>Notes<textarea name="notes">${esc(c.notes)}</textarea></label>
@@ -55,7 +56,7 @@ function editPerson(id) {
   bindImageFields($('#pf'), () => $('#pf [name=name]').value);
   $('#pf').onsubmit = async e => {
     e.preventDefault();
-    const v = form($('#pf')); v.programs = $$('#pf [name=programs]:checked').map(i => i.value);
+    const v = form($('#pf')); v.programs = $$('#pf [name=programs]:checked').map(i => i.value); v.no_texts = !!v.no_texts; v.no_email = !!v.no_email;
     S = await act(() => post('/api/contacts', { ...v, originalId: id }), 'Saved'); render();
   };
   if (id) $('#pdel').onclick = async () => { if (confirm(`Delete ${c.name}?`)) { S = await act(() => api('DELETE', `/api/contacts/${encodeURIComponent(id)}`), 'Deleted'); location.hash = '#/people'; } };
@@ -72,7 +73,7 @@ views.person = async id => {
     <div class="grid"><div class="panel"><div class="profile">${avatar(c.photo, c.name, 96)}<div><div class="profile-name">${esc(c.name)}</div>${c.member_id ? `<div class="muted">Member ID ${esc(c.member_id)}</div>` : ''}</div></div>
       ${line('Type', esc(c.kind))}${line('Membership', esc(c.membership_status))}${line('Household', esc(c.household))}${line('Envelope', esc(c.envelope))}
       ${line('Email', mailLink(c.email))}${line('Phone', telLink(c.phone))}${line('Mobile', telLink(c.mobile))}${line('Address', esc(c.address).replace(/\n/g, '<br>'))}
-      ${line('Member since', esc(c.member_since))}${line('Baptized', esc(c.baptism_date))}${line('Birthday', esc(c.birthday))}${line('Roles', esc(c.roles))}
+      ${line('Member since', esc(c.member_since))}${line('Baptized', esc(c.baptism_date))}${line('Birthday', esc(c.birthday))}${line('Anniversary', esc(c.anniversary))}${c.no_texts || c.no_email ? line('Messages', [c.no_texts && 'no texts', c.no_email && 'no emails'].filter(Boolean).join(', ')) : ''}${line('Roles', esc(c.roles))}
       ${line('Serves in', (c.programs || []).map(p => `<a href="#/program/${encodeURIComponent(p)}">${esc(programName(p))}</a>`).join(', '))}
       ${c.notes ? `<p style="white-space:pre-wrap">${esc(c.notes)}</p>` : ''}</div>
     <div class="panel"><div class="stat"><div class="label">Lifetime giving</div><div class="value">${money(gifts.reduce((t, g) => t + g.amount, 0))}</div></div>
