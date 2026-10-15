@@ -18,6 +18,8 @@ const { Messages } = require('./lib/messages');
 const { sendText, sendEmails, sendPush } = require('./lib/mailer');
 const wordpress = require('./lib/wordpress');
 const { pullPrayers } = require('./lib/prayers');
+const { Tasks, STATUSES: TASK_STATUSES, PRIORITIES: TASK_PRIORITIES } = require('./lib/tasks');
+const { postChat, chatKind } = require('./lib/chat');
 const { createZip, readZip } = require('./lib/zip');
 const { Org } = require('./lib/org');
 const { Ops, TAX_FORMS, WASTE_REASONS, WORKER_TYPES, PERIODS } = require('./lib/ops');
@@ -48,6 +50,8 @@ const rawConfig = () => { try { return JSON.parse(fs.readFileSync(CONFIG_FILE, '
 const msgConfig = () => rawConfig().messaging || {};
 const events = new Events(store, books);
 const messages = new Messages(store, books, events, msgConfig);
+messages.org = org;
+const tasks = new Tasks(store, books, org, msgConfig);
 // Stock counted before inventory posted to the accounts goes on the books once, against Opening Balance Equity.
 try { const posted = org.postOpeningInventory(); if (posted.length) console.log(`Put ${posted.length} inventory item(s) on the books.`); } catch (e) { console.error('Could not post opening inventory:', e.message); }
 
@@ -88,6 +92,7 @@ const EXPORTS = {
   gifts: () => toCSV(['batch', 'date', 'donor', 'envelope', 'fund', 'program', 'amount', 'method', 'check_no', 'deductible', 'memo'], org.gifts().map(x => ({ ...x, donor: books.contact(x.donor)?.name || '', envelope: books.contact(x.donor)?.envelope || '', fund: books.fund(x.fund)?.name || x.fund, program: books.program(x.program)?.name || '' }))),
   officers: () => toCSV(['entity', 'body', 'title', 'display', 'member_id', 'email', 'phone', 'term_start', 'term_end', 'current', 'resolution'], org.officers().map(o => ({ ...o, entity: books.entityProfile(o.entity).name, member_id: o.member_id_shown, email: o.email_shown, phone: o.phone_shown }))),
   events: () => toCSV(['date', 'end_date', 'start', 'end', 'title', 'category', 'location', 'ministry', 'capacity', 'registered', 'attended'], events.all().map(e => ({ ...e, ministry: books.program(e.program)?.name || '', registered: e.count, attended: e.attended }))),
+  officer_tasks: () => toCSV(['created', 'title', 'assigned', 'due', 'priority', 'status', 'done_on', 'assigned_by', 'details'], tasks.all().map(x => ({ ...x, assigned: x.names.join('; ') }))),
   event_registrations: () => toCSV(['date', 'event', 'name', 'member_id', 'email', 'mobile', 'guests', 'checked_in', 'registered_at', 'source'], events.all().flatMap(e => e.registrations.map(r => { const c = books.contact(r.contact); return { date: e.date, event: e.title, name: c?.name || r.name, member_id: c?.member_id || '', email: c ? c.email : r.email, mobile: c ? c.mobile || c.phone : r.phone, guests: r.guests, checked_in: r.checked_in ? 'yes' : '', registered_at: r.at, source: r.source }; }))),
   volunteer_hours: () => toCSV(['date', 'role', 'ministry', 'name', 'hours'], vol.shifts().flatMap(sh => sh.people.filter(p => p.served).map(p => ({ date: sh.date, role: sh.role, ministry: books.program(sh.program)?.name || '', name: books.contact(p.contact)?.name || p.contact, hours: p.hours })))),
   waste: () => toCSV(['id', 'date', 'item', 'qty', 'unit', 'unit_cost', 'value', 'reason', 'status', 'journal', 'recorded_by', 'notes'], ops.waste()),
@@ -436,7 +441,7 @@ const secretFlags = () => {
   return { twilio_sid: c.twilio_sid || '', twilio_from: c.twilio_from || '', twilio_service: c.twilio_service || '', twilio_token_set: !!c.twilio_token,
     smtp_host: c.smtp_host || '', smtp_port: c.smtp_port || '', smtp_security: c.smtp_security || '', smtp_user: c.smtp_user || '', smtp_from: c.smtp_from || '', smtp_from_name: c.smtp_from_name || '', smtp_pass_set: !!c.smtp_pass,
     wp_url: c.wp_url || '', wp_user: c.wp_user || '', wp_app_password_set: !!c.wp_app_password, wp_drma_key_set: !!c.wp_drma_key,
-    onesignal_app_id: c.onesignal_app_id || '', onesignal_key_set: !!c.onesignal_key, ready: messages.ready() };
+    onesignal_app_id: c.onesignal_app_id || '', onesignal_key_set: !!c.onesignal_key, chat_webhook_set: !!c.chat_webhook, chat_app: c.chat_webhook ? chatKind(c.chat_webhook) : '', ready: messages.ready() };
 };
 route('GET', '/api/messages', () => ({ log: messages.log().slice(0, 200), ready: messages.ready(), settings: messages.settings(), upcoming: messages.upcoming(30), households: [...new Set(books.contacts().map(c => c.household).filter(Boolean))].sort() }));
 route('GET', '/api/messages/:id', (b, p) => { const m = messages.entry(decodeURIComponent(p.id)); if (!m) throw new BookError('Message not found.'); return m; });
@@ -445,7 +450,7 @@ route('POST', '/api/messages/preview', (b) => {
   const text = list.filter(r => r.mobile && !r.no_texts).length, email = list.filter(r => r.email && !r.no_email).length;
   return { total: list.length, text, email, none: list.filter(r => !(r.mobile && !r.no_texts) && !(r.email && !r.no_email)).map(r => r.name) };
 });
-route('POST', '/api/messages/send', (b) => messages.send({ channel: b.channel, subject: String(b.subject || ''), body: String(b.body || ''), to: b.to, title: b.title, push: !!b.push, news: !!b.news }));
+route('POST', '/api/messages/send', (b) => messages.send({ channel: b.channel, subject: String(b.subject || ''), body: String(b.body || ''), to: b.to, title: b.title, push: !!b.push, news: !!b.news, chat: !!b.chat }));
 // Prayer requests from the members app on the website, into the Care Log.
 const fetchPrayers = () => pullPrayers(msgConfig, books, care);
 route('POST', '/api/care/pull-prayers', async () => {
@@ -456,24 +461,33 @@ route('POST', '/api/messaging/app-test', async () => {
   const r = await wordpress.appPing(msgConfig());
   return { ok: true, name: r.name, app: r.app, events_calendar: r.events_calendar };
 });
-route('POST', '/api/messages/run', () => messages.tick().then(done => ({ sent: done.length })));
+route('POST', '/api/messages/run', async () => ({ sent: (await messages.tick()).length + (await tasks.sendReminders()).length }));
 route('GET', '/api/messaging/config', () => secretFlags());
 route('POST', '/api/messaging/config', (b) => {
   const raw = rawConfig(), c = { ...(raw.messaging || {}) };
   for (const k of ['twilio_sid', 'twilio_from', 'twilio_service', 'smtp_host', 'smtp_port', 'smtp_security', 'smtp_user', 'smtp_from', 'smtp_from_name', 'wp_url', 'wp_user', 'onesignal_app_id']) if (b[k] !== undefined) c[k] = String(b[k]).trim();
   // Passwords are only replaced when a new one is typed; "clear" removes it.
-  for (const k of ['twilio_token', 'smtp_pass', 'wp_app_password', 'wp_drma_key', 'onesignal_key']) { if (b[k] === 'clear') delete c[k]; else if (b[k]) c[k] = String(b[k]).trim(); }
+  for (const k of ['twilio_token', 'smtp_pass', 'wp_app_password', 'wp_drma_key', 'onesignal_key', 'chat_webhook']) { if (b[k] === 'clear') delete c[k]; else if (b[k]) c[k] = String(b[k]).trim(); }
   fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...raw, messaging: c }, null, 2));
   return secretFlags();
 });
 route('POST', '/api/messaging/test', async (b) => {
   const c = msgConfig();
+  if (b.channel === 'chat') { const r = await postChat(c, `Test from DRMA™ for ${store.readSettings().name || 'your church'}. Officer tasks and messages will be posted here.`); return { ok: true, app: r.app }; }
   if (b.channel === 'push') { await sendPush(c, { title: store.readSettings().name || 'DRMA', body: 'Test notification from DRMA™. Notifications are working.' }); return { ok: true }; }
   if (b.channel === 'text') { await sendText(c, b.to, `Test message from DRMA™ for ${store.readSettings().name || 'your church'}.`); return { ok: true }; }
   const [r] = await sendEmails(c, [{ to: String(b.to || ''), subject: 'DRMA™ test email', text: `Test email from DRMA™ for ${store.readSettings().name || 'your church'}. Email is working.` }]);
   if (!r.ok) throw new BookError(r.error);
   return { ok: true };
 });
+
+// Officer tasks: given to officers and directors, with email and team chat notices and reminders.
+route('GET', '/api/tasks', () => ({ tasks: tasks.all(), statuses: TASK_STATUSES, priorities: TASK_PRIORITIES, ready: tasks.ready(),
+  officers: org.officers().filter(o => o.current).map(o => ({ id: o.id, display: o.display, title: o.title, entity: o.entity, person: o.person, email: o.email_shown, chat_id: o.chat_id || '' })) }));
+route('POST', '/api/tasks', (b) => tasks.save(b, b.originalId));
+route('POST', '/api/tasks/:id/update', (b, p) => tasks.addUpdate(decodeURIComponent(p.id), b));
+route('POST', '/api/tasks/:id/notify', async (b, p) => { const x = tasks.task(decodeURIComponent(p.id)); if (!x) throw new BookError('Task not found.'); return { sent: await tasks.notify(x, 'reminder' === b.why ? 'reminder' : 'new') }; });
+route('DELETE', '/api/tasks/:id', (b, p) => { tasks.remove(decodeURIComponent(p.id)); return { ok: true }; });
 
 // Volunteers.
 route('GET', '/api/volunteers', (b, p, q) => ({ shifts: vol.shifts(), volunteers: vol.volunteers(), hours: vol.hours({ from: q.get('from') || undefined, to: q.get('to') || undefined }) }));
@@ -635,6 +649,7 @@ if (require.main === module) {
   // it starts and every 15 minutes. Nothing is sent until texting or email is set up in Settings.
   const run = () => {
     messages.tick().then(d => d.length && console.log(`Sent ${d.length} reminder(s) or wish(es).`)).catch(e => console.error('messages:', e.message));
+    tasks.sendReminders().then(d => d.length && console.log(`Sent ${d.length} officer task reminder(s).`)).catch(e => console.error('task reminders:', e.message));
     fetchPrayers().then(a => a.length && console.log(`Added ${a.length} prayer request(s) from the members app.`)).catch(e => console.error('prayer requests:', e.message));
   };
   setTimeout(run, 20000); setInterval(run, 15 * 60000);

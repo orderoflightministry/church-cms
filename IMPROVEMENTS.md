@@ -29,6 +29,12 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 ## Released
 
+### 2.4.0 · 2026-10-15
+
+- Officer Tasks: give tasks to officers and directors with due dates, priority, status and a running list of updates. Officers get each task by email and in the officers' team chat (Slack, Microsoft Teams, Discord or Google Chat), with a reminder the day before it is due and once if it becomes overdue. Open tasks due this week show on the Dashboard; tasks export to CSV.
+- Messages: "Officers and directors" as a group to send to, "Also post it in the officers' chat", and "Only the officers' chat".
+- Officers and Directors: a Slack member ID on each officer for @mentions, and a Give a task button.
+
 ### 2.3.0 · 2026-10-11
 
 - Events Calendar: month and list views, weekly or monthly repeats, sign-ups with a limit on places, guests, reminders by text or email, check-in by QR scan or Member ID (walk-ins added), CSV of sign-ups, and publishing to a WordPress site with The Events Calendar plugin.
