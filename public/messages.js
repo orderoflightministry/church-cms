@@ -116,9 +116,12 @@ const MSG_VIEWS = {
 async function testSend(channel) {
   const to = ['push', 'chat'].includes(channel) ? '' : $('#tto').value.trim();
   if (!['push', 'chat'].includes(channel) && !to) return toast('Enter where to send the test.', true);
+  // Save what was typed first, so the test uses it without a separate click on Save.
+  if ($('#cf')) await act(() => post('/api/messaging/config', form($('#cf'))));
   await act(() => post('/api/messaging/test', { channel, to }), { text: 'Test text sent', email: 'Test email sent', push: 'Test notification sent', chat: 'Test posted in the chat' }[channel]);
 }
 async function testApp() {
+  if ($('#cf')) await act(() => post('/api/messaging/config', form($('#cf'))));
   const r = await act(() => post('/api/messaging/app-test'));
   toast(`Connected to ${r.name}${r.events_calendar ? '' : ' (The Events Calendar is not active there)'}`);
 }
