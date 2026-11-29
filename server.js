@@ -9,17 +9,27 @@ const { Books, BookError, TYPES, today } = require('./lib/books');
 const { Kit, TEMPLATES, csvCell } = require('./lib/kit');
 const { createZip, readZip } = require('./lib/zip');
 const { Org } = require('./lib/org');
+const { Legal } = require('./lib/legal');
+const { Citator } = require('./lib/citator');
 
 const CONFIG_FILE = path.join(__dirname, 'config.json');
 const loadConfig = () => {
   const c = fs.existsSync(CONFIG_FILE) ? JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) : {};
-  return { vault: process.env.VAULT || c.vault || path.join(__dirname, 'Demo Vault'), appFolder: c.appFolder || 'Church CMS', port: Number(process.env.PORT || c.port || 4580) };
+  return { vault: process.env.VAULT || c.vault || path.join(__dirname, 'Demo Vault'), appFolder: c.appFolder || 'Church CMS', port: Number(process.env.PORT || c.port || 4580),
+    courtlistener_token: process.env.COURTLISTENER_TOKEN || c.courtlistener_token || '' };
+};
+// config.json sits next to server.js, outside the vault, so secrets such as the CourtListener token never enter the vault.
+const writeConfig = changes => {
+  const c = fs.existsSync(CONFIG_FILE) ? JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) : {};
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...c, ...changes }, null, 2));
 };
 let config = loadConfig();
 const store = new Store(config.vault, config.appFolder);
 const books = new Books(store);
 const kit = new Kit(store);
 const org = new Org(store, books);
+const legal = new Legal(store, books);
+const citator = new Citator(store, () => config.courtlistener_token);
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.pdf': 'application/pdf', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
@@ -63,6 +73,10 @@ const EXPORTS = {
       account: l.account, account_name: books.account(l.account)?.name || '', fund: l.fund, entity: l.entity, program: l.program, category: l.category, line_memo: l.memo, debit: l.debit || '', credit: l.credit || '' })))),
   invoices: () => toCSV(['id', 'contact', 'date', 'due_date', 'status', 'total', 'paid', 'balance', 'reference'], books.invoices().map(i => ({ ...i, contact: books.contact(i.contact)?.name || i.contact }))),
   bills: () => toCSV(['id', 'contact', 'date', 'due_date', 'status', 'total', 'paid', 'balance', 'reference'], books.bills().map(i => ({ ...i, contact: books.contact(i.contact)?.name || i.contact }))),
+  matters: () => toCSV(['id', 'title', 'kind', 'status', 'court', 'case_number', 'client', 'responsible', 'rate', 'opened', 'closed'], legal.matters().map(m => ({ ...m, client: books.contact(m.client)?.name || '' }))),
+  time: () => toCSV(['id', 'matter', 'date', 'kind', 'timekeeper', 'description', 'hours', 'rate', 'amount', 'billable', 'status', 'invoice'], legal.timeEntries()),
+  trust: () => toCSV(['id', 'matter', 'date', 'kind', 'amount', 'payee', 'invoice', 'memo', 'status', 'journal'], legal.trustTransactions().map(x => ({ ...x, payee: books.contact(x.payee)?.name || '' }))),
+  calendar: () => toCSV(['id', 'date', 'time', 'end_time', 'kind', 'title', 'matter', 'location', 'done', 'notes'], legal.events()),
 };
 
 function importCSV(kind, text) {
@@ -134,7 +148,8 @@ function state() {
     entities: books.entities(), programs: books.programs(),
     logos: fs.readdirSync(logoDir).filter(f => /\.(png|jpe?g|gif|svg|webp)$/i.test(f)),
     kitFolders: kit.folders(), templates: Object.fromEntries(Object.entries(TEMPLATES).map(([k, t]) => [k, { title: t.title, folder: t.folder }])),
-    today: today(),
+    today: today(), courtlistener: !!config.courtlistener_token,
+    matters: legal.matters().map(m => ({ id: m.id, title: m.title, status: m.status, client: m.client, entity: m.entity, rate: m.rate, kind: m.kind })),
   };
 }
 const strip = o => Array.isArray(o) ? o.map(strip) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith('_')).map(([k, v]) => [k, strip(v)])) : o;
@@ -155,9 +170,15 @@ route('POST', '/api/settings', (b) => {
   const allowed = ['name', 'legal_name', 'ein', 'address', 'city_state_zip', 'phone', 'email', 'website', 'logo', 'accent_color', 'currency_symbol', 'fiscal_year_start',
     'invoice_prefix', 'bill_prefix', 'journal_prefix', 'next_invoice_number', 'next_bill_number', 'next_journal_number', 'default_terms_days', 'invoice_footer',
     'require_fund_balance', 'categories', 'document_categories', 'payment_instructions',
-    'batch_prefix', 'next_batch_number', 'statement_text', 'membership_statuses', 'officer_bodies', 'inventory_locations'];
+    'batch_prefix', 'next_batch_number', 'statement_text', 'membership_statuses', 'officer_bodies', 'inventory_locations',
+    'matter_prefix', 'next_matter_number', 'time_prefix', 'next_time_number', 'trust_prefix', 'next_trust_number', 'event_prefix', 'next_event_number',
+    'default_hourly_rate', 'fee_account', 'expense_account', 'trust_bank_account', 'trust_liability_account', 'citator_folder', 'citator_fetch_limit',
+    'matter_kinds', 'party_roles', 'event_kinds'];
   for (const k of allowed) if (b[k] !== undefined) s[k] = b[k];
   for (const k of ['next_invoice_number', 'next_bill_number', 'next_journal_number', 'next_batch_number', 'default_terms_days']) s[k] = Math.max(0, parseInt(s[k], 10) || 0) || 1;
+  for (const k of ['next_matter_number', 'next_time_number', 'next_trust_number', 'next_event_number']) if (s[k] !== undefined) s[k] = Math.max(0, parseInt(s[k], 10) || 0) || 1;
+  if (s.default_hourly_rate !== undefined) s.default_hourly_rate = Math.max(0, Number(s.default_hourly_rate) || 0);
+  if (s.citator_fetch_limit !== undefined) s.citator_fetch_limit = Math.min(50, Math.max(1, parseInt(s.citator_fetch_limit, 10) || 10));
   store.writeSettings(s);
   return state();
 });
@@ -168,7 +189,7 @@ route('POST', '/api/config', (b) => {
   if (!fs.existsSync(full)) throw new BookError('That folder does not exist. Create the vault in Obsidian first, or check the path.');
   const appFolder = fileSafe(b.appFolder || 'Church CMS');
   store.setRoot(full, appFolder);
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...config, vault: full, appFolder }, null, 2));
+  writeConfig({ vault: full, appFolder });
   config = loadConfig();
   return state();
 });
@@ -194,6 +215,7 @@ route('DELETE', '/api/logos/:name', (b, p) => {
 route('DELETE', '/api/contacts/:id', (b, p) => {
   const id = decodeURIComponent(p.id);
   if (org.contactUsed(id)) throw new BookError('This person has gifts, pledges or offices on record.');
+  if (legal.contactUsed(id)) throw new BookError('This person is a client, party or trust payee on a matter.');
   books.deleteContact(id); return state();
 });
 route('POST', '/api/entities', (b) => {
@@ -203,7 +225,11 @@ route('POST', '/api/entities', (b) => {
   if (isNew) for (const f of ['Articles of Incorporation', 'Bylaws', 'Board Minutes', 'Resolutions', 'State Filings', 'IRS and Tax']) fs.mkdirSync(store.p('Corporate Kit', 'Sub-Corporations', fileSafe(e.name), f), { recursive: true });
   return state();
 });
-route('DELETE', '/api/entities/:id', (b, p) => { books.deleteEntity(decodeURIComponent(p.id)); return state(); });
+route('DELETE', '/api/entities/:id', (b, p) => {
+  const id = decodeURIComponent(p.id);
+  if (legal.matters().some(m => m.entity === id)) throw new BookError('This entity has matters. Move or close them first.');
+  books.deleteEntity(id); return state();
+});
 route('POST', '/api/programs', (b) => { books.saveProgram(b, b.originalId); return state(); });
 route('DELETE', '/api/programs/:id', (b, p) => { books.deleteProgram(decodeURIComponent(p.id)); return state(); });
 
@@ -234,6 +260,36 @@ for (const [plural, save, del] of [['accounts', 'saveAccount', 'deleteAccount'],
   route('POST', `/api/${plural}`, (b) => { books[save](b, b.originalId); return state(); });
   route('DELETE', `/api/${plural}/:id`, (b, p) => { books[del](decodeURIComponent(p.id)); return state(); });
 }
+
+// ---------- case management ----------
+route('GET', '/api/matters', () => legal.matters());
+route('GET', '/api/matters/:id', (b, p) => legal.matterDetail(decodeURIComponent(p.id)));
+route('POST', '/api/matters', (b) => legal.saveMatter(b, b.originalId));
+route('DELETE', '/api/matters/:id', (b, p) => { legal.deleteMatter(decodeURIComponent(p.id)); return { ok: true }; });
+route('POST', '/api/matters/:id/docket', (b, p) => legal.addDocket(decodeURIComponent(p.id), b));
+route('DELETE', '/api/matters/:id/docket/:entry', (b, p) => legal.deleteDocket(decodeURIComponent(p.id), decodeURIComponent(p.entry)));
+route('POST', '/api/matters/:id/bill', (b, p) => legal.billMatter(decodeURIComponent(p.id), b));
+route('GET', '/api/time', (b, p, q) => legal.timeEntries({ matter: q.get('matter') || undefined, from: q.get('from') || undefined, to: q.get('to') || undefined, status: q.get('status') || undefined }));
+route('POST', '/api/time', (b) => legal.saveTime(b, b.originalId));
+route('DELETE', '/api/time/:id', (b, p) => { legal.deleteTime(decodeURIComponent(p.id)); return { ok: true }; });
+route('GET', '/api/trust', (b, p, q) => legal.trustTransactions({ matter: q.get('matter') || undefined }));
+route('POST', '/api/trust', (b) => legal.recordTrust(b));
+route('POST', '/api/trust/:id/void', (b, p) => legal.voidTrust(decodeURIComponent(p.id)));
+route('GET', '/api/trust-report', (b, p, q) => legal.trustReport({ to: q.get('to') || undefined, statement: q.get('statement') ?? undefined }));
+route('GET', '/api/calendar', (b, p, q) => legal.events({ matter: q.get('matter') || undefined, from: q.get('from') || undefined, to: q.get('to') || undefined }));
+route('POST', '/api/calendar', (b) => legal.saveEvent(b, b.originalId));
+route('DELETE', '/api/calendar/:id', (b, p) => { legal.deleteEvent(decodeURIComponent(p.id)); return { ok: true }; });
+route('POST', '/api/config/courtlistener', (b) => {
+  const token = String(b.token || '').trim();
+  if (token && !/^[A-Za-z0-9]{20,64}$/.test(token)) throw new BookError('That does not look like a CourtListener token (letters and numbers only).');
+  writeConfig({ courtlistener_token: token });
+  config = loadConfig();
+  return state();
+});
+route('POST', '/api/citator/lookup', async (b) => citator.lookup(b.note ? citator.readVaultNote(b.note) : b.text, { offset: b.offset }));
+route('POST', '/api/citator/analyze', async (b) => citator.analyze(b));
+route('POST', '/api/citator/record', (b) => citator.saveRecord(b));
+route('GET', '/api/citator/records', () => citator.records());
 
 route('GET', '/api/journal', () => books.journal());
 route('POST', '/api/journal', (b) => books.saveEntry(b, b.originalId));
@@ -270,7 +326,7 @@ route('GET', '/api/reports/:type', (b, p, q) => {
       return { from, to, activities: books.activities({ from, to }), giving: org.givingReport({ from, to }),
         members: people.filter(c => /^member$/i.test(c.membership_status || '')).length, people: people.filter(c => ['member', 'donor'].includes(c.kind)).length,
         programs: books.programReport({ from, to }).filter(p => p.status === 'active'), lowStock: org.items().filter(i => i.low).map(i => ({ id: i.id, name: i.name, location: i.location, quantity: i.quantity, unit: i.unit })), funds: books.fundBalances({ to }), cash: books.accounts().filter(a => a.role === 'bank').map(a => ({ code: a.code, name: a.name, balance: (books.balances({ to }).get(a.id) || 0) / 100 })),
-        ar: books.aging('invoice', { to }), ap: books.aging('bill', { to }), recent: books.journal().slice(-8).reverse() };
+        ar: books.aging('invoice', { to }), ap: books.aging('bill', { to }), recent: books.journal().slice(-8).reverse(), legal: legal.upcoming(14) };
     }
   }
   throw new BookError('Unknown report.');
@@ -322,6 +378,7 @@ const server = http.createServer(async (req, res) => {
     // Downloads
     const exp = pathname.match(/^\/export\/(\w+)\.csv$/);
     if (exp && EXPORTS[exp[1]]) return send(res, 200, '﻿' + EXPORTS[exp[1]](), 'text/csv; charset=utf-8', { 'Content-Disposition': `attachment; filename="${exp[1]}-${today()}.csv"` });
+    if (pathname === '/export/calendar.ics') return send(res, 200, legal.ics(), 'text/calendar; charset=utf-8', { 'Content-Disposition': `attachment; filename="calendar-${today()}.ics"` });
     if (pathname === '/export/backup.zip') return send(res, 200, backupZip(), 'application/zip', { 'Content-Disposition': `attachment; filename="church-cms-backup-${today()}.zip"` });
     if (pathname === '/export/kit.zip') {
       const folder = url.searchParams.get('folder') || '';
@@ -364,4 +421,4 @@ if (require.main === module) {
     console.log(`Vault folder: ${path.join(store.vault, store.appFolder)}`);
   });
 }
-module.exports = { server, books, store, kit, org, parseCSV };
+module.exports = { server, books, store, kit, org, legal, citator, parseCSV };

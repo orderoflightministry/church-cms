@@ -8,7 +8,7 @@ const num = n => Number(n || 0).toLocaleString(undefined, { minimumFractionDigit
 const money = n => (Number(n) < 0 ? '-' : '') + sym() + num(Math.abs(Number(n || 0)));
 const pill = s => `<span class="pill ${esc(s)}">${esc(s)}</span>`;
 const TYPE_LABEL = { asset: 'Assets', liability: 'Liabilities', equity: 'Net Assets / Equity', revenue: 'Revenue', expense: 'Expenses' };
-const ROLE_LABEL = { '': 'None', bank: 'Bank or cash', receivable: 'Accounts receivable (invoices)', payable: 'Accounts payable (bills)' };
+const ROLE_LABEL = { '': 'None', bank: 'Bank or cash', receivable: 'Accounts receivable (invoices)', payable: 'Accounts payable (bills)', trust: 'Client trust bank account', trust_liability: 'Client trust funds held (liability)' };
 
 async function api(method, url, body) {
   const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -77,10 +77,11 @@ const NAV = [
   ['dashboard', 'Dashboard'],
   ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reports', 'Reports'],
   ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['inventory', 'Kitchen and Farm Inventory'], ['officers', 'Officers and Directors'],
+  ['sep', 'Cases'], ['matters', 'Matters'], ['calendar', 'Calendar'], ['time', 'Time and Billing'], ['trust', 'Client Trust Ledger'], ['citator', 'Citator'],
   ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
 ];
-const NAV_ALIAS = { invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving' };
+const NAV_ALIAS = { invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', matter: 'matters' };
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
   const logo = logoImg(S.settings.logo);
@@ -117,6 +118,8 @@ views.dashboard = async () => {
     <div class="panel stat"><div class="label">Giving since ${esc(d.from)}</div><div class="value">${money(d.giving.total)}</div></div>
     <div class="panel stat"><div class="label">Members</div><div class="value">${d.members}</div></div>
   </div>
+  ${d.legal && d.legal.events.length ? `<div class="panel"><strong>Coming up in the next two weeks</strong> (${d.legal.openMatters} open matter${d.legal.openMatters === 1 ? '' : 's'}) <a href="#/calendar">Calendar</a>
+    <table style="margin-top:8px">${d.legal.events.map(e => `<tr class="click" onclick="location.hash='#/calendar'"><td style="width:110px">${esc(e.date)}</td><td style="width:70px">${esc(e.time)}</td><td>${esc(e.kind)}: ${esc(e.title)}</td><td class="muted">${esc(e.matter)}</td></tr>`).join('')}</table></div>` : ''}
   ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a></div>` : ''}
   <h2>Ministries and projects this year</h2>${RENDER.programs(d.programs)}
   <div class="grid">
@@ -153,7 +156,8 @@ async function viewEntry(id) {
   const j = (await get('/api/journal')).find(x => x.id === id);
   if (!j) return toast('Entry not found', true);
   const srcPath = j.source === 'giving' ? 'giving' : j.source.startsWith('bill') ? 'bill' : 'invoice';
-  const src = j.source === 'manual' ? '' : `<p class="muted">Created by ${esc(j.source)} <a href="#/${srcPath}/${encodeURIComponent(j.source_id)}" onclick="closeModal()">${esc(j.source_id)}</a>. Change or void it there.</p>`;
+  const src = j.source === 'manual' ? '' : j.source === 'trust' ? `<p class="muted">Created by trust transaction ${esc(j.source_id)}. <a href="#/trust" onclick="closeModal()">Client Trust Ledger</a>.</p>`
+    : `<p class="muted">Created by ${esc(j.source)} <a href="#/${srcPath}/${encodeURIComponent(j.source_id)}" onclick="closeModal()">${esc(j.source_id)}</a>. Change or void it there.</p>`;
   modal(`<h1>${esc(j.id)} ${pill(j.status)}</h1><p>${esc(j.date)} · ${esc(j.memo)} ${j.reference ? '· Ref ' + esc(j.reference) : ''}</p>${src}
     <table><tr><th>Account</th><th>Fund</th><th>Program</th><th>Entity</th><th>Memo</th><th class="n">Debit</th><th class="n">Credit</th></tr>
     ${j.lines.map(l => `<tr><td>${esc(acctName(l.account))}</td><td>${esc(fundName(l.fund))}</td><td>${esc(programName(l.program))}</td><td>${esc(entityName(l.entity))}</td><td>${esc(l.memo)}${l.category ? ` <span class="muted">(${esc(l.category)})</span>` : ''}</td><td class="n">${l.debit ? money(l.debit) : ''}</td><td class="n">${l.credit ? money(l.credit) : ''}</td></tr>`).join('')}
@@ -616,12 +620,25 @@ views.settings = async () => {
     <label>Giving statement wording<textarea name="statement_text">${esc(s.statement_text)}</textarea></label>
     <label>Payment instructions (on invoices)<textarea name="payment_instructions">${esc(s.payment_instructions)}</textarea></label>
     <label>Invoice footer<input name="invoice_footer" value="${esc(s.invoice_footer)}"></label></div>
+  <div class="panel"><h2 style="margin-top:0">Case management</h2>
+    <div class="row">${f('matter_prefix', 'Matter prefix')}${f('next_matter_number', 'Next matter number', 'number')}${f('time_prefix', 'Time entry prefix')}${f('next_time_number', 'Next time entry number', 'number')}</div>
+    <div class="row">${f('trust_prefix', 'Trust transaction prefix')}${f('next_trust_number', 'Next trust number', 'number')}${f('event_prefix', 'Calendar prefix')}${f('next_event_number', 'Next calendar number', 'number')}</div>
+    <div class="row"><label>Default hourly rate<input type="number" step="0.01" min="0" name="default_hourly_rate" value="${esc(s.default_hourly_rate)}"></label><label>Fees post to<select name="fee_account"><option value="">Choose…</option>${accountOptions(s.fee_account, ['revenue'])}</select></label>
+      <label>Reimbursed expenses post to<select name="expense_account"><option value="">Choose…</option>${accountOptions(s.expense_account, ['revenue'])}</select></label></div>
+    <div class="row"><label>Trust bank account<select name="trust_bank_account"><option value="">Choose…</option>${accountOptions(s.trust_bank_account, ['asset'])}</select></label>
+      <label>Trust liability account<select name="trust_liability_account"><option value="">Choose…</option>${accountOptions(s.trust_liability_account, ['liability'])}</select></label></div>
+    <div class="row"><label>Citator records folder (path from the vault folder; blank uses the app folder)<input name="citator_folder" value="${esc(s.citator_folder)}" placeholder="e.g. 007. LIBRARY/71. BOOKS/7130. LAW LIBRARY/7139. SECONDARY AUTHORITIES/7139.8 CITATOR RECORDS"></label>
+      ${f('citator_fetch_limit', 'Citing opinions read per check (1 to 50)', 'number')}</div>
+    <div class="row" style="margin-top:6px">${[['matter_kinds', 'Matter kinds'], ['party_roles', 'Party roles'], ['event_kinds', 'Calendar kinds']].map(([k, l]) => `<div><strong>${l}</strong><div class="chips" id="chips-${k}"></div><div class="row"><input id="new-${k}" placeholder="Add"><button type="button" class="fit" onclick="addChip('${k}','new-${k}')">Add</button></div></div>`).join('')}</div></div>
   <div class="panel"><h2 style="margin-top:0">Categories</h2>
     <p class="muted">Transaction categories tag journal, invoice and bill lines (for ministries or departments). Document categories tag corporate kit files.</p>
     <div class="row"><div><strong>Transaction categories</strong><div class="chips" id="cats"></div><div class="row"><input id="newcat" placeholder="Add a category"><button type="button" class="fit" onclick="addChip('categories','newcat')">Add</button></div></div>
     <div><strong>Document categories</strong><div class="chips" id="dcats"></div><div class="row"><input id="newdcat" placeholder="Add a category"><button type="button" class="fit" onclick="addChip('document_categories','newdcat')">Add</button></div></div></div>
     <div class="row" style="margin-top:14px">${[['membership_statuses', 'Membership statuses'], ['officer_bodies', 'Boards and bodies'], ['inventory_locations', 'Inventory locations']].map(([k, l]) => `<div><strong>${l}</strong><div class="chips" id="chips-${k}"></div><div class="row"><input id="new-${k}" placeholder="Add"><button type="button" class="fit" onclick="addChip('${k}','new-${k}')">Add</button></div></div>`).join('')}</div></div>
   <div class="actions"><button class="primary">Save settings</button></div></form>
+  <form id="clf" class="panel" style="margin-top:16px"><h2 style="margin-top:0">CourtListener token (for the citator)</h2>
+    <p class="muted">${S.courtlistener ? '<span class="good">A token is saved.</span> ' : ''}Create a free account at courtlistener.com and copy the API token from your profile. It is kept in config.json next to the app, outside the vault, and is never shown again here.</p>
+    <div class="row"><label>API token<input name="token" type="password" autocomplete="off" placeholder="${S.courtlistener ? 'Saved; enter a new one to replace it' : 'Paste the token'}"></label><div class="fit"><button class="primary">Save token</button></div>${S.courtlistener ? '<div class="fit"><button type="button" class="danger" id="cldel">Remove</button></div>' : ''}</div></form>
   <form id="vf" class="panel" style="margin-top:16px"><h2 style="margin-top:0">Obsidian vault</h2>
     <p class="muted">The app keeps its data in a folder inside your Obsidian vault. Point it at your vault and the app creates its folder there (existing data in that folder is used as-is).</p>
     <div class="row"><label>Vault folder (full path)<input name="vault" value="${esc(S.config.vault)}"></label><label>App folder inside the vault<input name="appFolder" value="${esc(S.config.appFolder)}"></label><div class="fit"><button class="primary">Use this vault</button></div></div></form>`);
@@ -634,8 +651,10 @@ views.settings = async () => {
   };
   $('#logoup').onchange = async e => { const file = e.target.files[0]; if (!file) return; S = await act(async () => post('/api/logos', { filename: file.name, data: await fileB64(file) }), 'Logo uploaded'); keepForm(render); };
   $('#vf').onsubmit = async e => { e.preventDefault(); S = await act(() => post('/api/config', form($('#vf'))), 'Vault connected'); render(); };
+  $('#clf').onsubmit = async e => { e.preventDefault(); const t = form($('#clf')).token.trim(); if (!t) return toast('Paste the token first.', true); S = await act(() => post('/api/config/courtlistener', { token: t }), 'Token saved'); keepForm(render); };
+  if ($('#cldel')) $('#cldel').onclick = async () => { if (confirm('Remove the CourtListener token?')) { S = await act(() => post('/api/config/courtlistener', { token: '' }), 'Token removed'); keepForm(render); } };
 };
-const CHIP_KEYS = ['categories', 'document_categories', 'membership_statuses', 'officer_bodies', 'inventory_locations'];
+const CHIP_KEYS = ['categories', 'document_categories', 'membership_statuses', 'officer_bodies', 'inventory_locations', 'matter_kinds', 'party_roles', 'event_kinds'];
 function drawChips() {
   for (const [key, el] of [['categories', '#cats'], ['document_categories', '#dcats'], ...CHIP_KEYS.slice(2).map(k => [k, '#chips-' + k])])
     $(el).innerHTML = (S.settings[key] || []).map((c, i) => `<span>${esc(c)}<button type="button" onclick="S.settings['${key}'].splice(${i},1); drawChips()">✕</button></span>`).join('');
@@ -648,7 +667,7 @@ async function setLogo(name) { S = await act(() => post('/api/settings', { logo:
 async function delLogo(name) { if (!confirm(`Delete ${name}?`)) return; S = await act(() => api('DELETE', `/api/logos/${encodeURIComponent(name)}`), 'Logo deleted'); keepForm(render); }
 // Re-render the settings page without losing fields the user has typed but not saved yet.
 async function keepForm(redraw) {
-  const vals = $$('#sf input[name], #sf textarea[name]').map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value]);
+  const vals = $$('#sf input[name], #sf textarea[name], #sf select[name]').map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value]);
   await redraw();
   for (const [n, v] of vals) { const i = $(`#sf [name="${n}"]`); if (i) i.type === 'checkbox' ? i.checked = v : i.value = v; }
 }
