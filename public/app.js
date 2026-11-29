@@ -1,4 +1,4 @@
-// Church CMS front end: a small hash-routed single-page app with no build step.
+// DRMA front end: a small hash-routed single-page app with no build step.
 let S = null; // app state from /api/state
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -85,11 +85,11 @@ const NAV_ALIAS = { invoice: 'invoices', bill: 'bills', program: 'programs', per
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
   const logo = logoImg(S.settings.logo);
-  $('#brand').innerHTML = `${logo}<span>${esc(S.settings.name || 'Church CMS')}</span>`;
+  $('#brand').innerHTML = `${logo}<span>${esc(S.settings.name || 'DRMA')}</span>`;
   const cur = location.hash.slice(2).split(/[/?]/)[0] || 'dashboard';
   $('#nav').innerHTML = NAV.map(([k, l]) => k === 'sep' ? `<div class="sep">${esc(l)}</div>` : `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`).join('');
   $('#vault-hint').textContent = `Vault: ${S.config.vault}/${S.config.appFolder}`;
-  document.title = `${S.settings.name || 'Church'} · Church CMS`;
+  document.title = `${S.settings.name || 'DRMA'} · DRMA`;
 }
 async function refresh() { S = await get('/api/state'); chrome(); }
 
@@ -310,14 +310,19 @@ async function showDoc(kind, id) {
     <button onclick="window.print()">Print or save PDF</button></h1>
     ${docView(kind, d)}
     <div class="no-print">${d.journal ? `<h2>Ledger</h2><p>Posted as <a href="javascript:viewEntry('${esc(d.journal)}')">${esc(d.journal)}</a>.</p>` : '<p class="muted">Drafts are not in the ledger until you post them.</p>'}
-    ${d.payments.length ? `<h2>Payments</h2><table><tr><th>Date</th><th>Account</th><th>Method</th><th>Reference</th><th>Entry</th><th class="n">Amount</th></tr>
-      ${d.payments.map(p => `<tr class="${p.status === 'void' ? 'void' : ''}"><td>${esc(p.date)}</td><td>${esc(acctName(p.account))}</td><td>${esc(p.method)}</td><td>${esc(p.reference)}</td><td><a href="javascript:viewEntry('${esc(p.journal)}')">${esc(p.journal)}</a></td><td class="n">${money(p.amount)}</td></tr>`).join('')}</table>` : ''}</div>`);
+    ${d.payments.length ? `<h2>Payments</h2><table><tr><th>Date</th><th>Account</th><th>Method</th><th>Reference</th><th>Entry</th><th class="n">Amount</th><th></th></tr>
+      ${d.payments.map(p => `<tr class="${p.status === 'void' ? 'void' : ''}"><td>${esc(p.date)}</td><td>${esc(acctName(p.account))}</td><td>${esc(p.method)}</td><td>${esc(p.reference)}</td><td><a href="javascript:viewEntry('${esc(p.journal)}')">${esc(p.journal)}</a></td><td class="n">${money(p.amount)}</td>
+        <td>${p.status === 'void' || d.status === 'void' ? '' : p.source === 'trust' ? '<a href="#/trust" class="muted" style="font-size:12px">Void from the trust ledger</a>' : `<button class="small danger" onclick="voidPayment('${kind}','${esc(d.id)}','${esc(p.journal)}')">Void</button>`}</td></tr>`).join('')}</table>` : ''}</div>`);
 }
 views.invoice = id => showDoc('invoice', id);
 views.bill = id => showDoc('bill', id);
 async function docAction(kind, id, what) {
   if (what === 'void' && !confirm(`Void ${id}? Its ledger entries and payments are voided too.`)) return;
   await act(() => post(`/api/${DOC[kind].path}/${encodeURIComponent(id)}/${what}`), what === 'post' ? 'Posted to the ledger' : 'Voided'); render();
+}
+async function voidPayment(kind, id, journal) {
+  if (!confirm(`Void this payment? Its ledger entry is voided and the balance is owed again.`)) return;
+  await act(() => post(`/api/${DOC[kind].path}/${encodeURIComponent(id)}/payments/${encodeURIComponent(journal)}/void`), 'Payment voided'); render();
 }
 async function docDelete(kind, id) {
   if (!confirm(`Delete draft ${id}?`)) return;

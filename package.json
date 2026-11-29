@@ -1,7 +1,7 @@
 {
-  "name": "church-cms",
+  "name": "drma",
   "version": "1.0.0",
-  "description": "Church business management with double-entry accrual accounting, invoicing, a corporate kit and case management, stored in an Obsidian vault.",
+  "description": "DRMA: business management with double-entry accrual accounting, invoicing, a corporate kit and case management, stored in an Obsidian vault.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

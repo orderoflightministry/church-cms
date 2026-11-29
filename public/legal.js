@@ -94,7 +94,7 @@ views.matter = async id => {
         (d.trust.length ? `<table><tr><th>Date</th><th>No.</th><th>Kind</th><th>Payee or invoice</th><th>Memo</th><th>Status</th><th class="n">Amount</th><th class="n">Balance</th><th></th></tr>${d.trust.map(x => {
           if (x.status !== 'void') run += (x.kind === 'deposit' ? 1 : -1) * Math.round(x.amount * 100);
           return `<tr class="${x.status === 'void' ? 'void' : ''}"><td>${esc(x.date)}</td><td>${esc(x.id)}</td><td>${esc(x.kind)}</td><td>${esc(x.payee ? contactName(x.payee) : x.invoice)}</td><td>${esc(x.memo)}</td><td>${pill(x.status)}</td>
-            <td class="n">${x.kind === 'deposit' ? '' : '-'}${money(x.amount)}</td><td class="n">${money(run / 100)}</td><td class="no-print">${x.status !== 'void' && x.kind !== 'transfer' ? `<button class="small danger" onclick="voidTrust('${esc(x.id)}')">Void</button>` : ''}</td></tr>`;
+            <td class="n">${x.kind === 'deposit' ? '' : '-'}${money(x.amount)}</td><td class="n">${money(run / 100)}</td><td class="no-print">${x.status !== 'void' ? `<button class="small danger" onclick="voidTrust('${esc(x.id)}', '${esc(x.kind)}')">Void</button>` : ''}</td></tr>`;
         }).join('')}</table>` : '<p class="muted">No money held in trust for this matter.</p>');
     } else out.innerHTML = `<div class="actions no-print" style="margin:0 0 10px"><button onclick="editEvent(null,'${esc(m.id)}')">Add date</button></div>${eventTable(d.events)}`;
   };
@@ -164,7 +164,7 @@ async function trustForm(matterId, kind) {
     <div class="actions"><button class="primary" ${kind === 'transfer' && !invs.length ? 'disabled' : ''}>Record</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   $('#trf').onsubmit = async e => { e.preventDefault(); await act(() => post('/api/trust', form($('#trf'))), 'Recorded and posted to the books'); closeModal(); matterPageTab = 'trust'; render(); };
 }
-async function voidTrust(id) { if (!confirm(`Void ${id}? Its journal entry is voided too.`)) return; await act(() => post(`/api/trust/${encodeURIComponent(id)}/void`), 'Voided'); render(); }
+async function voidTrust(id, kind) { if (!confirm(kind === 'transfer' ? `Void ${id}? The money returns to trust and the invoice payment it made is voided, so that balance is owed again.` : `Void ${id}? Its journal entry is voided too.`)) return; await act(() => post(`/api/trust/${encodeURIComponent(id)}/void`), 'Voided'); render(); }
 views.trust = async () => {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
   const to = q.get('to') || S.today, statement = q.get('statement') || '';

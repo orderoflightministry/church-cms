@@ -95,6 +95,38 @@ test('trust ledger: deposits, disbursements limited to the matter balance, and t
   assert.strictEqual(tb.totalDebit, tb.totalCredit);
 });
 
+test('a trust transfer can be voided: money returns to trust and the invoice is owed again', () => {
+  const { legal, books, client } = setup();
+  const m = legal.saveMatter({ title: 'Matter T', client: client.id, rate: 100 });
+  legal.recordTrust({ matter: m.id, kind: 'deposit', date: '2026-11-01', amount: 500 });
+  legal.saveTime({ matter: m.id, date: '2026-11-02', hours: 2, description: 'Work' });
+  const inv = legal.billMatter(m.id, { date: '2026-11-03' });
+  books.postDoc('invoice', inv.id);
+  const tr = legal.recordTrust({ matter: m.id, kind: 'transfer', date: '2026-11-04', amount: 200, invoice: inv.id });
+  assert.strictEqual(books.doc('invoice', inv.id).status, 'paid');
+  const pay = books.doc('invoice', inv.id).payments[0];
+  assert.throws(() => books.voidPayment('invoice', inv.id, pay.journal), /trust ledger/);
+  assert.throws(() => books.voidDoc('invoice', inv.id), /trust transfer first/);
+  legal.voidTrust(tr.id);
+  assert.strictEqual(books.doc('invoice', inv.id).status, 'open');
+  assert.strictEqual(books.doc('invoice', inv.id).balance, 200);
+  assert.strictEqual(legal.trustBalance(m.id), 50000);
+  assert.strictEqual(legal.trustReport({ to: '2026-11-30' }).reconciled, true);
+  const tb = books.trialBalance({});
+  assert.strictEqual(tb.totalDebit, tb.totalCredit);
+});
+
+test('an ordinary invoice payment can be voided on its own', () => {
+  const { books, client } = setup();
+  const inv = books.saveDoc('invoice', { contact: client.id, date: '2026-11-01', lines: [{ description: 'Fee', qty: 1, rate: 100, account: '4450' }] });
+  books.postDoc('invoice', inv.id);
+  const paid = books.payDoc('invoice', inv.id, { date: '2026-11-02', amount: 100, account: '1000' });
+  books.voidPayment('invoice', inv.id, paid.payments[0].journal);
+  const after = books.doc('invoice', inv.id);
+  assert.strictEqual(after.status, 'open');
+  assert.strictEqual(after.balance, 100);
+});
+
 test('voiding a deposit that has been spent is refused', () => {
   const { legal, client } = setup();
   const m = legal.saveMatter({ title: 'Matter C', client: client.id });
@@ -114,6 +146,14 @@ test('calendar events and the iCalendar feed', () => {
   assert.match(ics, /DTSTART;VALUE=DATE:20261205/);
   assert.match(ics, /LOCATION:Courthouse\\; Room 3/);
   assert.throws(() => legal.deleteMatter(m.id), /calendar events/);
+});
+
+test('today is the date on this computer, not UTC (3:30 p.m. in Rarotonga is still the same day)', () => {
+  const { execFileSync } = require('child_process');
+  const code = `const R = Date; global.Date = class extends R { constructor(...a) { super(...(a.length ? a : ['2026-11-29T01:30:00Z'])); } static now() { return new R('2026-11-29T01:30:00Z').getTime(); } };
+    const b = require(${JSON.stringify(require.resolve('../lib/books'))}); process.stdout.write(b.today() + '|' + b.nowLocal());`;
+  const out = execFileSync(process.execPath, ['-e', code], { env: { ...process.env, TZ: 'Pacific/Rarotonga' } }).toString();
+  assert.strictEqual(out, '2026-11-28|2026-11-28 15:30');
 });
 
 test('people on matters cannot be deleted from the directory', () => {

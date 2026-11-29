@@ -1,6 +1,6 @@
-# Church CMS
+# DRMA
 
-A complete business management system for churches. It keeps the books with double-entry, accrual-basis accounting and fund tracking; manages members, giving, pledges and giving statements; tracks ministries, missions, projects and enterprises like a kitchen or farm against their budgets; keeps officer and director rosters; runs sub-corporations as separate entities in one set of books; counts kitchen and farm inventory; creates invoices and bills; and stores your corporate kit (articles, bylaws, minutes, resolutions, tax letters). It also manages cases: matters with parties and dockets, a calendar, time and billing, a client trust ledger and a CourtListener citator. Everything is saved as Markdown notes inside your Obsidian vault, so you can open, search, link and back up your records in Obsidian.
+DRMA is a complete business management system for churches, ministries and the entities around them. It keeps the books with double-entry, accrual-basis accounting and fund tracking; manages members, giving, pledges and giving statements; tracks ministries, missions, projects and enterprises like a kitchen or farm against their budgets; keeps officer and director rosters; runs sub-corporations as separate entities in one set of books; counts kitchen and farm inventory; creates invoices and bills; and stores your corporate kit (articles, bylaws, minutes, resolutions, tax letters). It also manages cases: matters with parties and dockets, a calendar, time and billing, a client trust ledger and a CourtListener citator. Everything is saved as Markdown notes inside your Obsidian vault, so you can open, search, link and back up your records in Obsidian.
 
 It runs on your own computer. Nothing is sent anywhere.
 
@@ -109,6 +109,10 @@ Each record is a note with properties at the top (YAML frontmatter) and a readab
 Vaults created by earlier versions are upgraded automatically: this version adds the case folders, the accounts 1050 Client Trust Account, 2050 Client Trust Funds Held, 4450 Professional Service Fees and 4460 Reimbursed Matter Expenses if they are missing, and the case settings, the first time this version opens them. Nothing you entered is changed.
 
 Be careful editing journal lines by hand in Obsidian: the app trusts that each entry's debits equal its credits.
+
+## The vault folder name
+
+DRMA keeps its notes in a folder inside your vault. For compatibility with vaults created before the name changed, that folder is still called `Church CMS` by default, and notes are still tagged `church-cms/...`, so existing vaults, links and Dataview tables keep working. To use another folder name, rename the folder in Obsidian with **Settings → Files and links → Automatically update internal links** turned on, then enter the new name under **Settings → Obsidian vault → App folder inside the vault**.
 
 ## Settings file
 

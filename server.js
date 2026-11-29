@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Church CMS: a local web app whose data lives as Markdown notes in an Obsidian vault.
+// DRMA: a local web app whose data lives as Markdown notes in an Obsidian vault.
+// The vault folder keeps its original default name, "Church CMS", so existing vaults keep working; it can be changed in Settings.
 // Run `node server.js` and open http://localhost:4580
 const http = require('http');
 const fs = require('fs');
@@ -302,6 +303,7 @@ for (const kind of ['invoice', 'bill']) {
   route('POST', `${base}/:id/post`, (b, p) => books.postDoc(kind, decodeURIComponent(p.id)));
   route('POST', `${base}/:id/pay`, (b, p) => books.payDoc(kind, decodeURIComponent(p.id), b));
   route('POST', `${base}/:id/void`, (b, p) => books.voidDoc(kind, decodeURIComponent(p.id)));
+  route('POST', `${base}/:id/payments/:journal/void`, (b, p) => books.voidPayment(kind, decodeURIComponent(p.id), decodeURIComponent(p.journal)));
   route('DELETE', `${base}/:id`, (b, p) => { books.deleteDoc(kind, decodeURIComponent(p.id)); return { ok: true }; });
 }
 
@@ -379,7 +381,7 @@ const server = http.createServer(async (req, res) => {
     const exp = pathname.match(/^\/export\/(\w+)\.csv$/);
     if (exp && EXPORTS[exp[1]]) return send(res, 200, '﻿' + EXPORTS[exp[1]](), 'text/csv; charset=utf-8', { 'Content-Disposition': `attachment; filename="${exp[1]}-${today()}.csv"` });
     if (pathname === '/export/calendar.ics') return send(res, 200, legal.ics(), 'text/calendar; charset=utf-8', { 'Content-Disposition': `attachment; filename="calendar-${today()}.ics"` });
-    if (pathname === '/export/backup.zip') return send(res, 200, backupZip(), 'application/zip', { 'Content-Disposition': `attachment; filename="church-cms-backup-${today()}.zip"` });
+    if (pathname === '/export/backup.zip') return send(res, 200, backupZip(), 'application/zip', { 'Content-Disposition': `attachment; filename="drma-backup-${today()}.zip"` });
     if (pathname === '/export/kit.zip') {
       const folder = url.searchParams.get('folder') || '';
       return send(res, 200, kit.exportZip(folder), 'application/zip', { 'Content-Disposition': `attachment; filename="${encodeURIComponent((folder || 'Corporate Kit').replace(/\//g, ' - '))}-${today()}.zip"` });
@@ -417,7 +419,7 @@ const server = http.createServer(async (req, res) => {
 
 if (require.main === module) {
   server.listen(config.port, '127.0.0.1', () => {
-    console.log(`Church CMS is running at http://localhost:${config.port}`);
+    console.log(`DRMA is running at http://localhost:${config.port}`);
     console.log(`Vault folder: ${path.join(store.vault, store.appFolder)}`);
   });
 }
