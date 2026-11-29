@@ -79,7 +79,7 @@ const NAV = [
   ['sep', 'People and work'], ['people', 'People'], ['programs', 'Ministries and Projects'], ['inventory', 'Kitchen and Farm Inventory'], ['officers', 'Officers and Directors'],
   ['sep', 'Cases'], ['matters', 'Matters'], ['calendar', 'Calendar'], ['time', 'Time and Billing'], ['trust', 'Client Trust Ledger'], ['citator', 'Citator'],
   ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
-  ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
+  ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'], ['guide', 'Guide'],
 ];
 const NAV_ALIAS = { invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', matter: 'matters' };
 function chrome() {

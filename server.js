@@ -263,6 +263,7 @@ for (const [plural, save, del] of [['accounts', 'saveAccount', 'deleteAccount'],
 }
 
 // ---------- case management ----------
+route('GET', '/api/guide', () => ({ text: fs.readFileSync(path.join(__dirname, 'GUIDE.md'), 'utf8') }));
 route('GET', '/api/matters', () => legal.matters());
 route('GET', '/api/matters/:id', (b, p) => legal.matterDetail(decodeURIComponent(p.id)));
 route('POST', '/api/matters', (b) => legal.saveMatter(b, b.originalId));
