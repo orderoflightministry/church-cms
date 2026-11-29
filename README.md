@@ -1,66 +1,129 @@
 # DRMA
 
-DRMA is a complete business management system for churches, ministries and the entities around them. In one program it keeps the books, receives and acknowledges giving, maintains the membership directory, tracks ministries and enterprises against their budgets, keeps officer rosters and the corporate minute book, runs sub-corporations as separate entities, counts kitchen and farm inventory, and manages cases and causes with their dockets, deadlines, time, billing, client trust money and citator records.
+**The business office, minute book and case file of a church, kept in your own vault.**
 
-Every record is saved as a Markdown note in your own Obsidian vault, and the program runs on your own computer. Nothing is sent anywhere, except the case citations you choose to check with CourtListener.
+DRMA keeps the books, receives and acknowledges giving, knows your people and ministries, records your officers and corporate documents, runs your sub-corporations and manages every case and cause, in one program that runs on your computer and saves every record as a note in your Obsidian vault.
 
-The full user guide is in [GUIDE.md](GUIDE.md) and inside the app under **Guide**.
+[Start it](#start-it) · [Read the guide](GUIDE.md) (also inside the app under **Guide**)
 
-## Why DRMA
+## Built so your records outlast the software
 
-**Your records belong to you.** There is no hidden database and no online account. Each account, gift, invoice, person, matter and document is a readable note in your vault, which you can open, search, link to and back up like the rest of your notes. If DRMA were never opened again, every record would still be readable.
+### Your files, not a database
+Every account, gift, invoice, person, matter and document is a readable note in your vault. You can open, search, link and back it up like the rest of your notes, and it stays readable even if DRMA is never opened again.
 
-**Books an auditor can follow.** DRMA keeps double-entry, accrual-basis books with fund accounting, the method used for nonprofit financial statements. Gifts, invoices, bills, payments, time and trust transactions all become balanced journal entries. Posted entries are never deleted, only voided, so every figure can be traced to its source and every correction leaves a trail.
+### Private by design
+DRMA runs on your own computer, with no online account and no subscription. Nothing leaves it, except the case citations you choose to check with CourtListener.
 
-**Restricted money stays restricted.** Every line carries a fund. Optionally, each fund must balance within every entry. The Fund Balances report shows that designated gifts were kept for their purpose.
+### Nothing posted is ever erased
+Corrections are voids that stay visible, so every figure can be traced to its source and every change leaves a trail.
 
-**One system for every entity.** An LLC, school, auxiliary, farm or trust can sit alongside the church in one ledger, each with books that balance on their own and its own letterhead. Every report runs for one entity or consolidated.
+### Simple to run and keep
+It needs only Node.js: no other packages, no build step, no database. Your usual vault backup also backs up DRMA, and a one-click .zip backup is built in.
 
-**One directory for everyone.** The same person record serves pastoral care, giving statements, officer rosters, billing and case files, so no name is kept in several lists.
+## Keep books an auditor can follow
 
-**Case files that a successor can pick up.** Each matter holds its parties, docket, calendar, time, invoices and trust money in one place. The client trust ledger makes the most serious errors impossible: a matter can never pay out more than it holds, and one client's money can never pay for another's. Its three-way reconciliation proves the trust account is intact.
+Double-entry, accrual-basis accounting with fund tracking: the method nonprofit financial statements are built on, applied to everything you record.
 
-**Authorities checked and the check written down.** The citator checks the cases and U.S. Code sections cited in any note. It shows the evidence of how later courts treated each case, links each statute to its official text with its positive-law status, and saves a record of the conclusion with the reviewer's name.
+### Journal
+Entries with any number of lines, each carrying an account, a fund, a ministry and a category. Debits must equal credits, and optionally every fund must balance. Gifts, invoices, bills, payments, time and trust transactions all post here automatically.
 
-**Simple to run and to keep.** It needs only Node.js, with no other packages, no build step, no database and no subscription. It works offline. Your usual vault backup also backs up DRMA, and a one-click .zip backup is built in.
+### Funds
+Restricted and unrestricted funds keep designated gifts for their purpose. The Fund Balances report shows that they were.
 
-## What it does
+### Reports
+Statement of Financial Position, Statement of Activities, Trial Balance, Fund Balances, General Ledger, budget against actual, Giving Summary and agings. Each one can be printed, downloaded as CSV, or saved as a dated note in your vault.
 
-Each area is described step by step in [GUIDE.md](GUIDE.md).
+### Sub-corporations
+LLCs, schools, auxiliaries, farms and trusts each keep books that balance on their own, with their own letterhead and corporate kit. Every report runs for one entity or consolidated.
 
-**Accounting.** Double-entry journal entries with any number of lines, each carrying an account, a fund, a ministry and a category. Debits must equal credits, and optionally each fund must balance. Entries made by other screens show their source and are changed there. You can void or duplicate entries, and search the journal by date, memo, number or account.
+Learn more: [Guide, Parts 5 to 7, 17 and 19](GUIDE.md).
 
-**Giving.** Each Sunday or deposit is entered as a batch. Typing an envelope number fills in the donor, gifts can be split across funds and ministries, and non-deductible gifts are marked. A printable deposit report has totals by fund and by method and lines for two counters to sign. Posting records the deposit in the books. Pledges and campaigns show each pledge's progress. Year-end giving statements, one per donor or for everyone, carry your logo, EIN and acknowledgment wording, ready to print or save as PDF.
+## Receive giving and acknowledge every gift
 
-**Invoices and bills.** Each one starts as a draft. Posting records it in the books on the accrual basis. Full and partial payments are recorded, and a single payment or the whole document can be voided. Invoices print on the issuing entity's letterhead with your payment instructions.
+From Sunday's count to the year-end statement, without a separate donor system.
 
-**Reports.** Statement of Financial Position, Statement of Activities (by fund, entity or ministry), Trial Balance, Fund Balances, General Ledger, Ministries and Projects budget against actual, Giving Summary, and Receivables and Payables Aging. Each report can be printed or saved as PDF, downloaded as CSV, or saved as a dated note in your vault.
+### Deposit batches
+Typing an envelope number fills in the donor. Gifts can be split across funds and ministries, and non-deductible gifts are marked. A printed deposit report has lines for two counters to sign.
 
-**People.** Members, attenders, visitors, donors, customers, vendors and organizations, with households, membership status, envelope numbers, key dates, roles and the ministries each person serves in. The directory can be filtered, grouped by household and printed. Each person's page shows giving by year, pledges, offices held, invoices and bills.
+### Pledges and campaigns
+Each pledge shows what was promised, what has been given and what remains, counted from posted gifts.
 
-**Ministries and projects.** Ministries, missions, projects, departments and enterprises (the kitchen and farm to start), each with a leader, budget, dates, goal and entity. Tag transactions and gifts with them to see income, spending, budget used, the people serving and the inventory.
+### Giving statements
+One statement per donor, or for everyone, with your logo, EIN and acknowledgment wording, ready to print or email.
 
-**Kitchen and farm inventory.** Items by location with units, cost and a reorder level. Stock in and out is recorded with reasons, physical counts are kept, and a full history is held for each item. Low-stock alerts appear on the dashboard, and a count sheet can be printed.
+Learn more: [Guide, Part 4](GUIDE.md).
 
-**Officers and directors.** Current and past terms for every body of the church and each sub-corporation, with the resolution that elected them. A dated roster can be saved to the corporate kit with one click.
+## Know your people and your work
 
-**Matters.** Every case, cause, estate, trust administration or engagement has a number, kind, status, court or tribunal, case number, client, responsible person, rate and parties, plus a docket in date order. The matter page brings together its docket, parties, time, invoices, trust ledger and calendar. Your own notes under `## Notes` in the matter's note are preserved.
+One directory, every ministry and enterprise, every office held.
 
-**Calendar.** Hearings, deadlines, filings, appointments and meetings, each tied to a matter. The next two weeks show on the dashboard, and the calendar downloads as an .ics file for Outlook, Google, Apple or Thunderbird calendars.
+### People
+Members, attenders, donors, vendors and clients, with households, envelope numbers, key dates, roles and the ministries they serve in. One record serves pastoral care, giving, rosters, billing and case files.
 
-**Time and billing.** Time is recorded in hundredths of an hour, with rates defaulting to the matter's. Expenses are recorded too. One click puts all unbilled, billable work on a draft invoice to the client, which posts to the same books. Voiding the invoice frees the entries to bill again.
+### Ministries and projects
+Ministries, missions, projects and enterprises such as the kitchen and farm, each with a leader, budget and goal. Each shows its income, spending, budget used and the people serving.
 
-**Client trust ledger.** Deposits, disbursements and transfers of earned fees are kept for each matter and posted to the trust bank and trust liability accounts. A matter can never pay out more than it holds. A transfer pays the client's invoice into the operating account in one step. Any transaction can be voided, and voiding a transfer reverses both sides. The three-way reconciliation compares the matter ledgers, the trust bank account, the trust liability account and the bank statement.
+### Kitchen and farm inventory
+Stock in and out, physical counts and full history for each item, with low-stock alerts on the dashboard.
 
-**Citator.** It checks the case citations in pasted text or any vault note against CourtListener, the Free Law Project's public library of American case law. It counts the later opinions citing each case and finds those with words such as overruled, abrogated, distinguished or followed. It reads the treatment from the sentence that cites the case, so a court reversing the case before it is not mistaken for treatment of the case it cites. It also lists every U.S. Code section in the text, links each to its official text on GovInfo, and marks it as positive law (legal evidence) or non-positive (prima facie evidence, where the Statutes at Large prevail), under 1 U.S.C. §204. Records are saved as notes with the evidence, the conclusion and the reviewer's name, and each states that it is not a Shepard's or KeyCite report. Long notes are checked in parts, and the app pauses and resumes at CourtListener's limit of 60 citations a minute.
+### Officers and directors
+Current and past terms for every body of the church and each sub-corporation. A dated roster goes into the corporate kit in one click.
 
-**Sub-corporations.** LLCs, auxiliaries, schools, farms, DBAs and trusts, each with its own legal name, EIN, letterhead and corporate kit folders, and books that must balance on their own. Due From and Due To accounts record dealings between entities.
+Learn more: [Guide, Parts 8 to 11](GUIDE.md).
 
-**Corporate kit.** Upload any file by button or drag and drop. Each file gets a companion note with title, category, date, tags and description that previews it in Obsidian. Templates are included for minutes, resolutions, officer rosters and conflict-of-interest statements. Folders can be nested. The whole kit or one folder exports as a .zip with a CSV index, and kits can be imported.
+## Run every matter from one file
 
-**Customization.** The chart of accounts, funds, categories, membership statuses, officer bodies, inventory locations, matter kinds, party roles, calendar kinds and the list of positive-law titles are all editable. You can also set logos and an accent color, numbering for every kind of record, payment terms, currency, fiscal year, statement wording and invoice text.
+Cases, causes, estates and trust administrations, with everything a successor needs in one place.
 
-**Import and export.** CSV export of every kind of record. CSV import of accounts, funds, people, gift history, ministries and journal entries, with sample files. Full backup and restore as a .zip.
+### Matters and dockets
+Parties drawn from your directory, the court or tribunal, the case number, and a docket of every filing and order in date order. Your own working notes in Obsidian are preserved beside the record.
+
+### Calendar
+Hearings, deadlines and appointments tied to their matters. The next two weeks show on the dashboard, and the calendar downloads as an .ics file for your phone's calendar.
+
+### Time and billing
+Time is recorded in hundredths of an hour, and expenses as they occur. One click turns unbilled work into a draft invoice that posts to the same books.
+
+### Client trust ledger
+Money held for each matter is kept apart from the organization's own, and a matter can never pay out more than it holds. Earned fees transfer straight onto the client's invoice. A three-way reconciliation proves the trust account is intact.
+
+### Citator
+It checks the cases and U.S. Code sections cited in any note. For cases, it shows how later courts treated them, read from the sentence that cites the case. For statutes, it links the official text and marks positive-law status under 1 U.S.C. §204. Each record keeps the evidence, the conclusion and the reviewer's name.
+
+Learn more: [Guide, Parts 12 to 16](GUIDE.md).
+
+## Keep the records of an institution
+
+### Corporate kit
+Articles, bylaws, minutes, resolutions and tax letters are uploaded, described and previewed in Obsidian. Templates are included for minutes, resolutions, rosters and conflict-of-interest statements, and the kit exports as a .zip with an index.
+
+### Import, export and backup
+CSV import of accounts, funds, people, gift history, ministries and journal entries. CSV export of everything. Full backup and restore as a .zip.
+
+### Made to fit
+The chart of accounts, funds, categories, roles, kinds and numbering are all editable, along with your logos and color, statement wording, invoice text and fiscal year.
+
+Learn more: [Guide, Parts 18, 20 and 21](GUIDE.md).
+
+## Questions
+
+### What is DRMA?
+A local program for the business of a church or ministry and its related entities: accounting, giving, people, ministries, inventory, officers, sub-corporations, corporate records and case management. Its records are Markdown notes in your Obsidian vault.
+
+### Do I need the internet?
+No. DRMA runs entirely on your computer. Only the citator's case lookup contacts CourtListener, and only when you ask it to. Statute links open the official text in your browser when you click them.
+
+### Where is my data, and who can see it?
+In DRMA's folder in your vault, as ordinary notes, and nowhere else. Your CourtListener token is kept in `config.json` beside the program, outside the vault and out of Git.
+
+### Is the citator the same as Shepard's or KeyCite?
+No. It uses CourtListener's public case law and the official U.S. Code. It finds the citing opinions, reads the passages and shows the signals, and a person confirms the conclusion. Each record says so. Law reviews, state statutes, regulations and treatises are checked by hand.
+
+### Can I use it for more than one organization?
+Yes. Each sub-corporation is a separate entity with its own balanced books, letterhead and corporate kit, and every report runs for one entity or all of them.
+
+### What happens to my existing vault when I upgrade?
+The first time a new version opens it, DRMA adds any new folders, accounts and settings and changes nothing you entered.
 
 ## Start it
 
