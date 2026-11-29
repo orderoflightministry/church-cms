@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { Store } = require('../lib/store');
-const { Citator, classify } = require('../lib/citator');
+const { Citator, classify, classifyCitation } = require('../lib/citator');
 
 const COLGATE = { id: 102563, case_name: 'Colgate v. Harvey', date_filed: '1935-12-16', absolute_url: '/opinion/102563/colgate-v-harvey/',
   citations: [{ volume: 296, reporter: 'U.S.', page: 404, type: 1 }], sub_opinions: ['https://www.courtlistener.com/api/rest/v4/opinions/102563/'] };
@@ -49,6 +49,21 @@ test('signal words are classified by strength', () => {
   assert.strictEqual(classify('That case is distinguishable on its facts.').level, 'caution');
   assert.strictEqual(classify('We follow the rule of that case.').level, 'positive');
   assert.strictEqual(classify('The question presented is narrow.').level, 'neutral');
+});
+
+test('treatment is read from the citing sentence, not from words elsewhere in the passage', () => {
+  const at = t => t.indexOf('Colgate');
+  const cases = [
+    ['We reverse the judgment of the Court of Appeals. In Colgate v. Harvey, 296 U.S. 404, the Court considered the privileges of national citizenship.', 'neutral', 'reverse about the case under review'],
+    ['The tax is valid. Colgate v. Harvey, 296 U.S. 404, is overruled. The judgment is affirmed.', 'negative', 'overruled in the citing sentence'],
+    ['The tax is valid. See Colgate v. Harvey, 296 U.S. 404 (1935). To that extent it is overruled.', 'negative', 'overruled in the next sentence'],
+    ['See Colgate v. Harvey, 296 U.S. 404, rev\'d, 300 U.S. 1 (1936).', 'negative', 'citation history'],
+    ['See Colgate v. Harvey, 296 U.S. 404 (1935), overruled on other grounds by Madden v. Kentucky, 309 U.S. 83 (1940).', 'caution', 'other grounds'],
+    ['We distinguish Colgate v. Harvey, 296 U.S. 404, because the statute differs.', 'caution', 'distinguished'],
+    ['The question presented is narrow. Colgate v. Harvey, 296 U.S. 404, is not in point.', 'neutral', 'question presented'],
+    ['The court below was reversed in 1950. Later, in Colgate v. Harvey, 296 U.S. 404 (1935), the Court followed the rule.', 'positive', 'followed; reversed elsewhere'],
+  ];
+  for (const [text, want, why] of cases) assert.strictEqual(classifyCitation(text, at(text)).level, want, why);
 });
 
 test('lookup identifies citations, sends the token and the text, and reports misses', async () => {
@@ -125,6 +140,31 @@ test('long texts are sent in parts, and a rate limit returns what was found with
   assert.ok(r.next > 0 && r.next < text.length);
   assert.match(r.notes[0], /try again after 2026-11-28T10:00:00Z/);
   assert.strictEqual(text.slice(r.rows[1].start, r.rows[1].end), '296 U.S. 404', 'positions are measured in the whole text');
+});
+
+test('statutes are found, listed sections are split, letters are normalized and positive law is marked', () => {
+  const { c } = setup();
+  const r = c.statutes('See 8 U.S.C. §1101(a)(21) and 8 U.S.C. § 1101(a)(22); 28 U.S.C. §§754 and 959(a); 22 U.S.C.A. §286E and 22 U.S.C. §286e; 42 USC 1983; 15 U.S.C., §17; 26 U.S.C. §7701(a)(26).');
+  const by = Object.fromEntries(r.map(x => [x.citation, x]));
+  assert.deepStrictEqual(by['8 U.S.C. §1101'].subsections, ['(a)(21)', '(a)(22)']);
+  assert.ok(by['28 U.S.C. §754'] && by['28 U.S.C. §959'], 'both sections after §§');
+  assert.strictEqual(by['22 U.S.C. §286e'].count, 2, '286E and 286e are one section');
+  assert.ok(by['42 U.S.C. §1983'] && by['15 U.S.C. §17']);
+  assert.strictEqual(by['28 U.S.C. §754'].positive, true);
+  assert.strictEqual(by['26 U.S.C. §7701'].positive, false);
+  assert.strictEqual(by['26 U.S.C. §7701'].url, 'https://www.govinfo.gov/link/uscode/26/7701');
+});
+
+test('a statute record states the evidence rule and needs a reviewer for a conclusion', () => {
+  const { c, vault } = setup();
+  const [st] = c.statutes('26 U.S.C. §7701(a)(26)');
+  assert.throws(() => c.saveStatuteRecord({ statute: st, conclusion: 'in force' }), /who read/);
+  const r = c.saveStatuteRecord({ statute: st, conclusion: 'in force as amended', confirmed_by: '[REVIEWER]', stat: 'Act of Aug. 16, 1954, ch. 736, 68A Stat. 3' });
+  const text = fs.readFileSync(path.join(vault, r.path), 'utf8');
+  assert.match(text, /CITATOR RECORD, 26 U\.S\.C\. §7701/);
+  assert.match(text, /prima facie evidence/);
+  assert.match(text, /68A Stat\. 3/);
+  assert.doesNotMatch(text, /[\u2013\u2014]/);
 });
 
 test('a missing or refused token gives a plain message', async () => {

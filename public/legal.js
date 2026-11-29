@@ -217,13 +217,13 @@ async function editEvent(id, matterId) {
 }
 
 // ---------- citator ----------
-let citeRows = [], citeText = '', citeNote = '', citeNext = null, citeNotes = [], citeTotal = 0;
+let citeRows = [], citeText = '', citeNote = '', citeNext = null, citeNotes = [], citeTotal = 0, citeStatutes = [];
 const SIGNAL_TEXT = { negative: 'Negative language near the citation', caution: 'Cautionary language near the citation', positive: 'Positive language near the citation', neutral: 'No signal words near the citation', 'none found': 'No negative or cautionary language found in the opinions read' };
 views.citator = async () => {
   const records = await get('/api/citator/records').catch(() => []);
   main(`<h1>Citator</h1>
     ${S.courtlistener ? '' : `<div class="panel warn">Add your CourtListener API token in <a href="#/settings">Settings</a> (Case management). A free account at courtlistener.com provides one.</div>`}
-    <p class="muted">Checks the case citations in a text against CourtListener (Free Law Project): it identifies each case, counts the later opinions that cite it, and shows the passages where later opinions use words such as overruled, abrogated or distinguished near the citation. It finds and ranks; you read the passages and record the conclusion. It is not a Shepard's or KeyCite report.</p>
+    <p class="muted">Checks the case citations in a text against CourtListener (Free Law Project): it identifies each case, counts the later opinions that cite it, and shows the passages where later opinions use words such as overruled, abrogated or distinguished near the citation. It also lists every United States Code section in the text with a link to the official text and whether its title is positive law. It finds and ranks; you read the passages and the current text and record the conclusion. It is not a Shepard's or KeyCite report.</p>
     <form class="panel" id="ctf"><div class="row"><label>Note in the vault (path from the vault folder)<input name="note" value="${esc(citeNote)}" placeholder="e.g. 005. PEOPLE/56. TEACHERS AND INFLUENCERS/SEDM/POLICY DOCUMENT, U.C.C. REDEMPTION.md"></label></div>
       <label>Or paste the text<textarea name="text" style="min-height:120px">${esc(citeText)}</textarea></label>
       <div class="actions"><button class="primary">Find citations</button></div></form>
@@ -232,7 +232,9 @@ views.citator = async () => {
   $('#ctf').onsubmit = async e => {
     e.preventDefault();
     const v = form($('#ctf')); citeNote = v.note.trim(); citeText = v.text;
-    citeRows = []; citeNext = null;
+    citeRows = []; citeNext = null; citeStatutes = [];
+    try { citeStatutes = await post('/api/citator/statutes', citeNote ? { note: citeNote } : { text: citeText }); } catch (err) { return toast(err.message, true); }
+    if (!S.courtlistener) { $('#ctout').innerHTML = citeTable(); return; }
     await citeLookup(0);
   };
 };
@@ -246,11 +248,32 @@ async function citeLookup(offset) {
 function citeTable() {
   const label = { 200: 'Found', 404: 'Not in CourtListener', 300: 'Ambiguous', 400: 'Reporter not recognized', 429: 'Over the 250-citation limit' };
   const more = citeNext === null ? '' : `<div class="panel warn">${citeNotes.map(esc).join(' ')} Checked ${Math.round(citeNext / citeTotal * 100)}% of the text. <button class="small" onclick="citeLookup(${citeNext})">Continue</button></div>`;
-  return `<h2>${citeRows.length} citation${citeRows.length === 1 ? '' : 's'} found</h2>${more}<table><tr><th>Citation</th><th>Case</th><th>Where it appears</th><th>Lookup</th><th></th></tr>
+  if (!citeRows.length && !S.courtlistener) return `<p class="muted">Case citations need the CourtListener token (Settings). Statutes are checked without it.</p>${statuteTable()}`;
+  return `<h2>${citeRows.length} case citation${citeRows.length === 1 ? '' : 's'} found</h2>${more}<table><tr><th>Citation</th><th>Case</th><th>Where it appears</th><th>Lookup</th><th></th></tr>
     ${citeRows.map((r, i) => r.clusters.length ? r.clusters.map((c, j) => `<tr><td>${esc(r.citation)}</td><td>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.case_name)}</a>` : esc(c.case_name)}<div class="muted" style="font-size:11px">${esc(c.date_filed)} · ${esc(c.citations.join(', '))}</div></td>
       <td class="muted" style="font-size:12px">${esc(r.context)}</td><td>${esc(label[r.status] || r.status)}</td><td><button class="small" onclick="analyzeCite(${i},${j})">Check treatment</button></td></tr>`).join('')
       : `<tr><td>${esc(r.citation)}</td><td class="muted">${esc(r.error)}</td><td class="muted" style="font-size:12px">${esc(r.context)}</td><td>${esc(label[r.status] || r.status)}</td><td></td></tr>`).join('')}</table>
-    <p class="muted">Statutes, law reviews, id. and supra citations are not looked up by CourtListener; check those against the Code and the Statutes at Large.</p>`;
+    <p class="muted">Law reviews, id. and supra citations are not looked up.</p>${statuteTable()}`;
+}
+function statuteTable() {
+  if (!citeStatutes.length) return '';
+  return `<h2>${citeStatutes.length} United States Code section${citeStatutes.length === 1 ? '' : 's'}</h2>
+    <p class="muted">Found in the text by DRMA; CourtListener does not look up statutes. Open the official text, check that the section is current and read its notes for amendments, repeal or transfer, then save the record. For a non-positive law title the Statutes at Large prevail where the wording differs (1 U.S.C. §204).</p>
+    <table><tr><th>Section</th><th>Cited as</th><th>Title</th><th class="n">Times</th><th>Where it first appears</th><th></th></tr>
+    ${citeStatutes.map((x, i) => `<tr><td><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.citation)}</a></td><td>${esc(x.subsections.map(s => x.citation + s).join(', ') || x.as_written)}</td>
+      <td>${x.positive ? '<span class="pill paid">positive law</span>' : '<span class="pill partial">non-positive</span>'}</td><td class="n">${x.count}</td><td class="muted" style="font-size:12px">${esc(x.context)}</td>
+      <td><button class="small" onclick="statuteRecord(${i})">Record</button></td></tr>`).join('')}</table>`;
+}
+function statuteRecord(i) {
+  const x = citeStatutes[i];
+  modal(`<h1>Citator record: ${esc(x.citation)}</h1><p><a href="${esc(x.url)}" target="_blank" rel="noopener">Open the official text</a> · Title ${x.title} is ${x.positive ? 'a positive law title (legal evidence of the law)' : 'not a positive law title (prima facie evidence; the Statutes at Large prevail)'}.</p>
+    <form id="srf"><div class="row"><label>Cited for (the proposition)<input name="proposition"></label><label>Cited in<input name="cited_in" value="${esc(citeNote)}"></label></div>
+    <label>Currency and history (from the section's notes)<textarea name="history" placeholder="e.g. Current through Pub. L. ...; amended ...; or repealed by ..."></textarea></label>
+    ${x.positive ? '' : '<label>Enacting Act and Statutes at Large citation<input name="stat" placeholder="e.g. Act of June 5, 1933, ch. 48, 48 Stat. 112"></label>'}
+    <div class="row"><label>Conclusion<select name="conclusion"><option>pending review</option><option>in force</option><option>in force as amended</option><option>repealed, transferred or renumbered</option></select></label><label>Confirmed by<input name="confirmed_by"></label></div>
+    <label>Reason<textarea name="reason"></textarea></label>
+    <div class="actions"><button class="primary">Save record to the vault</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#srf').onsubmit = async e => { e.preventDefault(); const r = await act(() => post('/api/citator/statute-record', { ...form($('#srf')), statute: x })); toast(`Saved: ${r.path}`); closeModal(); render(); };
 }
 let lastAnalysis = null;
 async function analyzeCite(i, j) {

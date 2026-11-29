@@ -174,7 +174,7 @@ route('POST', '/api/settings', (b) => {
     'batch_prefix', 'next_batch_number', 'statement_text', 'membership_statuses', 'officer_bodies', 'inventory_locations',
     'matter_prefix', 'next_matter_number', 'time_prefix', 'next_time_number', 'trust_prefix', 'next_trust_number', 'event_prefix', 'next_event_number',
     'default_hourly_rate', 'fee_account', 'expense_account', 'trust_bank_account', 'trust_liability_account', 'citator_folder', 'citator_fetch_limit',
-    'matter_kinds', 'party_roles', 'event_kinds'];
+    'matter_kinds', 'party_roles', 'event_kinds', 'positive_law_titles'];
   for (const k of allowed) if (b[k] !== undefined) s[k] = b[k];
   for (const k of ['next_invoice_number', 'next_bill_number', 'next_journal_number', 'next_batch_number', 'default_terms_days']) s[k] = Math.max(0, parseInt(s[k], 10) || 0) || 1;
   for (const k of ['next_matter_number', 'next_time_number', 'next_trust_number', 'next_event_number']) if (s[k] !== undefined) s[k] = Math.max(0, parseInt(s[k], 10) || 0) || 1;
@@ -289,7 +289,9 @@ route('POST', '/api/config/courtlistener', (b) => {
 });
 route('POST', '/api/citator/lookup', async (b) => citator.lookup(b.note ? citator.readVaultNote(b.note) : b.text, { offset: b.offset }));
 route('POST', '/api/citator/analyze', async (b) => citator.analyze(b));
+route('POST', '/api/citator/statutes', (b) => citator.statutes(b.note ? citator.readVaultNote(b.note) : b.text));
 route('POST', '/api/citator/record', (b) => citator.saveRecord(b));
+route('POST', '/api/citator/statute-record', (b) => citator.saveStatuteRecord(b));
 route('GET', '/api/citator/records', () => citator.records());
 
 route('GET', '/api/journal', () => books.journal());

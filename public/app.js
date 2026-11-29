@@ -634,7 +634,7 @@ views.settings = async () => {
       <label>Trust liability account<select name="trust_liability_account"><option value="">Choose…</option>${accountOptions(s.trust_liability_account, ['liability'])}</select></label></div>
     <div class="row"><label>Citator records folder (path from the vault folder; blank uses the app folder)<input name="citator_folder" value="${esc(s.citator_folder)}" placeholder="e.g. 007. LIBRARY/71. BOOKS/7130. LAW LIBRARY/7139. SECONDARY AUTHORITIES/7139.8 CITATOR RECORDS"></label>
       ${f('citator_fetch_limit', 'Citing opinions read per check (1 to 50)', 'number')}</div>
-    <div class="row" style="margin-top:6px">${[['matter_kinds', 'Matter kinds'], ['party_roles', 'Party roles'], ['event_kinds', 'Calendar kinds']].map(([k, l]) => `<div><strong>${l}</strong><div class="chips" id="chips-${k}"></div><div class="row"><input id="new-${k}" placeholder="Add"><button type="button" class="fit" onclick="addChip('${k}','new-${k}')">Add</button></div></div>`).join('')}</div></div>
+    <div class="row" style="margin-top:6px">${[['matter_kinds', 'Matter kinds'], ['party_roles', 'Party roles'], ['event_kinds', 'Calendar kinds'], ['positive_law_titles', 'Positive law titles of the U.S. Code']].map(([k, l]) => `<div><strong>${l}</strong><div class="chips" id="chips-${k}"></div><div class="row"><input id="new-${k}" placeholder="Add"><button type="button" class="fit" onclick="addChip('${k}','new-${k}')">Add</button></div></div>`).join('')}</div></div>
   <div class="panel"><h2 style="margin-top:0">Categories</h2>
     <p class="muted">Transaction categories tag journal, invoice and bill lines (for ministries or departments). Document categories tag corporate kit files.</p>
     <div class="row"><div><strong>Transaction categories</strong><div class="chips" id="cats"></div><div class="row"><input id="newcat" placeholder="Add a category"><button type="button" class="fit" onclick="addChip('categories','newcat')">Add</button></div></div>
@@ -659,7 +659,7 @@ views.settings = async () => {
   $('#clf').onsubmit = async e => { e.preventDefault(); const t = form($('#clf')).token.trim(); if (!t) return toast('Paste the token first.', true); S = await act(() => post('/api/config/courtlistener', { token: t }), 'Token saved'); keepForm(render); };
   if ($('#cldel')) $('#cldel').onclick = async () => { if (confirm('Remove the CourtListener token?')) { S = await act(() => post('/api/config/courtlistener', { token: '' }), 'Token removed'); keepForm(render); } };
 };
-const CHIP_KEYS = ['categories', 'document_categories', 'membership_statuses', 'officer_bodies', 'inventory_locations', 'matter_kinds', 'party_roles', 'event_kinds'];
+const CHIP_KEYS = ['categories', 'document_categories', 'membership_statuses', 'officer_bodies', 'inventory_locations', 'matter_kinds', 'party_roles', 'event_kinds', 'positive_law_titles'];
 function drawChips() {
   for (const [key, el] of [['categories', '#cats'], ['document_categories', '#dcats'], ...CHIP_KEYS.slice(2).map(k => [k, '#chips-' + k])])
     $(el).innerHTML = (S.settings[key] || []).map((c, i) => `<span>${esc(c)}<button type="button" onclick="S.settings['${key}'].splice(${i},1); drawChips()">✕</button></span>`).join('');
