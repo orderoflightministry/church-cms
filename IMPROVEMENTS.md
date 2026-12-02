@@ -29,6 +29,11 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 ## Released
 
+### 2.5.1 · 2026-12-02 (enterprise branch)
+
+- Corporate Kit: one kit at a time. Choose the church or a sub-corporation from the Kit menu, then a folder from the Folder menu or its card; Add document and Folder menus hold upload, template, import, export and folder actions; a three-step guide shows where you are.
+- Kit structures follow the vault's 003. ENTITIES/31. CORPORATION KITS folder: the sole proprietor kit has all nine LLC folders, the nonprofit kit uses 31. FORMATION to 39. LEXICON, and new kit types Private health association, Private membership association and Publishing company.
+
 ### 2.5.0 · 2026-12-02 (enterprise branch)
 
 - Enterprise Administration rebuilt from the enterprise expansion requirements: records on the 253 Volume III forms tied to organizations (including the church), officers, projects and posted transactions; memorandum amounts kept off the ledger; Prepare document fills the form's own Volume III wording from the records for editing before it is filed in the Corporate Kit; the six volume folders set up in the kit of the organization you choose.

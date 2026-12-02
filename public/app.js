@@ -540,32 +540,63 @@ async function reportSave() {
 }
 
 // ---------- corporate kit ----------
+// One kit at a time: choose the church or a sub-corporation, then a folder of that kit's own structure.
 let kitFolder = '';
+const kitRootOf = f => String(f || '').split('/')[0];
 views.kit = async (folder) => {
   if (folder !== undefined) kitFolder = folder;
   const k = await get('/api/kit');
-  const docs = k.documents.filter(d => !kitFolder || d.folder === kitFolder || d.folder.startsWith(kitFolder + '/'));
-  main(`<h1>Corporate Kit<span class="grow"></span>
-      <button onclick="kitTemplate()">New from template</button>
-      <label class="btn" style="margin:0;color:var(--text)">Upload files<input type="file" multiple id="kup" class="hidden"></label>
-      <label class="btn" style="margin:0;color:var(--text)">Import .zip<input type="file" accept=".zip" id="kzip" class="hidden"></label>
-      <a class="btn" href="/export/kit.zip?folder=${encodeURIComponent(kitFolder)}">Export ${kitFolder ? 'folder' : 'kit'} as .zip</a></h1>
-    <div class="kit"><div class="panel"><div class="folders">
-      <a href="#/kit/" class="${kitFolder ? '' : 'on'}">All documents (${k.documents.length})</a>
-      ${k.folders.map(f => `<a href="#/kit/${encodeURIComponent(f)}" class="${f === kitFolder ? 'on' : ''}" style="padding-left:${8 + 14 * (f.split('/').length - 1)}px">${esc(f.split('/').pop())} <span class="muted">(${k.documents.filter(d => d.folder === f).length})</span></a>`).join('')}</div>
-      <div class="actions"><button class="small" onclick="kitAddFolder()">Add folder</button>${kitFolder ? `<button class="small" onclick="kitRenameFolder()">Rename</button><button class="small danger" onclick="kitDeleteFolder()">Delete</button>` : ''}</div></div>
-    <div><div id="ktool"></div><div class="panel row" id="kdrop"><label>Search<input id="kq" placeholder="Title, category, tag…"></label>
+  const roots = (k.roots || []).filter(r => r.label);
+  // Without numbered kits (the DRMA folder layout) there is a single kit and no kit to choose.
+  if (roots.length && !roots.some(r => r.label === kitRootOf(kitFolder))) kitFolder = roots[0].label;
+  const root = roots.find(r => r.label === kitRootOf(kitFolder)) || null;
+  const inKit = f => !root || f === root.label || f.startsWith(root.label + '/');
+  const folders = k.folders.filter(f => inKit(f) && (!root || f !== root.label));
+  const kitDocs = k.documents.filter(d => inKit(d.folder || ''));
+  const under = (d, f) => d.folder === f || (d.folder || '').startsWith(f + '/');
+  const here = root && kitFolder === root.label ? '' : kitFolder;
+  const docs = here ? kitDocs.filter(d => under(d, here)) : kitDocs;
+  const short = f => root ? f.slice(root.label.length + 1) : f;
+  const depth = f => short(f).split('/').length - 1;
+  const base = here || (root ? root.label : '');
+  const children = k.folders.filter(f => inKit(f) && (base ? f.startsWith(base + '/') && !f.slice(base.length + 1).includes('/') : !f.includes('/')));
+  const crumbs = here ? short(here).split('/').map((p, i, arr) => { const f = [root?.label, ...arr.slice(0, i + 1)].filter(Boolean).join('/'); return i === arr.length - 1 ? `<strong>${esc(p)}</strong>` : `<a href="#/kit/${encodeURIComponent(f)}">${esc(p)}</a>`; }).join(' / ') : '';
+  const kitHref = root ? `#/kit/${encodeURIComponent(root.label)}` : '#/kit/';
+  main(`<h1>Corporate Kit</h1>
+    <div class="panel kitbar">
+      ${roots.length ? `<label>Kit<select id="kroot">${roots.map(r => `<option value="${esc(r.label)}" ${r === root ? 'selected' : ''}>${esc(r.label)}${r.type ? ` (${esc(r.type)})` : ''}</option>`).join('')}</select></label>` : ''}
+      <label>Folder<select id="kfold"><option value="${esc(root ? root.label : '')}">Whole kit</option>${folders.map(f => `<option value="${esc(f)}" ${f === here ? 'selected' : ''}>${'&nbsp;&nbsp;&nbsp;'.repeat(depth(f))}${esc(f.split('/').pop())}</option>`).join('')}</select></label>
+      <details class="menu fit"><summary class="btn primary">Add document &#9662;</summary><div class="menu-list">
+        <label class="item">Upload files<input type="file" multiple id="kup" class="hidden"></label>
+        <a class="item" href="javascript:kitTemplate()">New from template</a>
+        <label class="item">Import .zip<input type="file" accept=".zip" id="kzip" class="hidden"></label></div></details>
+      <details class="menu fit"><summary class="btn">Folder &#9662;</summary><div class="menu-list">
+        <a class="item" href="javascript:kitAddFolder()">Add folder${here ? ' inside this one' : ''}</a>
+        ${here ? '<a class="item" href="javascript:kitRenameFolder()">Rename this folder</a><a class="item danger" href="javascript:kitDeleteFolder()">Delete this folder</a>' : ''}
+        <a class="item" href="/export/kit.zip?folder=${encodeURIComponent(kitFolder)}">Export ${here ? 'folder' : 'kit'} as .zip</a></div></details>
+    </div>
+    <ol class="steps"><li class="done">Choose the kit</li><li class="${here ? 'done' : 'on'}">Choose a folder</li><li class="${here ? 'on' : ''}">Add or open documents</li></ol>
+    ${root ? `<div class="kitpath"><a href="${kitHref}">${esc(root.label)}</a>${root.type ? ` <span class="pill">${esc(root.type)}</span>` : ''}${crumbs ? ' / ' + crumbs : ''}</div>` : ''}
+    ${children.length ? `<div class="cards">${children.map(f => { const n = kitDocs.filter(d => under(d, f)).length; return `<a class="card" href="#/kit/${encodeURIComponent(f)}"><span class="name">${esc(f.split('/').pop())}</span><span class="muted">${n} document${n === 1 ? '' : 's'}</span></a>`; }).join('')}</div>` : ''}
+    <div id="ktool"></div>
+    <div class="panel row" id="kdrop"><label>Search ${here ? 'this folder' : 'this kit'}<input id="kq" placeholder="Title, category, tag…"></label>
       <label>Category for uploads<select id="kcat">${catOptions('', S.settings.document_categories || [])}</select></label>
-      <div class="fit muted">Drop files here to upload into ${esc(kitFolder || 'the kit')}.</div></div>
-    <div id="klist"></div></div></div>`);
+      <div class="fit muted">Drop files here to upload into ${esc(here ? short(here) : (root ? root.label : 'the kit'))}.</div></div>
+    <div id="klist"></div>`);
+  const go = f => { location.hash = '#/kit/' + encodeURIComponent(f); };
+  if ($('#kroot')) $('#kroot').onchange = e => go(e.target.value);
+  $('#kfold').onchange = e => go(e.target.value);
+  // Close an open menu when another is opened or the page is clicked elsewhere.
+  document.querySelectorAll('.kitbar details.menu').forEach(m => m.addEventListener('toggle', () => { if (m.open) document.querySelectorAll('.kitbar details.menu').forEach(o => { if (o !== m) o.open = false; }); }));
+  $('#main').addEventListener('click', e => { if (!e.target.closest('details.menu')) document.querySelectorAll('.kitbar details.menu').forEach(o => { o.open = false; }); });
   const draw = () => {
     const q = $('#kq').value.toLowerCase();
     const rows = docs.filter(d => !q || JSON.stringify([d.title, d.name, d.category, d.tags, d.description]).toLowerCase().includes(q));
     $('#klist').innerHTML = rows.length ? `<table><tr><th>Title</th><th>Folder</th><th>Category</th><th>Date</th><th>Tags</th><th class="n">Size</th><th></th></tr>
-      ${rows.map(d => `<tr><td><a href="${vaultUrl(d.path)}" target="_blank">${esc(d.title)}</a><div class="muted" style="font-size:11px">${esc(d.name)}</div></td><td class="muted">${esc(d.folder)}</td><td>${esc(d.category)}</td><td>${esc(d.date)}</td>
+      ${rows.map(d => `<tr><td><a href="${vaultUrl(d.path)}" target="_blank">${esc(d.title)}</a><div class="muted" style="font-size:11px">${esc(d.name)}</div></td><td class="muted">${esc(root ? short(d.folder) || root.label : d.folder)}</td><td>${esc(d.category)}</td><td>${esc(d.date)}</td>
         <td>${d.tags.map(esc).join(', ')}</td><td class="n">${(d.size / 1024).toFixed(0)} KB</td>
         <td class="right" style="white-space:nowrap"><a class="btn small" href="${vaultUrl(d.path)}?download">Download</a> <button class="small" onclick='kitEdit(${JSON.stringify(d).replace(/'/g, '&#39;')})'>Edit</button> <button class="small danger" onclick='kitDelete(${JSON.stringify(d.path).replace(/'/g, '&#39;')})'>Delete</button></td></tr>`).join('')}</table>`
-      : '<div class="panel muted">No documents here yet. Upload files, import a .zip, or create one from a template.</div>';
+      : `<div class="panel muted">No documents ${here ? 'in this folder' : 'in this kit'} yet. Use Add document to upload files, import a .zip, or create one from a template.</div>`;
   };
   $('#kq').addEventListener('input', draw); draw();
   // The kitchen's working screens live in its kit folders and keep posting to the books.
@@ -580,23 +611,25 @@ views.kit = async (folder) => {
   const drop = $('#main');
   drop.ondragover = e => { e.preventDefault(); }; drop.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files.length) upload([...e.dataTransfer.files]); };
 };
+// Folders offered in the edit and template forms: the open kit's own folders only.
+const kitChoices = () => { const r = kitRootOf(kitFolder); return (S.kitFolders || []).filter(f => !r || f === r || f.startsWith(r + '/')); };
 async function kitAddFolder() { const name = prompt(`New folder name${kitFolder ? ` (inside ${kitFolder})` : ''}`); if (!name) return; await act(() => post('/api/kit/folders', { name, parent: kitFolder }), 'Folder added'); await refresh(); render(); }
 async function kitRenameFolder() { const name = prompt('Rename folder to', kitFolder.split('/').pop()); if (!name) return; await act(() => post('/api/kit/folders/rename', { folder: kitFolder, name }), 'Renamed'); kitFolder = [...kitFolder.split('/').slice(0, -1), name].join('/'); await refresh(); location.hash = '#/kit/' + encodeURIComponent(kitFolder); render(); }
-async function kitDeleteFolder() { if (!confirm(`Delete the empty folder "${kitFolder}"?`)) return; await act(() => post('/api/kit/folders/delete', { folder: kitFolder }), 'Folder deleted'); kitFolder = ''; await refresh(); location.hash = '#/kit/'; }
+async function kitDeleteFolder() { if (!confirm(`Delete the empty folder "${kitFolder}"?`)) return; await act(() => post('/api/kit/folders/delete', { folder: kitFolder }), 'Folder deleted'); kitFolder = kitFolder.split('/').slice(0, -1).join('/'); await refresh(); location.hash = '#/kit/' + encodeURIComponent(kitFolder); }
 async function kitDelete(path) { if (!confirm('Delete this document from the vault?')) return; await act(() => post('/api/kit/delete', { path }), 'Deleted'); render(); }
 function kitEdit(d) {
   modal(`<h1>${esc(d.name)}</h1><form id="kf">${d.isNote ? '<p class="muted">This is a Markdown note. Edit its contents in Obsidian; here you can move it to another folder.</p>' : `
     <div class="row"><label>Title<input name="title" value="${esc(d.title)}"></label><label class="fit">Date<input type="date" name="date" value="${esc(d.date)}"></label></div>
     <div class="row"><label>Category<select name="category">${catOptions(d.category, S.settings.document_categories || [])}</select></label><label>Tags (comma separated)<input name="tags" value="${esc(d.tags.join(', '))}"></label></div>
     <label>Description<textarea name="description">${esc(d.description)}</textarea></label>`}
-    <label>Folder<select name="folder">${S.kitFolders.map(f => `<option ${f === d.folder ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
+    <label>Folder<select name="folder">${kitChoices().map(f => `<option ${f === d.folder ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
     <div class="actions"><button class="primary">Save</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   $('#kf').onsubmit = async e => { e.preventDefault(); await act(() => post('/api/kit/meta', { path: d.path, ...form($('#kf')) }), 'Saved'); closeModal(); render(); };
 }
 function kitTemplate() {
   modal(`<h1>New document from template</h1><form id="tf"><div class="row">
     <label>Template<select name="template">${Object.entries(S.templates).map(([k, t]) => `<option value="${k}">${esc(t.title)}</option>`).join('')}</select></label>
-    <label>Folder<select name="folder"><option value="">Template's usual folder</option>${S.kitFolders.map(f => `<option ${f === kitFolder ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
+    <label>Folder<select name="folder"><option value="">Template's usual folder</option>${kitChoices().map(f => `<option ${f === kitFolder ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
     <label class="fit">Date<input type="date" name="date" value="${S.today}"></label></div>
     <label>Title (optional)<input name="title"></label>
     <p class="muted">The document is created as a Markdown note in your vault. Open it in Obsidian to fill it in.</p>

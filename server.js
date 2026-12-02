@@ -601,7 +601,7 @@ route('POST', '/api/compliance', (b) => ops.saveCompliance(b, b.originalId));
 route('POST', '/api/compliance/:id/done', (b, p) => ops.completeCompliance(decodeURIComponent(p.id), b.date, b.undo));
 route('DELETE', '/api/compliance/:id', (b, p) => { ops.deleteCompliance(decodeURIComponent(p.id)); return { ok: true }; });
 
-route('GET', '/api/kit', () => ({ folders: kit.folders(), documents: kit.documents() }));
+route('GET', '/api/kit', () => ({ folders: kit.folders(), documents: kit.documents(), roots: kit.roots().map(r => ({ id: r.id, label: r.label, type: r.type || '', folders: (r.kit && r.kit.folders || []).filter(f => !f.includes('/')) })) }));
 route('POST', '/api/kit/folders', (b) => { kit.addFolder(b.name, b.parent); return { folders: kit.folders() }; });
 route('POST', '/api/kit/folders/rename', (b) => { kit.renameFolder(b.folder, b.name); return { folders: kit.folders() }; });
 route('POST', '/api/kit/folders/delete', (b) => { kit.deleteFolder(b.folder); return { folders: kit.folders() }; });

@@ -67,6 +67,25 @@ label > input, label > select, label > textarea { margin-top: 3px; }
 .folders a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--text); }
 .folders a.on { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
 .kit { display: grid; grid-template-columns: 240px 1fr; gap: 16px; }
+.kitbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.kitbar > label { flex: 1; min-width: 200px; margin-bottom: 0; }
+details.menu { position: relative; }
+details.menu > summary { list-style: none; } details.menu > summary::-webkit-details-marker { display: none; }
+.menu-list { position: absolute; right: 0; top: calc(100% + 4px); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; min-width: 210px; z-index: 5; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.menu-list .item { display: block; padding: 7px 10px; border-radius: 6px; color: var(--text); font-size: 14px; margin: 0; cursor: pointer; }
+.menu-list .item:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.menu-list .item.danger { color: var(--bad); }
+.steps { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 14px; counter-reset: step; flex-wrap: wrap; }
+.steps li { counter-increment: step; color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.steps li::before { content: counter(step); width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+.steps li + li::after { content: none; } .steps li + li { padding-left: 10px; border-left: 1px solid var(--line); }
+.steps li.done::before { background: var(--good); border-color: var(--good); color: #fff; content: '\2713'; }
+.steps li.on { color: var(--text); font-weight: 600; } .steps li.on::before { background: var(--accent); border-color: var(--accent); color: #fff; }
+.kitpath { margin-bottom: 12px; font-size: 15px; }
+.cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-bottom: 16px; }
+.cards .card { display: flex; flex-direction: column; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; color: var(--text); }
+.cards .card:hover { border-color: var(--accent); }
+.cards .card .name { font-weight: 600; }
 .logos { display: flex; gap: 12px; flex-wrap: wrap; }
 .logos .logo { border: 2px solid var(--line); border-radius: 8px; padding: 8px; text-align: center; width: 140px; }
 .logos .logo.on { border-color: var(--accent); }
