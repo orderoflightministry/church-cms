@@ -1,0 +1,8 @@
+[
+ { "number": "I", "folder": "Volume I — Principal Instrument", "holds": "Governing instruments" },
+ { "number": "II", "folder": "Volume II — Supplemental Schedules", "holds": "Supplemental schedules" },
+ { "number": "III", "folder": "Volume III — Forms and Registers", "holds": "Forms and registers" },
+ { "number": "IV", "folder": "Volume IV — Legal Research and Authorities", "holds": "Legal research authorities" },
+ { "number": "V", "folder": "Volume V — Technical Specifications", "holds": "Technical specifications" },
+ { "number": "VI", "folder": "Volume VI — Permanent Operational Records", "holds": "Permanent operational records" }
+]

@@ -116,3 +116,7 @@ a[href^="mailto:"], a[href^="tel:"] { white-space: nowrap; }
 .cal-num { font-size: 12px; margin-bottom: 3px; }
 .cal-ev { display: block; font-size: 12px; padding: 1px 4px; margin-bottom: 2px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
 @media (max-width: 700px) { .cal-day { min-height: 60px; } .cal-ev b { display: none; } }
+/* Shown on every screen of a demonstration vault. */
+#demo-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 7px 16px; text-align: center; font-size: 13px; font-weight: 600;
+  background: color-mix(in srgb, var(--warn) 16%, var(--panel)); color: var(--text); border-top: 2px solid var(--warn); }
+body:has(#demo-bar:not([hidden])) main { padding-bottom: 56px; }

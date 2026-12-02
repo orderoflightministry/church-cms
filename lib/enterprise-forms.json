@@ -1,0 +1,162 @@
+{
+ "ENT-002": {
+  "title": "Participating Entity Profile",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "ADM-001": {
+  "title": "Instrument Adoption Record",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "ADM-002": {
+  "title": "Supplemental Schedule Adoption Record",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "ADM-003": {
+  "title": "Administrative Resolution",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "ADM-006": {
+  "title": "Delegation of Authority",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "SVC-006": {
+  "title": "Professional Services Work Order",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "SVC-002": {
+  "title": "Statement of Services Performed",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "SVC-010": {
+  "title": "Professional Service Valuation Statement",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "RND-001": {
+  "title": "Research Project Charter",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "RND-006": {
+  "title": "Experimental Activity Record",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "EXP-001": {
+  "title": "Statement of Business Expenditure",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "LIA-001": {
+  "title": "Statement of Incurred Financial Liability",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "LIA-004": {
+  "title": "Evidence of Economic Performance",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "LIA-005": {
+  "title": "All-Events Test Assessment",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "ACC-001": {
+  "title": "General Journal Entry",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "CRD-002": {
+  "title": "Credit Eligibility Assessment",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "EVD-001": {
+  "title": "Documentary Evidence Registration",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "EVD-007": {
+  "title": "Cryptographic Hash Verification",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "LEG-020": {
+  "title": "Pre-Execution Legal Review",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ },
+ "ADV-001": {
+  "title": "Red-Team Adversarial Review",
+  "volume": "III",
+  "purpose": "",
+  "fields": [],
+  "register": false,
+  "source": ""
+ }
+}

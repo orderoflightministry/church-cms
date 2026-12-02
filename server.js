@@ -27,12 +27,15 @@ const { Legal } = require('./lib/legal');
 const { Citator } = require('./lib/citator');
 const { Enterprise, registerEnterpriseRoutes } = require('./lib/enterprise');
 
-const CONFIG_FILE = path.join(__dirname, 'config.json');
+// DRMA_DEMO=1 (npm run demo) uses its own settings file and the demonstration vault, never the live ones.
+const DEMO = process.env.DRMA_DEMO === '1';
+const CONFIG_FILE = path.join(__dirname, DEMO ? 'config.demo.json' : 'config.json');
+const DEFAULT_VAULT = path.join(__dirname, DEMO ? 'DRMA Demonstration Vault' : 'Demo Vault');
 // Vaults started before the DRMA™ name keep their "Church CMS" folder; new vaults use "DRMA".
 const defaultAppFolder = vault => fs.existsSync(path.join(vault, 'Church CMS')) ? 'Church CMS' : 'DRMA';
 const loadConfig = () => {
   const c = fs.existsSync(CONFIG_FILE) ? JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) : {};
-  return { vault: process.env.VAULT || c.vault || path.join(__dirname, 'Demo Vault'), appFolder: c.appFolder || defaultAppFolder(process.env.VAULT || c.vault || path.join(__dirname, 'Demo Vault')), port: Number(process.env.PORT || c.port || 4580),
+  return { vault: process.env.VAULT || c.vault || DEFAULT_VAULT, appFolder: c.appFolder || defaultAppFolder(process.env.VAULT || c.vault || DEFAULT_VAULT), port: Number(process.env.PORT || c.port || (DEMO ? 4581 : 4580)),
     layout: process.env.LAYOUT || c.layout || '', courtlistener_token: process.env.COURTLISTENER_TOKEN || c.courtlistener_token || '' };
 };
 // config.json sits next to server.js, outside the vault, so secrets such as the CourtListener token never enter the vault.
@@ -233,7 +236,8 @@ function ensureKits() {
 const routes = [];
 const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), fn });
 
-registerEnterpriseRoutes(route, new Enterprise(store, books));
+const enterprise = new Enterprise(store, books, { org, kit });
+registerEnterpriseRoutes(route, enterprise);
 route('GET', '/api/state', () => state());
 route('POST', '/api/settings', (b) => {
   const s = store.readSettings();
@@ -245,7 +249,7 @@ route('POST', '/api/settings', (b) => {
     'payroll_addl_medicare_threshold', 'payroll_futa_rate', 'payroll_suta_rate', 'form1099_threshold', 'compliance_email',
     'wishes_on', 'wishes_channel', 'wishes_hour', 'birthday_message', 'anniversary_message', 'event_reminder_message', 'reminder_channel', 'event_categories',
     'matter_prefix', 'next_matter_number', 'time_prefix', 'next_time_number', 'trust_prefix', 'next_trust_number', 'event_prefix', 'next_event_number',
-    'default_hourly_rate', 'fee_account', 'expense_account', 'trust_bank_account', 'trust_liability_account', 'citator_folder', 'citator_fetch_limit',
+    'default_hourly_rate', 'fee_account', 'expense_account', 'trust_bank_account', 'trust_liability_account', 'citator_folder', 'citator_fetch_limit', 'instruments_entity', 'instruments_folder',
     'matter_kinds', 'party_roles', 'event_kinds', 'positive_law_titles'];
   for (const k of allowed) if (b[k] !== undefined) s[k] = b[k];
   for (const k of ['payroll_ss_rate', 'payroll_medicare_rate', 'payroll_ss_wage_base', 'payroll_addl_medicare_threshold', 'payroll_futa_rate', 'payroll_suta_rate', 'form1099_threshold']) if (s[k] !== undefined) s[k] = Math.max(0, Number(s[k]) || 0);
@@ -257,6 +261,7 @@ route('POST', '/api/settings', (b) => {
   return state();
 });
 route('POST', '/api/config', (b) => {
+  if (DEMO) throw new BookError('The demonstration always uses the demonstration vault. Start DRMA normally to choose your own vault.');
   const vault = String(b.vault || '').trim();
   if (!vault) throw new BookError('Enter the vault folder path.');
   const full = path.resolve(vault.replace(/^~(?=$|[\\/])/, require('os').homedir()));
@@ -704,7 +709,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-if (require.main === module) {
+// Starts the web server. The demonstration (npm run demo) sends no reminders, wishes or messages.
+function start() {
   ensureKits();
   // Event reminders and birthday and anniversary wishes go out, and prayer requests from the members app come in, while the app is running: checked shortly after
   // it starts and every 15 minutes. Nothing is sent until texting or email is set up in Settings.
@@ -713,10 +719,12 @@ if (require.main === module) {
     tasks.sendReminders().then(d => d.length && console.log(`Sent ${d.length} officer task reminder(s).`)).catch(e => console.error('task reminders:', e.message));
     fetchPrayers().then(a => a.length && console.log(`Added ${a.length} prayer request(s) from the members app.`)).catch(e => console.error('prayer requests:', e.message));
   };
-  setTimeout(run, 20000); setInterval(run, 15 * 60000);
+  if (!DEMO) { setTimeout(run, 20000); setInterval(run, 15 * 60000); }
   server.listen(config.port, '127.0.0.1', () => {
     console.log(`DRMA™ is running at http://localhost:${config.port}`);
     console.log(`Vault folder: ${path.join(store.vault, store.appFolder)}`);
+    if (DEMO) console.log('Demonstration mode: fictional records only. Your own vault and settings are not used.');
   });
 }
-module.exports = { server, books, store, kit, org, ops, legal, citator, parseCSV };
+if (require.main === module) start();
+module.exports = { start, server, books, store, kit, org, ops, legal, citator, parseCSV };

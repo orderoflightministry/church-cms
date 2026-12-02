@@ -339,7 +339,7 @@ function editEntity(id) {
   modal(`<h1>${id ? esc(e.name) : 'Add sub-corporation'}</h1><form id="ef">
     ${imageField('logo', e.logo, 'Corporate logo', 'logo')}
     <div class="row">${f('name', 'Short name')}${f('legal_name', 'Legal name')}<label>Type<input name="kind" list="ekinds" value="${esc(e.kind)}"><datalist id="ekinds">${['Nonprofit corporation', 'LLC', 'Single-member LLC', 'For-profit subsidiary', 'Auxiliary', 'School', 'DBA', 'Trust'].map(x => `<option>${x}</option>`).join('')}</datalist></label></div>
-    <div class="row">${f('ein', 'EIN')}${f('state', 'State of incorporation')}${f('incorporated', 'Date incorporated', 'date')}<label>Parent<select name="parent">${entityOptions(e.parent || 'main').replace(`value="${esc(id)}"`, `value="${esc(id)}" disabled`)}</select></label></div>
+    <div class="row">${f('ein', 'EIN')}${f('state', 'State of incorporation')}${f('incorporated', 'Date incorporated', 'date')}<label>Parent<select name="parent"><option value="none" ${e.parent === 'none' ? 'selected' : ''}>Independent (no parent)</option>${entityOptions(e.parent || 'main').replace(`value="${esc(id)}"`, `value="${esc(id)}" disabled`)}</select></label></div>
     <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}</div>
     <div class="row">${f('contact_name', 'Contact person')}${f('phone', 'Phone')}${f('email', 'Email', 'email')}${f('website', 'Website')}</div>
     <p class="muted" style="margin-top:-6px">The logo prints on this corporation's invoices and reports. Without one, the church logo is used.</p>

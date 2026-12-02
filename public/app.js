@@ -52,7 +52,7 @@ const defaultFund = () => (S.funds.find(f => f.restriction === 'unrestricted' &&
 const acctName = id => { const a = S.accounts.find(x => x.id === String(id)); return a ? `${a.code} ${a.name}` : id; };
 const fundName = id => S.funds.find(f => f.id === id)?.name || id || '';
 const programName = id => S.programs.find(p => p.id === id)?.name || id || '';
-const entityName = id => !id || id === 'main' ? S.settings.name : S.entities.find(e => e.id === id)?.name || id;
+const entityName = id => id === 'none' ? 'Independent (no parent)' : !id || id === 'main' ? S.settings.name : S.entities.find(e => e.id === id)?.name || id;
 const hasEntities = () => S.entities.length > 0;
 const programOptions = (sel, blank = '—') => `<option value="">${blank}</option>` + ['ministry', 'mission', 'project', 'enterprise', 'department'].map(k => {
   const ps = S.programs.filter(p => p.kind === k && (p.active || p.id === sel));
@@ -116,7 +116,12 @@ function chrome() {
   const cur = location.hash.slice(2).split(/[/?]/)[0] || 'dashboard';
   $('#nav').innerHTML = NAV.map(([k, l]) => k === 'sep' ? `<div class="sep">${esc(l)}</div>` : `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`).join('');
   $('#vault-hint').textContent = S.config.layout === 'numbered' ? `Vault: ${S.config.vault} (numbered sections)` : `Vault: ${S.config.vault}/${S.config.appFolder}`;
-  document.title = `DRMA™ · ${S.settings.name || ''}`;
+  document.title = `${S.settings.demonstration ? 'DEMONSTRATION · ' : ''}DRMA™ · ${S.settings.name || ''}`;
+  // A demonstration vault holds fictional records only; say so on every screen.
+  let bar = $('#demo-bar');
+  if (S.settings.demonstration && !bar) { bar = document.createElement('div'); bar.id = 'demo-bar'; document.body.append(bar); }
+  if (bar) bar.textContent = S.settings.demonstration ? 'Demonstration vault: every name, number and transaction here is fictional. Nothing here reaches your live books.' : '';
+  if (bar) bar.hidden = !S.settings.demonstration;
 }
 async function refresh() { S = await get('/api/state'); chrome(); }
 

@@ -1,11 +1,12 @@
 {
   "name": "drma",
   "version": "2.4.0",
-  "description": "DRMA\u2122 business management for churches and ministries: double-entry accrual accounting, giving, members, officers, sub-corporations, kitchen and farm, payroll, tax filing worksheets and compliance reminders, stored in an Obsidian vault.",
+  "description": "DRMA™ business management for churches and ministries: double-entry accrual accounting, giving, members, officers, sub-corporations, kitchen and farm, payroll, tax filing worksheets and compliance reminders, stored in an Obsidian vault.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/legal.test.js test/citator.test.js test/enterprise.test.js"
+    "test": "node --test test/legal.test.js test/citator.test.js test/enterprise.test.js test/demo.test.js",
+    "demo": "node demo.js"
   },
   "engines": {
     "node": ">=18"
