@@ -1,162 +1,2026 @@
 {
- "ENT-002": {
-  "title": "Participating Entity Profile",
-  "volume": "III",
-  "purpose": "",
-  "fields": [],
-  "register": false,
-  "source": ""
- },
  "ADM-001": {
   "title": "Instrument Adoption Record",
   "volume": "III",
   "purpose": "",
-  "fields": [],
   "register": false,
-  "source": ""
+  "text": false,
+  "fields": []
  },
  "ADM-002": {
   "title": "Supplemental Schedule Adoption Record",
   "volume": "III",
   "purpose": "",
-  "fields": [],
   "register": false,
-  "source": ""
+  "text": false,
+  "fields": []
  },
  "ADM-003": {
   "title": "Administrative Resolution",
   "volume": "III",
-  "purpose": "",
-  "fields": [],
+  "purpose": "The Administrative Resolution establishes the means through which individual administrative decisions are formally documented and authorized.",
   "register": false,
-  "source": ""
+  "text": true,
+  "fields": []
+ },
+ "ADM-004": {
+  "title": "Statement of Administrative Findings",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADM-005": {
+  "title": "Designation of Functional Capacity",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
  },
  "ADM-006": {
   "title": "Delegation of Authority",
   "volume": "III",
-  "purpose": "",
-  "fields": [],
+  "purpose": "The Delegation of Authority establishes the means through which a person possessing actual authority authorizes another person to undertake specified administrative, commercial, financial, technological or institutional activities.",
   "register": false,
-  "source": ""
+  "text": true,
+  "fields": []
  },
- "SVC-006": {
-  "title": "Professional Services Work Order",
+ "ADM-007": {
+  "title": "Revocation of Delegated Authority",
   "volume": "III",
   "purpose": "",
-  "fields": [],
   "register": false,
-  "source": ""
+  "text": false,
+  "fields": []
+ },
+ "ADM-008": {
+  "title": "Administrative Decision Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADM-009": {
+  "title": "Amendment and Restatement Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADM-010": {
+  "title": "Register of Authorized Representatives",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ADM-011": {
+  "title": "Business Activity Declaration",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADM-012": {
+  "title": "Register of Existing Agreements",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "SVC-001": {
+  "title": "Authorization for Professional Services",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
  },
  "SVC-002": {
   "title": "Statement of Services Performed",
   "volume": "III",
   "purpose": "",
-  "fields": [],
   "register": false,
-  "source": ""
+  "text": false,
+  "fields": []
+ },
+ "SVC-003": {
+  "title": "Daily Performance Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "SVC-004": {
+  "title": "Weekly Performance Statement",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "SVC-005": {
+  "title": "Monthly Statement of Services",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "SVC-006": {
+  "title": "Professional Services Work Order",
+  "volume": "III",
+  "purpose": "The Professional Services Work Order establishes the relationship between an authorized business activity and the particular services necessary to accomplish it.",
+  "register": false,
+  "text": true,
+  "fields": []
+ },
+ "SVC-007": {
+  "title": "Project Assignment and Scope of Performance",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "SVC-008": {
+  "title": "Statement of Completed Performance",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "SVC-009": {
+  "title": "Deliverable Acceptance Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
  },
  "SVC-010": {
   "title": "Professional Service Valuation Statement",
   "volume": "III",
-  "purpose": "",
-  "fields": [],
+  "purpose": "The Professional Service Valuation Statement establishes a uniform methodology for determining and documenting the economic value of professional services performed in connection with business, research, technological development and institutional administration.",
   "register": false,
-  "source": ""
+  "text": true,
+  "fields": []
  },
- "RND-001": {
-  "title": "Research Project Charter",
+ "SVC-011": {
+  "title": "Market Rate and Valuation Assessment",
   "volume": "III",
   "purpose": "",
-  "fields": [],
   "register": false,
-  "source": ""
+  "text": false,
+  "fields": []
  },
- "RND-006": {
-  "title": "Experimental Activity Record",
+ "SVC-012": {
+  "title": "Fixed Project Valuation",
   "volume": "III",
   "purpose": "",
-  "fields": [],
   "register": false,
-  "source": ""
+  "text": false,
+  "fields": []
  },
- "EXP-001": {
-  "title": "Statement of Business Expenditure",
+ "SVC-013": {
+  "title": "Deferred Payment Schedule",
   "volume": "III",
   "purpose": "",
-  "fields": [],
   "register": false,
-  "source": ""
+  "text": false,
+  "fields": []
+ },
+ "SVC-014": {
+  "title": "Internal Deferred Service Allocation",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "SVC-015": {
+  "title": "Three-Year Retrospective Service Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
  },
  "LIA-001": {
   "title": "Statement of Incurred Financial Liability",
   "volume": "III",
-  "purpose": "",
-  "fields": [],
+  "purpose": "The Statement of Incurred Financial Liability establishes the principal documentary mechanism for identifying, substantiating, classifying and administering financial obligations incurred in connection with the activities of the Proprietorship and other participating organizations.",
   "register": false,
-  "source": ""
+  "text": true,
+  "fields": []
+ },
+ "LIA-002": {
+  "title": "Register of Outstanding Financial Obligations",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "LIA-003": {
+  "title": "Statement of Underlying Consideration",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
  },
  "LIA-004": {
   "title": "Evidence of Economic Performance",
   "volume": "III",
-  "purpose": "",
-  "fields": [],
+  "purpose": "The Evidence of Economic Performance establishes the documentary mechanism for identifying when, how and to what extent the performance associated with an incurred liability has occurred.",
   "register": false,
-  "source": ""
+  "text": true,
+  "fields": []
  },
  "LIA-005": {
   "title": "All-Events Test Assessment",
   "volume": "III",
-  "purpose": "",
-  "fields": [],
+  "purpose": "The All-Events Test Assessment consolidates the financial, contractual, evidentiary and statutory information established by the preceding forms into a unified determination of the applicable timing of liability recognition.",
   "register": false,
-  "source": ""
+  "text": true,
+  "fields": []
+ },
+ "LIA-006": {
+  "title": "Accrued Expenditure Recognition Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LIA-007": {
+  "title": "Financial Liability Classification Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LIA-008": {
+  "title": "Statement of Contingent Liability",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LIA-009": {
+  "title": "Statement of Disputed Obligation",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LIA-010": {
+  "title": "Financial Obligation Reconciliation",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LIA-011": {
+  "title": "Modification of Financial Obligation",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LIA-012": {
+  "title": "Settlement and Satisfaction Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LIA-013": {
+  "title": "Cancellation or Discharge Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LIA-014": {
+  "title": "Creditor Confirmation of Outstanding Balance",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LIA-015": {
+  "title": "Financial Liability Supporting Evidence Index",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-001": {
+  "title": "Promissory Note Template",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-002": {
+  "title": "Financial Instrument Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "FIN-003": {
+  "title": "Statement of Instrument Issuance",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-004": {
+  "title": "Statement of Presentment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-005": {
+  "title": "Instrument Collection and Settlement Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-006": {
+  "title": "Instrument Transfer and Indorsement Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-007": {
+  "title": "Statement of Outstanding Principal",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-008": {
+  "title": "Financial Instrument Valuation Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-009": {
+  "title": "Register of Choses in Action",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "FIN-010": {
+  "title": "Assignment of Receivable",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-011": {
+  "title": "Assignment of Contractual Rights",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-012": {
+  "title": "Statement of Property Ownership",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-013": {
+  "title": "Collateral Identification Statement",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-014": {
+  "title": "Register of Encumbrances",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "FIN-015": {
+  "title": "Security Interest Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "FIN-016": {
+  "title": "Collateral Valuation Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-017": {
+  "title": "Collateral Release Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "FIN-018": {
+  "title": "Financing Transaction Statement",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-001": {
+  "title": "Statement of Business Expenditure",
+  "volume": "III",
+  "purpose": "The Statement of Business Expenditure establishes the principal documentary record for expenditures associated with the actual activities of the Proprietorship and other participating organizations.",
+  "register": false,
+  "text": true,
+  "fields": []
+ },
+ "EXP-002": {
+  "title": "Expenditure Authorization",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-003": {
+  "title": "Statement of Business Purpose",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-004": {
+  "title": "Operational Resource Requirement Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-005": {
+  "title": "Business and Nonbusiness Use Allocation",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-006": {
+  "title": "Personally Funded Business Expenditure Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-007": {
+  "title": "Proprietor Capital Contribution Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-008": {
+  "title": "Proprietor Withdrawal Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-009": {
+  "title": "Third-Party Reimbursement Statement",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-010": {
+  "title": "Business Travel Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-011": {
+  "title": "Transportation and Mileage Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "EXP-012": {
+  "title": "Business Property Acquisition Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-013": {
+  "title": "Asset Placed-in-Service Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-014": {
+  "title": "Capital Expenditure Classification",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EXP-015": {
+  "title": "Depreciation and Amortization Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
  },
  "ACC-001": {
   "title": "General Journal Entry",
   "volume": "III",
-  "purpose": "",
-  "fields": [],
+  "purpose": "The General Journal Entry establishes the transactional accounting foundation of your enterprise administration system.",
   "register": false,
-  "source": ""
+  "text": true,
+  "fields": []
+ },
+ "ACC-002": {
+  "title": "Accounting Transaction Voucher",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-003": {
+  "title": "Chart of Accounts Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ACC-004": {
+  "title": "Accounts Payable Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ACC-005": {
+  "title": "Accounts Receivable Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ACC-006": {
+  "title": "Accrued Expenditure Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ACC-007": {
+  "title": "Bank Reconciliation Statement",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-008": {
+  "title": "Financial Adjustment Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-009": {
+  "title": "Correcting Journal Entry",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-010": {
+  "title": "Operating Loss Statement",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-011": {
+  "title": "Business Loss Recognition Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-012": {
+  "title": "Bad Debt Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-013": {
+  "title": "Trial Balance",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-014": {
+  "title": "Statement of Operations",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-015": {
+  "title": "Balance Sheet",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-016": {
+  "title": "Statement of Cash Flows",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-017": {
+  "title": "Statement of Proprietor Equity",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-018": {
+  "title": "Federal and California Tax Reconciliation",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-019": {
+  "title": "Annual Closing Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ACC-020": {
+  "title": "Three-Year Retrospective Accounting Review",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-001": {
+  "title": "Research Project Charter",
+  "volume": "III",
+  "purpose": "The Research Project Charter establishes the administrative, scientific, technological, financial and documentary framework for an identifiable research and development undertaking.",
+  "register": false,
+  "text": true,
+  "fields": []
+ },
+ "RND-002": {
+  "title": "Business Component Identification",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-003": {
+  "title": "Statement of Technical Uncertainty",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-004": {
+  "title": "Research Hypothesis and Objectives",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-005": {
+  "title": "Alternative Solutions Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-006": {
+  "title": "Experimental Activity Record",
+  "volume": "III",
+  "purpose": "The Experimental Activity Record documents the actual investigative and experimental procedures undertaken pursuant to a Research Project Charter.",
+  "register": false,
+  "text": true,
+  "fields": []
+ },
+ "RND-007": {
+  "title": "Prototype Development Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-008": {
+  "title": "Technical Testing Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-009": {
+  "title": "Experimental Failure and Findings Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-010": {
+  "title": "Research Expenditure Statement",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-011": {
+  "title": "Research Personnel Activity Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-012": {
+  "title": "Contract Research Expenditure Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-013": {
+  "title": "Research Materials and Supplies Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "RND-014": {
+  "title": "Research Results and Conclusions",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-015": {
+  "title": "Technological Improvement Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-016": {
+  "title": "Commercial Application Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-017": {
+  "title": "Research Project Completion Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "RND-018": {
+  "title": "Research Credit Qualification Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "CRD-001": {
+  "title": "Statutory Credit Research Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
  },
  "CRD-002": {
   "title": "Credit Eligibility Assessment",
   "volume": "III",
-  "purpose": "",
-  "fields": [],
+  "purpose": "The Credit Eligibility Assessment establishes the principal framework for researching, identifying, substantiating, calculating and administering statutory credits associated with actual business activities.",
   "register": false,
-  "source": ""
+  "text": true,
+  "fields": []
  },
- "EVD-001": {
-  "title": "Documentary Evidence Registration",
+ "CRD-003": {
+  "title": "Qualified Expenditure Assessment",
   "volume": "III",
   "purpose": "",
-  "fields": [],
   "register": false,
-  "source": ""
+  "text": false,
+  "fields": []
  },
- "EVD-007": {
-  "title": "Cryptographic Hash Verification",
+ "CRD-004": {
+  "title": "Credit Calculation Worksheet",
   "volume": "III",
   "purpose": "",
-  "fields": [],
   "register": false,
-  "source": ""
+  "text": false,
+  "fields": []
+ },
+ "CRD-005": {
+  "title": "Federal Research Credit Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "CRD-006": {
+  "title": "California Research Credit Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "CRD-007": {
+  "title": "Credit Supporting Documentation Index",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "CRD-008": {
+  "title": "Statutory Election Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "CRD-009": {
+  "title": "Credit Utilization Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "CRD-010": {
+  "title": "Credit Carryforward Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "CRD-011": {
+  "title": "Credit Expiration Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "CRD-012": {
+  "title": "Deduction and Credit Coordination Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "CRD-013": {
+  "title": "Federal and State Credit Reconciliation",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "CRD-014": {
+  "title": "Historical Credit Eligibility Review",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "CRD-015": {
+  "title": "Credit Claim and Filing Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "HWL-001": {
+  "title": "Occupational Performance Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-002": {
+  "title": "Professional Resource Requirement Statement",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-003": {
+  "title": "Wellness Research Project Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-004": {
+  "title": "Commercial Product Evaluation Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-005": {
+  "title": "Research and Demonstration Materials Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "HWL-006": {
+  "title": "Occupational Hygiene and Sanitation Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-007": {
+  "title": "Workplace Ergonomic Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-008": {
+  "title": "Occupational Safety Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-009": {
+  "title": "Professional Development Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-010": {
+  "title": "Wellness Client Consultation Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-011": {
+  "title": "Educational Program Development Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-012": {
+  "title": "Occupational Expenditure Classification",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-013": {
+  "title": "Research Product Utilization Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-014": {
+  "title": "Wellness Technology Development Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "HWL-015": {
+  "title": "Professional Readiness Review",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-001": {
+  "title": "Contractual Capacity and Authority Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-002": {
+  "title": "Contract Formation Review",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-003": {
+  "title": "Choice-of-Law Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-004": {
+  "title": "Jurisdiction, Forum and Venue Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-005": {
+  "title": "Indemnification Risk Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-006": {
+  "title": "Duty-to-Defend Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-007": {
+  "title": "Hold-Harmless Provision Review",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-008": {
+  "title": "Waiver and Release Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-009": {
+  "title": "Assignment and Transfer Review",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-010": {
+  "title": "Guarantee and Suretyship Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-011": {
+  "title": "Third-Party Beneficiary Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-012": {
+  "title": "Security Interest Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-013": {
+  "title": "Cross-Default and Cross-Collateralization Review",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-014": {
+  "title": "Incorporation-by-Reference Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-015": {
+  "title": "Apparent Authority and Ratification Review",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-016": {
+  "title": "Contractual Risk Acceptance Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-017": {
+  "title": "Statutory Authority Research Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-018": {
+  "title": "Judicial Authority Research Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "LEG-019": {
+  "title": "Legal Findings and Conclusions Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
  },
  "LEG-020": {
   "title": "Pre-Execution Legal Review",
   "volume": "III",
-  "purpose": "",
-  "fields": [],
+  "purpose": "The Pre-Execution Legal Review establishes a uniform examination procedure for instruments before their adoption, execution, delivery, acceptance or implementation.",
   "register": false,
-  "source": ""
+  "text": true,
+  "fields": []
  },
- "ADV-001": {
-  "title": "Red-Team Adversarial Review",
+ "ARB-001": {
+  "title": "Arbitration Agreement Register",
   "volume": "III",
   "purpose": "",
-  "fields": [],
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ARB-002": {
+  "title": "Assessment of Arbitral Authority",
+  "volume": "III",
+  "purpose": "",
   "register": false,
-  "source": ""
+  "text": false,
+  "fields": []
+ },
+ "ARB-003": {
+  "title": "Statement of Claim",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARB-004": {
+  "title": "Statement of Defense",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARB-005": {
+  "title": "Counterclaim",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARB-006": {
+  "title": "Notice of Dispute",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARB-007": {
+  "title": "Arbitrator Appointment Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARB-008": {
+  "title": "Arbitrator Disclosure Statement",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARB-009": {
+  "title": "Conflict-of-Interest Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARB-010": {
+  "title": "Evidentiary Submission Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ARB-011": {
+  "title": "Procedural Order Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ARB-012": {
+  "title": "Settlement Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARB-013": {
+  "title": "Arbitration Award Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ARB-014": {
+  "title": "Award Financial Consequences Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARB-015": {
+  "title": "Award Enforcement Status Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "EVD-001": {
+  "title": "Documentary Evidence Registration",
+  "volume": "III",
+  "purpose": "The Documentary Evidence Registration form establishes the principal documentary infrastructure supporting the entire six-volume Master Instrument.",
+  "register": false,
+  "text": true,
+  "fields": []
+ },
+ "EVD-002": {
+  "title": "Statement of Record Provenance",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EVD-003": {
+  "title": "Record Custodian Declaration",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EVD-004": {
+  "title": "Chain-of-Custody Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EVD-005": {
+  "title": "Record Authentication Statement",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EVD-006": {
+  "title": "Electronic Signature Verification",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EVD-007": {
+  "title": "Cryptographic Hash Verification",
+  "volume": "III",
+  "purpose": "The Cryptographic Hash Verification form establishes a uniform mechanism for verifying the integrity of documentary records, financial transactions, institutional registers, historical sources, software components and archival materials.",
+  "register": false,
+  "text": true,
+  "fields": []
+ },
+ "EVD-008": {
+  "title": "Documentary Timestamp Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EVD-009": {
+  "title": "Historical Record Reconstruction",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EVD-010": {
+  "title": "Record Correction and Amendment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EVD-011": {
+  "title": "Corroborating Evidence Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "EVD-012": {
+  "title": "Contradictory Evidence Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "EVD-013": {
+  "title": "Documentary Production Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "EVD-014": {
+  "title": "Record Retention Classification",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "EVD-015": {
+  "title": "Legal Hold and Preservation Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "TEC-001": {
+  "title": "Software Development Project Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "TEC-002": {
+  "title": "Technical Requirements Specification",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "TEC-003": {
+  "title": "Software Architecture Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "TEC-004": {
+  "title": "Source Code and Version Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "TEC-005": {
+  "title": "Software Testing and Validation",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "TEC-006": {
+  "title": "Software Release Authorization",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "TEC-007": {
+  "title": "Intellectual Property Creation Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "TEC-008": {
+  "title": "Intellectual Property Ownership Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "TEC-009": {
+  "title": "License and Permitted Use Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "TEC-010": {
+  "title": "Third-Party Software Dependency Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "TEC-011": {
+  "title": "Smart Contract Authorization",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "TEC-012": {
+  "title": "Smart Contract Code Review",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "TEC-013": {
+  "title": "Blockchain Transaction Verification",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "TEC-014": {
+  "title": "Cryptographic Key Custody Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "TEC-015": {
+  "title": "Technology Security Incident Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ENT-001": {
+  "title": "Enterprise Registration Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ENT-002": {
+  "title": "Participating Entity Profile",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ENT-003": {
+  "title": "Organizational Hierarchy Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ENT-004": {
+  "title": "Offices and Appointments Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ENT-005": {
+  "title": "Membership Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ENT-006": {
+  "title": "Inter-Entity Transaction Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ENT-007": {
+  "title": "Related-Party Transaction Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ENT-008": {
+  "title": "Shared Expenditure Allocation",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ENT-009": {
+  "title": "Inter-Entity Financing Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ENT-010": {
+  "title": "Conflicts of Interest Declaration",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ENT-011": {
+  "title": "Restricted Property Register",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ENT-012": {
+  "title": "Inter-Entity Account Reconciliation",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ENT-013": {
+  "title": "Information-Sharing Authorization",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ENT-014": {
+  "title": "Institutional Withdrawal Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ENT-015": {
+  "title": "Administrative Succession Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-001": {
+  "title": "Historical Source Registration",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-002": {
+  "title": "Historical Document Transcription",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-003": {
+  "title": "Archival Provenance Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-004": {
+  "title": "Historical Administrative Systems Analysis",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-005": {
+  "title": "Ecclesiastical Register Entry",
+  "volume": "III",
+  "purpose": "",
+  "register": true,
+  "text": false,
+  "fields": []
+ },
+ "ARC-006": {
+  "title": "Family and Genealogical Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-007": {
+  "title": "Archival Acquisition Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-008": {
+  "title": "Archival Custodianship Transfer",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-009": {
+  "title": "Digitization and Preservation Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-010": {
+  "title": "Archival Integrity Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-011": {
+  "title": "Digital Format Migration Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-012": {
+  "title": "Restoration and Recovery Test",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-013": {
+  "title": "Long-Term Preservation Plan",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-014": {
+  "title": "Archival Access Authorization",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ARC-015": {
+  "title": "Archival Disposition Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-001": {
+  "title": "Red-Team Adversarial Review and Integrated Enterprise Vulnerability Assessment",
+  "volume": "III",
+  "purpose": "The purpose of this instrument is to subject the enterprise's governing documents, financial practices, institutional arrangements and technical infrastructure to systematic examination from competing perspectives before their operational implementation.",
+  "register": false,
+  "text": true,
+  "fields": []
+ },
+ "ADV-002": {
+  "title": "Blue-Team Corrective Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-003": {
+  "title": "Black-Letter Law Verification",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-004": {
+  "title": "Forensic Accounting Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-005": {
+  "title": "Game-Theory and Strategic Incentive Analysis",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-006": {
+  "title": "Contractual Vulnerability Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-007": {
+  "title": "Evidentiary Challenge Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-008": {
+  "title": "Jurisdictional Risk Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-009": {
+  "title": "Technical Attack Surface Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-010": {
+  "title": "Smart Contract Adversarial Test",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-011": {
+  "title": "Conflict-of-Interest Scenario Analysis",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-012": {
+  "title": "Financial Exposure Assessment",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-013": {
+  "title": "Corrective Action Authorization",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-014": {
+  "title": "Residual Risk Acceptance",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
+ },
+ "ADV-015": {
+  "title": "Final Approval, Revision or Rejection Record",
+  "volume": "III",
+  "purpose": "",
+  "register": false,
+  "text": false,
+  "fields": []
  }
 }

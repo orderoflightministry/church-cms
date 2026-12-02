@@ -29,6 +29,14 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 ## Released
 
+### 2.5.0 · 2026-12-02 (enterprise branch)
+
+- Enterprise Administration rebuilt from the enterprise expansion requirements: records on the 253 Volume III forms tied to organizations (including the church), officers, projects and posted transactions; memorandum amounts kept off the ledger; Prepare document fills the form's own Volume III wording from the records for editing before it is filed in the Corporate Kit; the six volume folders set up in the kit of the organization you choose.
+- Demonstration vault (`npm run demo`): fictional multi-entity records and balanced example books in their own vault, settings file and port.
+- Sub-Corporations: an entity can be Independent (no parent).
+- Case management (matters, calendar, time and billing, client trust ledger, citator) merged in from main.
+- Fixed: the earlier Enterprise Administration could not choose the main organization.
+
 ### 2.4.0 · 2026-10-15
 
 - Officer Tasks: give tasks to officers and directors with due dates, priority, status and a running list of updates. Officers get each task by email and in the officers' team chat (Slack, Microsoft Teams, Discord or Google Chat), with a reminder the day before it is due and once if it becomes overdue. Open tasks due this week show on the Dashboard; tasks export to CSV.

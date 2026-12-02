@@ -87,3 +87,18 @@ test('the six volumes are set up on request and documents are filed without over
   assert.equal(vol.documents.length, 2);
   assert.equal(vol.documents[0].adopted, false);
 });
+
+test('a form whose text is in Volume III is filled in word for word, with only known particulars added', t => {
+  const { e, kit, books, input } = fixture(t, true);
+  e.setupVolumes();
+  const dir = kit.folderPath(e.volumeFolder('III'));
+  fs.writeFileSync(path.join(dir, 'Form.md'), `---\ndocument_id: "V03-FRM-${input.form}"\nversion: "1.0"\nadopted: false\n---\n\nIntroduction.\n\n1. Standardized printable form\n\n# THE FORM\n\nParticipating Entity Reference:\n\nPrepared By:\n\nOriginating Transaction Identifier:\n`);
+  const j = books.saveEntry({ date: '2026-01-05', memo: 'Example', lines: [{ account: '5320', debit: 10, credit: 0 }, { account: '1000', debit: 0, credit: 10 }] });
+  const r = e.save({ ...input, transactions: [j.id] });
+  const body = e.document(r.record_id).body;
+  assert.match(body, /^# THE FORM/);
+  assert.ok(!body.includes('Introduction.'));
+  assert.match(body, /Participating Entity Reference: .+\(main\)/);
+  assert.match(body, /\nPrepared By:\n/);
+  assert.ok(body.includes(`Originating Transaction Identifier: ${j.id}`));
+});

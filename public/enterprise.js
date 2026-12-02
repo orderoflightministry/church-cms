@@ -32,8 +32,8 @@ async function drawEnterprise() {
     ['#ef-ent', '#ef-form'].forEach(s => $(s).onchange = draw); $('#ef-q').oninput = draw; draw();
   } else if (entTab === 'forms') {
     const rows = Object.entries(entForms);
-    box.innerHTML = `<table><tr><th>Form</th><th>Title</th><th>Kind</th><th>Purpose</th><th>Fields</th><th></th></tr>
-      ${rows.map(([k, f]) => `<tr><td>${esc(k)}</td><td>${esc(f.title)}</td><td>${f.register ? 'Register' : 'Form'}</td><td>${esc(f.purpose)}</td><td>${(f.fields || []).length || ''}</td>
+    box.innerHTML = `<table><tr><th>Form</th><th>Title</th><th>Kind</th><th>Purpose</th><th>Form text</th><th></th></tr>
+      ${rows.map(([k, f]) => `<tr><td>${esc(k)}</td><td>${esc(f.title)}</td><td>${f.register ? 'Register' : 'Form'}</td><td>${esc(f.purpose)}</td><td>${f.text ? 'In the archive' : '<span class="muted">Title only</span>'}</td>
         <td><button class="small" onclick="editEnterprise(null, '${esc(k)}')">Use</button></td></tr>`).join('')}</table>`;
   } else if (entTab === 'volumes') {
     const vols = await get('/api/enterprise/volumes');

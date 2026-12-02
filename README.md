@@ -19,7 +19,7 @@ It runs on your own computer. Nothing is sent anywhere.
 4. Open http://localhost:4580 in your browser.
 5. Go to **Settings → Obsidian vault**, paste the full path of your vault folder (for example `/Users/you/Documents/MyVault` or `C:\Users\you\Documents\MyVault`) and click **Use this vault**.
 
-Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`, which you can open in Obsidian with "Open folder as vault" to try things out.
+Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`, which you can open in Obsidian with "Open folder as vault" to try things out. To see the app filled with fictional example records, run `npm run demo` instead (see Demonstration vault below).
 
 ## What's in it
 
@@ -112,6 +112,16 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 - CSV export of people, gifts, ministries and projects, officers, inventory, waste log, employees, payroll, compliance calendar, sub-corporations, accounts, funds, journal lines, invoices, bills, matters, time entries, trust transactions and the case calendar.
 - CSV import of people, gift history from another church system, ministries and projects, accounts, funds and journal entries (sample files are on the Import and Export page).
 - Full backup to .zip and restore from .zip.
+
+**Enterprise Administration** (Organization → Enterprise Administration)
+- Records on the Master Instrument's forms and registers (Volume III, 253 forms in the catalog). Each record names the organization, the project, the counterparty, the officers or authorized representatives acting and the journal entries, invoices and bills it concerns, plus the governing articles and schedules and the supporting evidence.
+- Memorandum amounts (internal service valuations, projected liabilities, hypothetical credits) are kept on the record and totalled on their own tab. They never post to the journal, reports or statements. A record points to transactions posted the normal way, so nothing is recognized twice.
+- Records are never overwritten: each change is a new revision with a fingerprint (SHA-256) of its content and of the revision before it, so a later edit made outside the app is detected.
+- **Prepare document** takes the form's own wording from Volume III in the Corporate Kit, fills in what the records answer for certain (organization, enterprise reference, revision, project, transaction numbers and dates, service provider, evidence, preparation date), leaves every other line blank for the preparer, and lets you edit it before it is saved to the kit. Saving never signs, adopts or amends anything.
+- **The six volumes** tab sets up the folders Volume I — Principal Instrument through Volume VI — Permanent Operational Records in the Corporate Kit of the organization you choose, and lists each document's ID, version, status and whether it has been adopted.
+
+**Demonstration vault**
+- `npm run demo` opens DRMA™ at http://localhost:4581 on a separate `DRMA Demonstration Vault` with fictional organizations (a California sole proprietorship, a corporation, an independent institution and the church as the ecclesiastical organization), customers, vendors, professional service providers, officers, research projects, property and balanced example books: a capital contribution, an expense paid personally by the proprietor, equipment bought with financing, an accrued legal fee settled by a promissory note and paid in part, research costs, receivables, payables and a finished bank reconciliation. Every screen says it is a demonstration. It has its own settings file (`config.demo.json`), will not open any other vault, sends no messages, and enters no tax identification numbers.
 
 ## How it uses your vault
 
@@ -224,7 +234,8 @@ No build step and no dependencies: plain Node.js on the server and plain JavaScr
 | `lib/ops.js` | Kitchen waste log, payroll, tax filing worksheets, compliance calendar and .ics export |
 | `lib/legal.js` | Matters, calendar, time and billing, client trust ledger |
 | `lib/citator.js` | Case and statute citator (CourtListener and GovInfo) |
-| `lib/enterprise.js` | Enterprise Administration records (memorandum only, never posted) |
+| `lib/enterprise.js`, `lib/enterprise-forms.json`, `lib/enterprise-volumes.json` | Enterprise Administration: form records (memorandum only, never posted), documents from the Volume III form text, the six volumes |
+| `lib/demo.js`, `demo.js` | The demonstration vault and `npm run demo` |
 | `lib/kit.js` | Corporate kit folders, uploads, templates, zip import and export |
 | `lib/store.js` | Reads and writes vault notes |
 | `lib/seed.js` | Starter content for a new vault and upgrades for older vaults |
