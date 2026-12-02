@@ -10,9 +10,9 @@ const personOptions = (sel, blank = 'Choose…') => `<option value="">${blank}</
 
 // ---------- people ----------
 views.people = async () => {
-  main(`<h1>People<span class="grow"></span><button onclick="window.print()">Print directory</button><button class="primary" onclick="editPerson()">Add person or organization</button></h1>
+  main(`<h1>People<span class="grow"></span><button onclick="window.print()">Print directory</button><a class="btn" href="/export/id-cards.zip" title="A spreadsheet of members with their photos and Member ID QR codes, for IDCreator or another badge maker">ID cards</a><button class="primary" onclick="editPerson()">Add person or organization</button></h1>
     <div class="panel row no-print">
-      <label>Search<input id="pq" placeholder="Name, email, phone, household…"></label>
+      <label>Search<input id="pq" placeholder="Name, Member ID, email, phone, household…"></label>
       <label>Type<select id="pk"><option value="">All types</option>${PERSON_KINDS.map(k => `<option>${k}</option>`).join('')}</select></label>
       <label>Membership<select id="ps"><option value="">Any status</option>${chipList('membership_statuses').map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
       <label>Serves in<select id="pp">${programOptions('', 'Any ministry')}</select></label>
@@ -21,10 +21,10 @@ views.people = async () => {
   const draw = () => {
     const q = $('#pq').value.toLowerCase(), k = $('#pk').value, st = $('#ps').value, pr = $('#pp').value;
     const rows = S.contacts.filter(c => (!k || c.kind === k) && (!st || c.membership_status === st) && (!pr || (c.programs || []).includes(pr))
-      && (!q || [c.name, c.email, c.phone, c.household, c.envelope, c.roles].join(' ').toLowerCase().includes(q)));
-    const row = c => `<tr class="click" onclick="location.hash='#/person/${encodeURIComponent(c.id)}'"><td>${esc(c.name)}</td><td>${esc(c.kind)}</td><td>${esc(c.membership_status)}</td><td>${esc(c.household)}</td>
-      <td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td class="muted">${(c.programs || []).map(programName).map(esc).join(', ')}</td></tr>`;
-    const head = '<tr><th>Name</th><th>Type</th><th>Membership</th><th>Household</th><th>Email</th><th>Phone</th><th>Serves in</th></tr>';
+      && (!q || [c.name, c.member_id, c.email, c.phone, c.mobile, c.household, c.envelope, c.roles].join(' ').toLowerCase().includes(q)));
+    const row = c => `<tr class="click" onclick="location.hash='#/person/${encodeURIComponent(c.id)}'"><td class="who">${avatar(c.photo, c.name, 32)}${esc(c.name)}</td><td>${esc(c.member_id)}</td><td>${esc(c.kind)}</td><td>${esc(c.membership_status)}</td><td>${esc(c.household)}</td>
+      <td>${mailLink(c.email)}</td><td>${telLink(c.phone || c.mobile)}</td><td class="muted">${(c.programs || []).map(programName).map(esc).join(', ')}</td></tr>`;
+    const head = '<tr><th>Name</th><th>Member ID</th><th>Type</th><th>Membership</th><th>Household</th><th>Email</th><th>Phone</th><th>Serves in</th></tr>';
     if (!rows.length) return $('#plist').innerHTML = '<p class="muted">No one matches.</p>';
     if ($('#ph').checked) {
       const groups = {};
@@ -40,18 +40,23 @@ function editPerson(id) {
   const c = S.contacts.find(x => x.id === id) || { kind: 'member', programs: [] };
   const f = (k, l, t = 'text') => `<label>${l}<input type="${t}" name="${k}" value="${esc(c[k])}"></label>`;
   modal(`<h1>${id ? esc(c.name) : 'Add person or organization'}</h1><form id="pf">
-    <div class="row">${f('name', 'Full name')}<label>Type<select name="kind">${PERSON_KINDS.map(k => `<option ${k === c.kind ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+    ${imageField('photo', c.photo, 'Headshot')}
+    <div class="row">${f('name', 'Full name')}${f('member_id', 'Member ID')}<label>Type<select name="kind">${PERSON_KINDS.map(k => `<option ${k === c.kind ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
       <label>Membership<select name="membership_status"><option value="">—</option>${chipList('membership_statuses').map(x => `<option ${x === c.membership_status ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div>
-    <div class="row">${f('household', 'Household')}${f('envelope', 'Giving envelope no.')}${f('email', 'Email', 'email')}${f('phone', 'Phone')}</div>
+    <div class="row">${f('household', 'Household')}${f('envelope', 'Giving envelope no.')}</div>
+    <div class="row">${f('email', 'Email', 'email')}${f('phone', 'Phone')}${f('mobile', 'Mobile')}</div>
+    <p class="muted" style="margin-top:-6px">Leave Member ID blank to assign the next number automatically. Vendors, customers and organizations don't get one.</p>
     <label>Address<textarea name="address">${esc(c.address)}</textarea></label>
-    <div class="row">${f('member_since', 'Member since', 'date')}${f('baptism_date', 'Baptism date', 'date')}${f('birthday', 'Birthday', 'date')}</div>
+    <div class="row">${f('member_since', 'Member since', 'date')}${f('baptism_date', 'Baptism date', 'date')}${f('birthday', 'Birthday', 'date')}${f('anniversary', 'Wedding anniversary', 'date')}</div>
+    <div class="row"><label class="fit"><span>No text messages</span><input type="checkbox" name="no_texts" ${c.no_texts ? 'checked' : ''}></label><label class="fit"><span>No emails</span><input type="checkbox" name="no_email" ${c.no_email ? 'checked' : ''}></label></div>
     ${f('roles', 'Roles and gifts (usher, choir, cook…)')}
     <label>Serves in</label><div class="chips">${S.programs.map(p => `<label style="display:inline-flex;gap:4px;align-items:center;margin:0 12px 6px 0;color:var(--text)"><input type="checkbox" name="programs" value="${esc(p.id)}" style="width:auto" ${(c.programs || []).includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('')}</div>
     <label>Notes<textarea name="notes">${esc(c.notes)}</textarea></label>
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="pdel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  bindImageFields($('#pf'), () => $('#pf [name=name]').value);
   $('#pf').onsubmit = async e => {
     e.preventDefault();
-    const v = form($('#pf')); v.programs = $$('#pf [name=programs]:checked').map(i => i.value);
+    const v = form($('#pf')); v.programs = $$('#pf [name=programs]:checked').map(i => i.value); v.no_texts = !!v.no_texts; v.no_email = !!v.no_email;
     S = await act(() => post('/api/contacts', { ...v, originalId: id }), 'Saved'); render();
   };
   if (id) $('#pdel').onclick = async () => { if (confirm(`Delete ${c.name}?`)) { S = await act(() => api('DELETE', `/api/contacts/${encodeURIComponent(id)}`), 'Deleted'); location.hash = '#/people'; } };
@@ -65,18 +70,20 @@ views.person = async id => {
   const docs = [...invoices.map(d => ({ ...d, kind: 'invoice' })), ...bills.map(d => ({ ...d, kind: 'bill' }))].filter(d => d.contact === id);
   const line = (l, v) => v ? `<div><span class="muted">${l}:</span> ${v}</div>` : '';
   main(`<h1><a href="#/people">People</a> / ${esc(c.name)}<span class="grow"></span><button onclick="editPerson('${esc(id)}')">Edit</button></h1>
-    <div class="grid"><div class="panel">
+    <div class="grid"><div class="panel"><div class="profile">${avatar(c.photo, c.name, 96)}<div><div class="profile-name">${esc(c.name)}</div>${c.member_id ? `<div class="muted">Member ID ${esc(c.member_id)}</div>` : ''}</div></div>
       ${line('Type', esc(c.kind))}${line('Membership', esc(c.membership_status))}${line('Household', esc(c.household))}${line('Envelope', esc(c.envelope))}
-      ${line('Email', esc(c.email))}${line('Phone', esc(c.phone))}${line('Address', esc(c.address).replace(/\n/g, '<br>'))}
-      ${line('Member since', esc(c.member_since))}${line('Baptized', esc(c.baptism_date))}${line('Birthday', esc(c.birthday))}${line('Roles', esc(c.roles))}
+      ${line('Email', mailLink(c.email))}${line('Phone', telLink(c.phone))}${line('Mobile', telLink(c.mobile))}${line('Address', esc(c.address).replace(/\n/g, '<br>'))}
+      ${line('Member since', esc(c.member_since))}${line('Baptized', esc(c.baptism_date))}${line('Birthday', esc(c.birthday))}${line('Anniversary', esc(c.anniversary))}${c.no_texts || c.no_email ? line('Messages', [c.no_texts && 'no texts', c.no_email && 'no emails'].filter(Boolean).join(', ')) : ''}${line('Roles', esc(c.roles))}
       ${line('Serves in', (c.programs || []).map(p => `<a href="#/program/${encodeURIComponent(p)}">${esc(programName(p))}</a>`).join(', '))}
       ${c.notes ? `<p style="white-space:pre-wrap">${esc(c.notes)}</p>` : ''}</div>
     <div class="panel"><div class="stat"><div class="label">Lifetime giving</div><div class="value">${money(gifts.reduce((t, g) => t + g.amount, 0))}</div></div>
       ${years.map(y => `<div class="row" style="margin-top:8px"><span>${y}: ${money(gifts.filter(g => g.date.startsWith(y)).reduce((t, g) => t + g.amount, 0))}</span><a class="btn small fit" href="#/statements/${y}/${encodeURIComponent(id)}">Statement</a></div>`).join('')}</div></div>
     ${officers.filter(o => o.person === id).length ? `<h2>Offices held</h2><table><tr><th>Office</th><th>Body</th><th>Entity</th><th>Term</th></tr>${officers.filter(o => o.person === id).map(o => `<tr><td>${esc(o.title)}</td><td>${esc(o.body)}</td><td>${esc(entityName(o.entity))}</td><td>${esc(o.term_start)} – ${esc(o.term_end || (o.current ? 'present' : ''))}</td></tr>`).join('')}</table>` : ''}
+    <h2>Contact history<span class="grow"></span><button class="small no-print" onclick="editCare(null, '${esc(id)}')">Add</button></h2><div id="care-list"><p class="muted">Loading…</p></div>
     ${pledges.filter(p => p.donor === id).length ? `<h2>Pledges</h2>${pledgeTable(pledges.filter(p => p.donor === id))}` : ''}
     <h2>Gifts</h2>${gifts.length ? `<table><tr><th>Date</th><th>Batch</th><th>Fund</th><th>Program</th><th>Method</th><th class="n">Amount</th></tr>${gifts.slice().reverse().map(g => `<tr><td>${esc(g.date)}</td><td><a href="#/giving/${encodeURIComponent(g.batch)}">${esc(g.batch)}</a></td><td>${esc(fundName(g.fund))}</td><td>${esc(programName(g.program))}</td><td>${esc(g.method)} ${esc(g.check_no)}</td><td class="n">${money(g.amount)}</td></tr>`).join('')}</table>` : '<p class="muted">No gifts recorded.</p>'}
     ${docs.length ? `<h2>Invoices and bills</h2><table><tr><th>No.</th><th>Date</th><th>Status</th><th class="n">Total</th><th class="n">Balance</th></tr>${docs.map(d => `<tr class="click" onclick="location.hash='#/${d.kind}/${encodeURIComponent(d.id)}'"><td>${esc(d.id)}</td><td>${esc(d.date)}</td><td>${pill(d.status)}</td><td class="n">${money(d.total)}</td><td class="n">${money(d.balance)}</td></tr>`).join('')}</table>` : ''}`);
+  drawPersonCare(id);
 };
 
 // ---------- giving ----------
@@ -274,20 +281,24 @@ views.officers = async () => {
   const all = await get('/api/officers');
   const rows = all.filter(o => showPastOfficers || o.current);
   const ents = ['main', ...S.entities.map(e => e.id)].filter(e => e === 'main' || rows.some(o => o.entity === e));
-  main(`<h1>Officers and Directors<span class="grow"></span><button onclick="showPastOfficers=!showPastOfficers;render()">${showPastOfficers ? 'Current only' : 'Show past terms'}</button><button onclick="window.print()">Print</button><button class="primary" onclick="editOfficer()">Add</button></h1>
+  main(`<h1>Officers and Directors<span class="grow"></span><button onclick="showPastOfficers=!showPastOfficers;render()">${showPastOfficers ? 'Current only' : 'Show past terms'}</button><button onclick="window.print()">Print</button><button onclick="location.hash='#/tasks'">Officer Tasks</button><button class="primary" onclick="editOfficer()">Add</button></h1>
     ${ents.map(e => { const r = rows.filter(o => o.entity === e); return `<h2>${esc(entityName(e))} <button class="small no-print" onclick="rosterToKit('${esc(e)}')">Save roster to corporate kit</button></h2>
-      ${r.length ? `<table><tr><th>Body</th><th>Office</th><th>Name</th><th>Term</th><th>Elected or appointed by</th></tr>${r.map(o => `<tr class="click ${o.current ? '' : 'void'}" onclick='editOfficer(${JSON.stringify(o.id)})'><td>${esc(o.body)}</td><td>${esc(o.title)}</td><td>${o.person ? `<a href="#/person/${encodeURIComponent(o.person)}" onclick="event.stopPropagation()">${esc(o.display)}</a>` : esc(o.display)}</td><td>${esc(o.term_start)} – ${esc(o.term_end || 'present')}</td><td>${esc(o.resolution)}</td></tr>`).join('')}</table>` : '<p class="muted">No one recorded.</p>'}`; }).join('')}`);
+      ${r.length ? `<table><tr><th>Body</th><th>Office</th><th>Name</th><th>Member ID</th><th>Email</th><th>Phone</th><th>Term</th><th>Elected or appointed by</th></tr>${r.map(o => `<tr class="click ${o.current ? '' : 'void'}" onclick='editOfficer(${JSON.stringify(o.id)})'><td>${esc(o.body)}</td><td>${esc(o.title)}</td><td class="who">${avatar(o.photo_shown, o.display, 32)}${o.person ? `<a href="#/person/${encodeURIComponent(o.person)}" onclick="event.stopPropagation()">${esc(o.display)}</a>` : esc(o.display)}</td><td>${esc(o.member_id_shown)}</td><td>${mailLink(o.email_shown)}</td><td>${telLink(o.phone_shown)}</td><td>${esc(o.term_start)} – ${esc(o.term_end || 'present')}</td><td>${esc(o.resolution)}</td></tr>`).join('')}</table>` : '<p class="muted">No one recorded.</p>'}`; }).join('')}`);
 };
 async function editOfficer(id) {
   const o = id ? (await get('/api/officers')).find(x => x.id === id) : { body: chipList('officer_bodies')[0] || 'Board of Directors', entity: 'main', term_start: S.today };
   modal(`<h1>${id ? esc(o.title + ': ' + o.display) : 'Add officer, director or leader'}</h1><form id="of">
     <div class="row"><label>Person<select name="person">${personOptions(o.person, 'Not in People (type a name)')}</select></label><label>…or name<input name="name" value="${esc(o.person ? '' : o.name)}"></label></div>
+    ${imageField('photo', o.photo, 'Headshot')}
+    <div class="row"><label>Member ID<input name="member_id" value="${esc(o.member_id)}" placeholder="${esc(o.person ? (S.contacts.find(c => c.id === o.person)?.member_id || '') : 'Assigned automatically')}"></label><label>Email<input type="email" name="email" value="${esc(o.email)}"></label><label>Phone<input name="phone" value="${esc(o.phone)}"></label><label>Slack member ID<input name="chat_id" value="${esc(o.chat_id)}" placeholder="U0123ABCD (optional)" title="In Slack, open their profile, click the three dots, Copy member ID. Lets task posts @mention them."></label></div>
+    <p class="muted" style="margin-top:-6px">For someone in People, leave these blank to use their headshot, Member ID, email and phone from People.</p>
     <div class="row"><label>Office or position<input name="title" value="${esc(o.title)}" list="titles" required placeholder="President, Secretary, Treasurer, Elder…"><datalist id="titles">${['President', 'Vice President', 'Secretary', 'Treasurer', 'Chair', 'Director', 'Senior Pastor', 'Elder', 'Deacon', 'Trustee', 'Registered Agent', 'Manager'].map(x => `<option>${x}</option>`).join('')}</datalist></label>
       <label>Body<select name="body">${chipList('officer_bodies').map(x => `<option ${x === o.body ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
       ${hasEntities() ? `<label>Entity<select name="entity">${entityOptions(o.entity)}</select></label>` : ''}</div>
     <div class="row"><label>Term start<input type="date" name="term_start" value="${esc(o.term_start)}"></label><label>Term end<input type="date" name="term_end" value="${esc(o.term_end)}"></label><label>Elected or appointed by<input name="resolution" value="${esc(o.resolution)}" placeholder="e.g. Annual meeting 2026-01-12, Resolution 2026-03"></label></div>
     <label>Notes<textarea name="notes">${esc(o.notes)}</textarea></label>
-    <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="odel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+    <div class="actions"><button class="primary">Save</button>${id ? `<button type="button" onclick='closeModal();editTask(null, ${JSON.stringify(id)})'>Give a task</button><button type="button" class="danger" id="odel">Delete</button>` : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  bindImageFields($('#of'), () => $('#of [name=name]').value || $('#of [name=person]').selectedOptions[0]?.text || 'officer');
   $('#of').onsubmit = async e => { e.preventDefault(); await act(() => post('/api/officers', { ...form($('#of')), originalId: id }), 'Saved'); render(); };
   if (id) $('#odel').onclick = async () => { if (confirm('Delete this record? To end a term, set the term end date instead.')) { await act(() => api('DELETE', `/api/officers/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
 }
@@ -299,24 +310,50 @@ views.entities = async () => {
   const a = await get(`/api/reports/activities?from=${yr}-01-01&to=${S.today}`);
   main(`<h1>Sub-Corporations<span class="grow"></span><button class="primary" onclick="editEntity()">Add sub-corporation</button></h1>
     <p class="muted">Each sub-corporation (an LLC, auxiliary, school, farm or DBA) keeps its own balanced books inside the same ledger. Choose it on journal lines, giving, invoices and bills, then run any report for one entity or consolidated. Transactions between entities use the Due From (1300) and Due To (2400) accounts. Each one also gets its own corporate kit folder.</p>
-    <table><tr><th>Name</th><th>Legal name</th><th>Type</th><th>EIN</th><th>State</th><th>Parent</th><th class="n">Net ${yr}</th></tr>
-    <tr><td><strong>${esc(S.settings.name)}</strong></td><td>${esc(S.settings.legal_name)}</td><td class="muted">Parent organization</td><td>${esc(S.settings.ein)}</td><td></td><td></td><td class="n">${money((a.byEntity.find(x => x.id === 'main') || {}).change)}</td></tr>
-    ${S.entities.map(e => `<tr class="click ${e.active ? '' : 'void'}" onclick="editEntity('${esc(e.id)}')"><td>${esc(e.name)}</td><td>${esc(e.legal_name)}</td><td>${esc(e.kind)}</td><td>${esc(e.ein)}</td><td>${esc(e.state)}</td><td>${esc(entityName(e.parent))}</td><td class="n">${money((a.byEntity.find(x => x.id === e.id) || {}).change)}</td></tr>`).join('')}</table>
-    ${S.entities.length ? `<div class="actions"><a class="btn" href="#/reports/balance-sheet">Balance sheets</a><a class="btn" href="#/reports/activities">Activities by entity</a><a class="btn" href="#/kit/Sub-Corporations">Their corporate kits</a></div>` : ''}`);
+    <table><tr><th>Name</th><th>Legal name</th><th>Type</th><th>EIN</th><th>State</th><th>Email</th><th>Phone</th><th>Parent</th><th class="n">Net ${yr}</th></tr>
+    <tr><td class="who">${avatar(logoPath(S.settings.logo), S.settings.name, 32)}<strong>${esc(S.settings.name)}</strong></td><td>${esc(S.settings.legal_name)}</td><td class="muted">Parent organization</td><td>${esc(S.settings.ein)}</td><td></td><td>${mailLink(S.settings.email)}</td><td>${telLink(S.settings.phone)}</td><td></td><td class="n">${money((a.byEntity.find(x => x.id === 'main') || {}).change)}</td></tr>
+    ${S.entities.map(e => `<tr class="click ${e.active ? '' : 'void'}" onclick="location.hash='#/entity/${encodeURIComponent(e.id)}'"><td class="who">${avatar(logoPath(e.logo), e.name, 32)}${esc(e.name)}</td><td>${esc(e.legal_name)}</td><td>${esc(e.kind)}</td><td>${esc(e.ein)}</td><td>${esc(e.state)}</td><td>${mailLink(e.email)}</td><td>${telLink(e.phone)}</td><td>${esc(entityName(e.parent))}</td><td class="n">${money((a.byEntity.find(x => x.id === e.id) || {}).change)}</td></tr>`).join('')}</table>
+    ${S.entities.length ? `<div class="actions"><a class="btn" href="#/reports/balance-sheet">Balance sheets</a><a class="btn" href="#/reports/activities">Activities by entity</a><a class="btn" href="#/kit/${S.config.layout === 'numbered' ? '' : 'Sub-Corporations'}">Their corporate kits</a></div>` : ''}`);
 };
+// A sub-corporation's own page: its details, its inventory (the farm's stock lives here) and links to its books and kit.
+views.entity = async (id) => {
+  const e = S.entities.find(x => x.id === id);
+  if (!e) return main('<p class="bad">Sub-corporation not found.</p>');
+  main(`<h1 class="who"><a href="#/entities">Sub-Corporations</a>&nbsp;/&nbsp;${avatar(logoPath(e.logo), e.name, 32)}${esc(e.name)}<span class="grow"></span>
+      <a class="btn" href="#/kit/${encodeURIComponent(entityKitFolder(e))}">Corporate kit</a><a class="btn" href="#/reports/balance-sheet">Balance sheet</a><button onclick="editEntity('${esc(e.id)}')">Edit details</button></h1>
+    <div class="panel"><strong>${esc(e.legal_name || e.name)}</strong> · ${esc(e.kind)}${e.ein ? ' · EIN ' + esc(e.ein) : ''}${e.state ? ' · ' + esc(e.state) : ''}
+      <div class="muted">${[e.address, e.city_state_zip].filter(Boolean).map(esc).join(', ')}</div><div>${[e.contact_name && esc(e.contact_name), mailLink(e.email), telLink(e.phone)].filter(Boolean).join(' · ')}</div>${e.description ? `<p style="white-space:pre-wrap">${esc(e.description)}</p>` : ''}</div>
+    <div id="etool"></div>`);
+  mainTarget = $('#etool'); try { await views.inventory('entity:' + e.id); } finally { mainTarget = null; }
+};
+// An entity's corporate kit as the Corporate Kit screen names it.
+const entityKitFolder = e => S.config.layout === 'numbered' ? ((S.kitRoots || []).find(r => r.entity === e.id) || { label: e.name }).label : 'Sub-Corporations/' + e.name;
 function editEntity(id) {
-  const e = S.entities.find(x => x.id === id) || { kind: 'LLC', parent: 'main', active: true };
+  const e = S.entities.find(x => x.id === id) || { kind: 'LLC', parent: 'main', active: true, kit_type: 'llc' };
+  const numbered = S.config.layout === 'numbered';
+  const kitFields = numbered ? `<div class="row"><label>Corporate kit<select name="kit_type" id="ekit">${S.kitTypes.map(k => `<option value="${k.id}" ${k.id === (e.kit_type || 'llc') ? 'selected' : ''}>${esc(k.label)}</option>`).join('')}</select></label>
+      <label>Folder in the vault<input name="folder" value="${esc(e.folder)}" placeholder="Blank: a new folder in 003. ENTITIES"></label></div>
+    <p class="muted" id="ekithelp" style="margin-top:-6px"></p>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="kitchen" ${e.kitchen === true || e.kitchen === 'true' ? 'checked' : ''} style="width:auto"> Runs a kitchen (adds the kitchen's SOPs, Recipes, Inventory Management, Waste Log and Portion Controls folders; permits and food safety cards go in its permits folder)</label>` : '';
   const f = (k, l, t = 'text') => `<label>${l}<input type="${t}" name="${k}" value="${esc(e[k])}"></label>`;
   modal(`<h1>${id ? esc(e.name) : 'Add sub-corporation'}</h1><form id="ef">
+    ${imageField('logo', e.logo, 'Corporate logo', 'logo')}
     <div class="row">${f('name', 'Short name')}${f('legal_name', 'Legal name')}<label>Type<input name="kind" list="ekinds" value="${esc(e.kind)}"><datalist id="ekinds">${['Nonprofit corporation', 'LLC', 'Single-member LLC', 'For-profit subsidiary', 'Auxiliary', 'School', 'DBA', 'Trust'].map(x => `<option>${x}</option>`).join('')}</datalist></label></div>
     <div class="row">${f('ein', 'EIN')}${f('state', 'State of incorporation')}${f('incorporated', 'Date incorporated', 'date')}<label>Parent<select name="parent">${entityOptions(e.parent || 'main').replace(`value="${esc(id)}"`, `value="${esc(id)}" disabled`)}</select></label></div>
     <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}</div>
-    <div class="row">${f('phone', 'Phone')}${f('email', 'Email')}${f('website', 'Website')}</div>
-    <label>Logo on its invoices and reports<select name="logo"><option value="">Same as the church</option>${S.logos.map(l => `<option ${l === e.logo ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <div class="row">${f('contact_name', 'Contact person')}${f('phone', 'Phone')}${f('email', 'Email', 'email')}${f('website', 'Website')}</div>
+    <p class="muted" style="margin-top:-6px">The logo prints on this corporation's invoices and reports. Without one, the church logo is used.</p>
+    ${kitFields}
     <label>Purpose and notes<textarea name="description">${esc(e.description)}</textarea></label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" ${e.active ? 'checked' : ''} style="width:auto"> Active</label>
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="edel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
-  $('#ef').onsubmit = async ev => { ev.preventDefault(); const v = form($('#ef')); S = await act(() => post('/api/entities', { ...v, active: !!v.active, originalId: id }), 'Saved'); render(); };
+  bindImageFields($('#ef'), () => $('#ef [name=name]').value);
+  if (numbered) {
+    const help = () => { const k = S.kitTypes.find(x => x.id === $('#ekit').value); const nm = ($('#ef [name=name]').value || 'NAME').toUpperCase();
+      $('#ekithelp').textContent = `Kit folders: ${k.folders.join(' · ')}. ${$('#ef [name=folder]').value ? 'They are added to the folder above where missing; nothing there is moved.' : `New folder: 003. ENTITIES/${k.dir ? k.dir + '/' : ''}${nm}.`}`; };
+    $('#ekit').onchange = help; $('#ef [name=name]').addEventListener('input', help); $('#ef [name=folder]').addEventListener('input', help); help();
+  }
+  $('#ef').onsubmit = async ev => { ev.preventDefault(); const v = form($('#ef')); S = await act(() => post('/api/entities', { ...v, active: !!v.active, kitchen: !!v.kitchen, originalId: id }), 'Saved'); render(); };
   if (id) $('#edel').onclick = async () => { if (confirm(`Delete ${e.name}?`)) { S = await act(() => api('DELETE', `/api/entities/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
 }
 
@@ -324,33 +361,49 @@ function editEntity(id) {
 let invLocation = '';
 const IN_REASONS = ['received', 'purchased', 'harvested', 'donated in', 'produced'];
 const OUT_REASONS = ['used', 'served', 'sold', 'donated', 'spoiled'];
-views.inventory = async () => {
-  const items = await get('/api/inventory');
-  const locs = [...new Set([...chipList('inventory_locations'), ...items.map(i => i.location).filter(Boolean)])];
-  main(`<h1>Kitchen and Farm Inventory<span class="grow"></span><button onclick="window.print()">Print count sheet</button><button class="primary" onclick="editItem()">Add item</button></h1>
-    ${tabs('itabs', [['', 'All'], ...locs.map(l => [l, l])], invLocation)}
+// The kitchen's inventory is kept in Corporate Kit / Kitchen / Inventory Management; the main menu's
+// inventory covers the farm and everything else.
+const isKitchenItem = i => /^kitchen$/i.test(i.location || '') || i.program === 'kitchen';
+let invScope = '';
+// Scopes: 'kitchen' (inside Corporate Kit / Kitchen), 'entity:<id>' (a sub-corporation's own page,
+// e.g. the farm) or '' (the church's other stock on the main menu).
+views.inventory = async (scope) => {
+  invScope = scope === 'kitchen' || String(scope || '').startsWith('entity:') ? scope : '';
+  const kitchen = invScope === 'kitchen', ent = invScope.startsWith('entity:') ? invScope.slice(7) : '';
+  const all = await get('/api/inventory');
+  const items = all.filter(i => kitchen ? isKitchenItem(i) : !isKitchenItem(i) && (i.entity || 'main') === (ent || 'main'));
+  const locs = kitchen || ent ? [] : [...new Set([...chipList('inventory_locations'), ...items.map(i => i.location).filter(Boolean)])].filter(l => !/^(kitchen|farm)$/i.test(l));
+  if (!locs.includes(invLocation)) invLocation = '';
+  main(`<h1>${kitchen ? 'Kitchen Inventory' : ent ? `${esc(entityName(ent))} Inventory` : 'Inventory'}<span class="grow"></span><button onclick="window.print()">Print count sheet</button>${kitchen ? '<button onclick="receiveFromFarm()">Receive from farm</button><button onclick="editWaste()">Record waste</button>' : ''}<button class="primary" onclick="editItem()">Add item</button></h1>
+    ${kitchen ? '<p class="muted">Live counts for the kitchen. Use Receive from farm when the farm brings produce in: the kitchen goes up and the farm goes down by the same amount. Recording waste lowers the count and posts the loss to the journal.</p>'
+      : ent ? '<p class="muted">Use Transfer on a row to send stock to the kitchen: the farm goes down and the kitchen goes up by the same amount.</p>' : `<p class="muted">The church's own stock. Kitchen inventory is in Corporate Kit / Kitchen / Inventory Management, and each sub-corporation's (such as the farm's) is on its page under Sub-Corporations.</p>${tabs('itabs', [['', 'All'], ...locs.map(l => [l, l])], invLocation)}`}
     <div class="panel row no-print"><label>Search<input id="iq"></label><label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="ilow" style="width:auto"> Low stock only</label></div><div id="iout"></div>`);
   const draw = () => {
     const q = $('#iq').value.toLowerCase();
     const rows = items.filter(i => (!invLocation || i.location === invLocation) && (!$('#ilow').checked || i.low) && (!q || [i.name, i.category, i.sku].join(' ').toLowerCase().includes(q)));
     $('#iout').innerHTML = rows.length ? `<table><tr><th>Item</th><th>Location</th><th>Category</th><th class="n">On hand</th><th class="n">Reorder at</th><th class="n">Unit cost</th><th class="n">Value</th><th class="no-print"></th></tr>
       ${rows.map(i => `<tr><td><a href="javascript:itemHistory('${esc(i.id)}')">${esc(i.name)}</a>${i.low ? ' <span class="pill void">low</span>' : ''}</td><td>${esc(i.location)}</td><td class="muted">${esc(i.category)}</td><td class="n">${i.quantity} ${esc(i.unit)}</td><td class="n">${i.reorder_level || ''}</td><td class="n">${i.unit_cost ? money(i.unit_cost) : ''}</td><td class="n">${money(i.value)}</td>
-        <td class="right no-print" style="white-space:nowrap"><button class="small" onclick="moveItem('${esc(i.id)}','in')">+ In</button> <button class="small" onclick="moveItem('${esc(i.id)}','out')">− Out</button> <button class="small" onclick="moveItem('${esc(i.id)}','count')">Count</button> <button class="small" onclick="editItem('${esc(i.id)}')">Edit</button></td></tr>`).join('')}
+        <td class="right no-print" style="white-space:nowrap"><button class="small" onclick="moveItem('${esc(i.id)}','in')">+ In</button> <button class="small" onclick="moveItem('${esc(i.id)}','out')">− Out</button> <button class="small" onclick="moveItem('${esc(i.id)}','count')">Count</button> <button class="small" onclick="transferItem('${esc(i.id)}')">Transfer</button> <button class="small" onclick="editItem('${esc(i.id)}')">Edit</button></td></tr>`).join('')}
       <tr class="total"><td colspan="6">Total value</td><td class="n">${money(rows.reduce((t, i) => t + i.value, 0))}</td><td></td></tr></table>`
       : '<p class="muted">No items here yet. Track pantry stock, kitchen supplies, seed, feed, harvests and anything else you count.</p>';
   };
-  window.__items = items;
-  onTabs('itabs', k => { invLocation = k; draw(); });
+  window.__items = all;
+  if (!kitchen && !ent) onTabs('itabs', k => { invLocation = k; draw(); });
   $('#iq').addEventListener('input', draw); $('#ilow').addEventListener('input', draw); draw();
 };
 function editItem(id) {
-  const i = (window.__items || []).find(x => x.id === id) || { location: invLocation || chipList('inventory_locations')[0] || '', unit: 'each' };
+  const ent = invScope.startsWith('entity:') ? invScope.slice(7) : '';
+  const i = (window.__items || []).find(x => x.id === id) || { location: invScope === 'kitchen' ? 'Kitchen' : ent ? (/farm/i.test(entityName(ent)) ? 'Farm' : entityName(ent)) : invLocation || chipList('inventory_locations').find(l => !/^(kitchen|farm)$/i.test(l)) || '',
+    entity: ent || (invScope === 'kitchen' ? S.kitchenEntity : '') || 'main', program: invScope === 'kitchen' && S.programs.find(p => p.id === 'kitchen') ? 'kitchen' : '', unit: 'each' };
   modal(`<h1>${id ? esc(i.name) : 'Add inventory item'}</h1><form id="itf">
     <div class="row"><label>Item<input name="name" value="${esc(i.name)}" required></label><label>Location<input name="location" list="ilocs" value="${esc(i.location)}"><datalist id="ilocs">${chipList('inventory_locations').map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label>
       <label>Ministry or enterprise<select name="program">${programOptions(i.program)}</select></label></div>
     <div class="row"><label>Category<input name="category" value="${esc(i.category)}" placeholder="Produce, dry goods, feed, eggs…"></label><label>Unit<input name="unit" value="${esc(i.unit)}" placeholder="lb, case, dozen, bale"></label><label>SKU / code<input name="sku" value="${esc(i.sku)}"></label></div>
     <div class="row">${id ? '' : '<label>Starting quantity<input type="number" step="any" name="quantity"></label>'}<label>Reorder when at or below<input type="number" step="any" name="reorder_level" value="${i.reorder_level || ''}"></label><label>Unit cost<input type="number" step="0.01" name="unit_cost" value="${i.unit_cost || ''}"></label></div>
-    <label>Notes<textarea name="notes">${esc(i.notes)}</textarea></label>
+    <div class="row"><label>Inventory account<select name="asset_account"><option value="">Usual for this location</option>${S.accounts.filter(a => a.type === 'asset').map(a => `<option value="${esc(a.id)}" ${a.id === i.asset_account ? 'selected' : ''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</select></label>
+      <label>Cost account<select name="cost_account"><option value="">Usual for this location</option>${S.accounts.filter(a => a.type === 'expense').map(a => `<option value="${esc(a.id)}" ${a.id === i.cost_account ? 'selected' : ''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</select></label></div>
+    <p class="muted" style="margin-top:-6px">Counts post to the books at quantity × unit cost: stock in is debited to the inventory account, stock used or served goes to the cost account, spoilage to Food Waste and Spoilage, donated food in to In-Kind Contributions.</p>
+    <label>Notes<textarea name="notes">${esc(i.notes)}</textarea></label>${id ? '' : `<input type="hidden" name="entity" value="${esc(i.entity)}">`}
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="itdel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   $('#itf').onsubmit = async e => { e.preventDefault(); await act(() => post('/api/inventory', { ...form($('#itf')), originalId: id }), 'Saved'); render(); };
   if (id) $('#itdel').onclick = async () => { if (confirm(`Delete ${i.name} and its history?`)) { await act(() => api('DELETE', `/api/inventory/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
@@ -368,10 +421,40 @@ function moveItem(id, dir) {
     await act(() => post(`/api/inventory/${encodeURIComponent(id)}/move`, v), 'Recorded'); render();
   };
 }
+// Send stock from one location to another (farm to kitchen and back). One side goes down, the other goes up by the same amount.
+function transferItem(id, to) {
+  const i = window.__items.find(x => x.id === id);
+  const locs = [...new Set([...chipList('inventory_locations'), ...window.__items.map(x => x.location).filter(Boolean)])].filter(l => l !== i.location);
+  const dflt = to || (/^farm$/i.test(i.location) ? 'Kitchen' : /^kitchen$/i.test(i.location) ? 'Farm' : locs[0]);
+  modal(`<h1>Transfer ${esc(i.name)}</h1><p class="muted">${esc(i.location)} has ${i.quantity} ${esc(i.unit)} on hand.</p><form id="trf"><div class="row">
+    <label>To<select name="to_location">${locs.map(l => `<option ${l === dflt ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <label>Quantity (${esc(i.unit)})<input type="number" step="any" min="0" name="qty" required></label><label>Date<input type="date" name="date" value="${S.today}"></label></div>
+    <label>Note<input name="note" placeholder="e.g. Saturday harvest"></label>
+    <p class="muted" id="trmsg"></p>
+    <div class="actions"><button class="primary">Transfer</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  const f = $('#trf'), msg = () => { const q = Number(f.elements.namedItem('qty').value) || 0; $('#trmsg').textContent = q ? `${f.elements.namedItem('to_location').value}: +${q} ${i.unit}. ${i.location}: −${q} ${i.unit}.` : ''; };
+  f.oninput = msg;
+  f.onsubmit = async e => { e.preventDefault(); await act(() => post(`/api/inventory/${encodeURIComponent(id)}/transfer`, form(f)), 'Transferred'); closeModal(); render(); };
+}
+function receiveFromFarm() {
+  const farm = window.__items.filter(x => (/^farm$/i.test(x.location) || ((x.entity || 'main') !== 'main' && /farm/i.test(entityName(x.entity)))) && !isKitchenItem(x) && x.quantity > 0);
+  if (!farm.length) return toast('The farm has nothing on hand to send. Add the farm’s items on its page under Sub-Corporations.');
+  modal(`<h1>Receive from the farm</h1><form id="rff"><label>Farm item<select name="item">${farm.map(x => `<option value="${esc(x.id)}">${esc(x.name)} (${x.quantity} ${esc(x.unit)} on hand)</option>`).join('')}</select></label>
+    <div class="actions"><button class="primary">Next</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#rff').onsubmit = e => { e.preventDefault(); transferItem($('#rff').elements.namedItem('item').value, 'Kitchen'); };
+}
+// Open an item where it lives (kitchen kit folder, a sub-corporation's page or Inventory) with its history showing.
+views.item = async (id) => {
+  const i = (await get('/api/inventory')).find(x => x.id === id);
+  if (!i) return main('<p class="bad">That inventory item no longer exists.</p>');
+  location.replace(isKitchenItem(i) ? kitchenLink('inventory') : (i.entity || 'main') !== 'main' ? '#/entity/' + encodeURIComponent(i.entity) : '#/inventory');
+  setTimeout(() => window.__items && itemHistory(id), 700);
+};
 function itemHistory(id) {
   const i = window.__items.find(x => x.id === id);
   modal(`<h1>${esc(i.name)}</h1><p>${esc(i.location)} · On hand <strong>${i.quantity} ${esc(i.unit)}</strong> · Value ${money(i.value)}</p>
-    <table><tr><th>Date</th><th class="n">Change</th><th>Reason</th><th>Note</th></tr>${i.movements.slice().reverse().map(m => `<tr><td>${esc(m.date)}</td><td class="n ${m.qty < 0 ? 'bad' : 'good'}">${m.qty > 0 ? '+' : ''}${m.qty}</td><td>${esc(m.reason)}</td><td>${esc(m.note)}</td></tr>`).join('')}</table>
+    <p class="muted">Books: ${esc(acctName(i.asset_account))} (inventory) and ${esc(acctName(i.cost_account))} (cost).</p>
+    <table><tr><th>Date</th><th class="n">Change</th><th>Reason</th><th>Note</th><th>Journal</th></tr>${i.movements.slice().reverse().map(m => `<tr><td>${esc(m.date)}</td><td class="n ${m.qty < 0 ? 'bad' : 'good'}">${m.qty > 0 ? '+' : ''}${m.qty}</td><td>${esc(m.reason)}</td><td>${esc(m.note)}</td><td>${m.journal ? `<a href="javascript:void 0" onclick="viewEntry('${esc(m.journal)}')">${esc(m.journal)}</a>` : /waste log/i.test(m.note) ? '<span class="muted">waste log</span>' : ''}</td></tr>`).join('')}${i.opening_journal ? `<tr><td colspan="4" class="muted">Stock on hand put on the books</td><td><a href="javascript:void 0" onclick="viewEntry('${esc(i.opening_journal)}')">${esc(i.opening_journal)}</a></td></tr>` : ''}</table>
     <div class="actions"><button onclick="closeModal()">Close</button></div>`);
 }
 

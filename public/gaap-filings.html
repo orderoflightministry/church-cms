@@ -1,0 +1,1493 @@
+    <section id="filingsSection" class="form-section">
+      <!-- Filing Type Selection -->
+      <div class="glass-card p-6 rounded-xl mb-6">
+        <h2 class="text-2xl font-bold mb-6 text-center">Select Filing Type</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Form 1120 - Corporate -->
+          <div onclick="selectFilingType('1120')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="1120">
+            <div class="text-4xl mb-3">🏢</div>
+            <h3 class="text-lg font-bold text-blue-400">Form 1120</h3>
+            <p class="text-sm text-gray-400 mt-2">Consolidated Corporate Tax Return</p>
+            <div class="mt-3">
+              <span class="status-badge bg-blue-500/20 text-blue-400">Corporate</span>
+            </div>
+          </div>
+
+          <!-- Form 990 - Nonprofit -->
+          <div onclick="selectFilingType('990')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="990">
+            <div class="text-4xl mb-3">🤝</div>
+            <h3 class="text-lg font-bold text-purple-400">Form 990/990-EZ</h3>
+            <p class="text-sm text-gray-400 mt-2">Nonprofit Organization Return</p>
+            <div class="mt-3">
+              <span class="status-badge bg-purple-500/20 text-purple-400">Nonprofit</span>
+            </div>
+          </div>
+
+          <!-- Form 1041 - Trust/Estate -->
+          <div onclick="selectFilingType('1041')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="1041">
+            <div class="text-4xl mb-3">🏛️</div>
+            <h3 class="text-lg font-bold text-amber-400">Form 1041</h3>
+            <p class="text-sm text-gray-400 mt-2">Trust & Estate Income Tax Return</p>
+            <div class="mt-3">
+              <span class="status-badge bg-amber-500/20 text-amber-400">Trust/Estate</span>
+            </div>
+          </div>
+
+          <!-- Form 1041-ES - Estimated Tax -->
+          <div onclick="selectFilingType('1041-ES')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="1041-ES">
+            <div class="text-4xl mb-3">📅</div>
+            <h3 class="text-lg font-bold text-cyan-400">Form 1041-ES</h3>
+            <p class="text-sm text-gray-400 mt-2">Estimated Tax for Trusts</p>
+            <div class="mt-3">
+              <span class="status-badge bg-cyan-500/20 text-cyan-400">Estimated</span>
+            </div>
+          </div>
+
+          <!-- Form 1040 - Individual -->
+          <div onclick="selectFilingType('1040')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="1040">
+            <div class="text-4xl mb-3">👤</div>
+            <h3 class="text-lg font-bold text-green-400">Form 1040</h3>
+            <p class="text-sm text-gray-400 mt-2">U.S. Individual Income Tax Return</p>
+            <div class="mt-3">
+              <span class="status-badge bg-green-500/20 text-green-400">Individual</span>
+            </div>
+          </div>
+
+          <!-- Form 1040-ES - Individual Estimated -->
+          <div onclick="selectFilingType('1040-ES')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="1040-ES">
+            <div class="text-4xl mb-3">📆</div>
+            <h3 class="text-lg font-bold text-teal-400">Form 1040-ES</h3>
+            <p class="text-sm text-gray-400 mt-2">Estimated Tax for Individuals</p>
+            <div class="mt-3">
+              <span class="status-badge bg-teal-500/20 text-teal-400">Estimated</span>
+            </div>
+          </div>
+
+          <!-- Schedule C - Sole Proprietorship -->
+          <div onclick="selectFilingType('SchC')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="SchC">
+            <div class="text-4xl mb-3">💼</div>
+            <h3 class="text-lg font-bold text-orange-400">Schedule C</h3>
+            <p class="text-sm text-gray-400 mt-2">Profit or Loss From Business</p>
+            <div class="mt-3">
+              <span class="status-badge bg-orange-500/20 text-orange-400">Sole Prop</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form 1120 - Corporate Filing -->
+      <div id="form1120" class="filing-form glass-card p-6 rounded-xl hidden">
+        <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
+          <h2 class="text-2xl font-bold flex items-center gap-3">
+            <span class="text-4xl">🏢</span>
+            Form 1120 - Consolidated Corporate Tax Return
+          </h2>
+          <p class="text-sm text-gray-400 mt-2">U.S. Corporation Income Tax Return</p>
+        </div>
+      <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
+        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+      </div>
+
+
+        <form id="form1120Form" class="space-y-6">
+          <!-- Entity Information -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-blue-400 mb-4">📋 Corporate Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Corporation Name</label>
+                <input type="text" name="corpName" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">EIN (Employer ID Number)</label>
+                <input type="text" name="ein" pattern="[0-9]{2}-[0-9]{7}" placeholder="XX-XXXXXXX" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1 text-gray-400">Street Address</label>
+                <input type="text" name="address" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">City</label>
+                <input type="text" name="city" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">State / ZIP</label>
+                <div class="flex gap-2">
+                  <input type="text" name="state" maxlength="2" placeholder="ST" class="w-20 border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+                  <input type="text" name="zip" placeholder="ZIP Code" class="flex-1 border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Tax Year Beginning</label>
+                <input type="date" name="taxYearBegin" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Tax Year Ending</label>
+                <input type="date" name="taxYearEnd" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- Consolidated Group -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-blue-400 mb-4">🔗 Consolidated Group Members</h3>
+            <div id="subsidiaryList" class="space-y-3">
+              <div class="subsidiary-entry grid grid-cols-1 md:grid-cols-4 gap-3 p-3 bg-gray-700/50 rounded-lg">
+                <input type="text" placeholder="Subsidiary Name" class="border border-gray-600 p-2 rounded-lg bg-gray-700 text-white" />
+                <input type="text" placeholder="EIN" class="border border-gray-600 p-2 rounded-lg bg-gray-700 text-white" />
+                <input type="number" oninput="calculate1120()" step="0.01" placeholder="Taxable Income" class="border border-gray-600 p-2 rounded-lg bg-gray-700 text-white" />
+                <input type="number" oninput="calculate1120()" step="0.01" placeholder="Ownership %" class="border border-gray-600 p-2 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+            <button type="button" onclick="addSubsidiary()" class="mt-3 text-blue-400 hover:text-blue-300 text-sm font-semibold">
+              + Add Subsidiary
+            </button>
+          </div>
+
+          <!-- Income Section -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-green-400 mb-4">💰 Income</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">1a. Gross Receipts/Sales</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="grossReceipts" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">1b. Returns & Allowances</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="returns" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">2. Cost of Goods Sold</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="cogs" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">4. Dividends</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="dividends" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">5. Interest</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="interest" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">6. Gross Rents</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="rents" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">8. Capital Gain (Net)</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="capitalGain" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">10. Other Income</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="otherIncome" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Deductions Section -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-red-400 mb-4">📉 Deductions</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">12. Compensation of Officers</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="officerComp" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">13. Salaries & Wages</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="salaries" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">14. Repairs & Maintenance</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="repairs" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">16. Rents</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="rentPaid" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">17. Taxes & Licenses</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="taxes" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">18. Interest</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="interestPaid" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">19. Charitable Contributions</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="charitable" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">20. Depreciation</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="depreciation" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">26. Other Deductions</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="otherDeductions" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Tax & Payments -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">🧮 Tax & Payments</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">31. Total Tax</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="totalTax" id="totalTax1120" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Estimated Tax Payments</label>
+                <input type="number" oninput="calculate1120()" step="0.01" name="estimatedPayments" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="calculate1120()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
+              🧮 Calculate Tax
+            </button>
+            <button type="button" onclick="saveFiling('1120')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
+              💾 Save Filing
+            </button>
+            <button type="button" onclick="exportFiling('1120')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
+              📄 Export Data
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Form 990 - Nonprofit Filing -->
+      <div id="form990" class="filing-form glass-card p-6 rounded-xl hidden">
+        <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
+          <h2 class="text-2xl font-bold flex items-center gap-3">
+            <span class="text-4xl">🤝</span>
+            Form 990 - Nonprofit Organization Return
+          </h2>
+          <p class="text-sm text-gray-400 mt-2">Return of Organization Exempt From Income Tax</p>
+        </div>
+      <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
+        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+      </div>
+
+
+        <form id="form990Form" class="space-y-6">
+          <!-- Organization Info -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-purple-400 mb-4">📋 Organization Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Organization Name</label>
+                <input type="text" name="orgName" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">EIN</label>
+                <input type="text" name="ein" pattern="[0-9]{2}-[0-9]{7}" placeholder="XX-XXXXXXX" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1 text-gray-400">Address</label>
+                <input type="text" name="address" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">City</label>
+                <input type="text" name="city" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">State / ZIP</label>
+                <div class="flex gap-2">
+                  <input type="text" name="state" maxlength="2" placeholder="ST" class="w-20 border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+                  <input type="text" name="zip" class="flex-1 border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Tax-Exempt Status</label>
+                <select name="exemptStatus" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="501c3">501(c)(3) - Charitable</option>
+                  <option value="501c4">501(c)(4) - Social Welfare</option>
+                  <option value="501c6">501(c)(6) - Business League</option>
+                  <option value="501c7">501(c)(7) - Social Club</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Form Type</label>
+                <select name="formType" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="990">Form 990 (Full)</option>
+                  <option value="990-EZ">Form 990-EZ (Short)</option>
+                  <option value="990-N">Form 990-N (e-Postcard)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Tax Year</label>
+                <input type="number" oninput="calculate990()" name="taxYear" min="2000" max="2099" value="2024" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Website</label>
+                <input type="url" name="website" placeholder="https://" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Part I: Revenue -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-green-400 mb-4">💰 Part I: Revenue</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">1. Contributions & Grants</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="contributions" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">2. Program Service Revenue</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="programRevenue" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">3. Membership Dues</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="membershipDues" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">4. Investment Income</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="investmentIncome" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">5. Fundraising Events (Gross)</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="fundraising" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">6. Gaming Revenue (Gross)</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="gaming" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">7. Sales of Inventory</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="salesInventory" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">8. Other Revenue</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="otherRevenue" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-gray-700/50 rounded-lg">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">Total Revenue:</span>
+                <span class="text-2xl font-bold text-green-400" id="totalRevenue990">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Part II: Expenses -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-red-400 mb-4">📉 Part II: Expenses</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">13. Grants & Similar Amounts</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="grantsPaid" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">14. Benefits to Members</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="benefits" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">15. Salaries & Compensation</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="salaries990" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">16. Professional Fees</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="professionalFees" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">17. Office Expenses</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="officeExpenses" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">18. Occupancy</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="occupancy" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">19. Travel</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="travel" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">20. Conferences & Meetings</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="conferences" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">24. Other Expenses</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="otherExpenses990" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-gray-700/50 rounded-lg">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">Total Expenses:</span>
+                <span class="text-2xl font-bold text-red-400" id="totalExpenses990">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Part III: Net Assets -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">📊 Part III: Net Assets</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Beginning of Year Net Assets</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="netAssetsBegin" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">End of Year Net Assets</label>
+                <input type="number" oninput="calculate990()" step="0.01" name="netAssetsEnd" id="netAssetsEnd990" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="calculate990()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
+              🧮 Calculate Totals
+            </button>
+            <button type="button" onclick="saveFiling('990')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
+              💾 Save Filing
+            </button>
+            <button type="button" onclick="exportFiling('990')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
+              📄 Export Data
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Form 1041 - Trust/Estate Filing -->
+      <div id="form1041" class="filing-form glass-card p-6 rounded-xl hidden">
+        <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
+          <h2 class="text-2xl font-bold flex items-center gap-3">
+            <span class="text-4xl">🏛️</span>
+            Form 1041 - Trust & Estate Income Tax Return
+          </h2>
+          <p class="text-sm text-gray-400 mt-2">U.S. Income Tax Return for Estates and Trusts</p>
+        </div>
+      <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
+        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+      </div>
+
+
+        <form id="form1041Form" class="space-y-6">
+          <!-- Entity Information -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">📋 Trust/Estate Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Name of Estate or Trust</label>
+                <input type="text" name="trustName" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">EIN</label>
+                <input type="text" name="ein" pattern="[0-9]{2}-[0-9]{7}" placeholder="XX-XXXXXXX" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Fiduciary Name</label>
+                <input type="text" name="fiduciaryName" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Fiduciary Title</label>
+                <select name="fiduciaryTitle" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="trustee">Trustee</option>
+                  <option value="executor">Executor</option>
+                  <option value="administrator">Administrator</option>
+                  <option value="personal_rep">Personal Representative</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1 text-gray-400">Address</label>
+                <input type="text" name="address" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">City</label>
+                <input type="text" name="city" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">State / ZIP</label>
+                <div class="flex gap-2">
+                  <input type="text" name="state" maxlength="2" placeholder="ST" class="w-20 border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+                  <input type="text" name="zip" class="flex-1 border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Type of Entity</label>
+                <select name="entityType" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="simple">Simple Trust</option>
+                  <option value="complex">Complex Trust</option>
+                  <option value="grantor">Grantor Trust</option>
+                  <option value="estate">Decedent's Estate</option>
+                  <option value="qsst">QSST</option>
+                  <option value="esbt">ESBT</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Date Entity Created</label>
+                <input type="date" name="dateCreated" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Tax Year</label>
+                <input type="number" oninput="calculate1041()" name="taxYear" min="2000" max="2099" value="2024" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Number of Beneficiaries</label>
+                <input type="number" oninput="calculate1041()" name="numBeneficiaries" min="1" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Income Section -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-green-400 mb-4">💰 Income</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">1. Interest Income</label>
+                <input type="number" oninput="calculate1041()" step="0.01" placeholder="▶ Interest income (from trust accounts, bonds)" name="interestIncome1041" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">2a. Ordinary Dividends</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="ordinaryDividends" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">2b. Qualified Dividends</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="qualifiedDividends" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">3. Business Income/Loss</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="businessIncome" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">4. Capital Gain/Loss</label>
+                <input type="number" oninput="calculate1041()" step="0.01" placeholder="▶ Capital gains/losses (from Schedule D)" name="capitalGain1041" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">5. Rents, Royalties, etc.</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="rentsRoyalties" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">6. Farm Income/Loss</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="farmIncome" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">8. Other Income</label>
+                <input type="number" oninput="calculate1041()" step="0.01" placeholder="▶ Other income not listed above" name="otherIncome1041" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-gray-700/50 rounded-lg">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">Total Income (Line 9):</span>
+                <span class="text-2xl font-bold text-green-400" id="totalIncome1041">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Deductions Section -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-red-400 mb-4">📉 Deductions</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">10. Interest Expense</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="interestExpense" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">11. Taxes</label>
+                <input type="number" oninput="calculate1041()" step="0.01" placeholder="▶ Taxes paid (not federal income tax)" name="taxes1041" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">12. Fiduciary Fees</label>
+                <input type="number" oninput="calculate1041()" step="0.01" placeholder="▶ Fiduciary/trustee fees (allocable to income)" name="fiduciaryFees" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">13. Charitable Deduction</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="charitable1041" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">14. Attorney/Accountant Fees</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="attorneyFees" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">15. Other Deductions</label>
+                <input type="number" oninput="calculate1041()" step="0.01" placeholder="▶ Other deductions (attach itemized list)" name="otherDeductions1041" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Distributions to Beneficiaries -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-purple-400 mb-4">👥 Distributions to Beneficiaries</h3>
+            <div id="beneficiaryList" class="space-y-3">
+              <div class="beneficiary-entry grid grid-cols-1 md:grid-cols-4 gap-3 p-3 bg-gray-700/50 rounded-lg">
+                <input type="text" placeholder="Beneficiary Name" class="border border-gray-600 p-2 rounded-lg bg-gray-700 text-white" />
+                <input type="text" placeholder="SSN/EIN" class="border border-gray-600 p-2 rounded-lg bg-gray-700 text-white" />
+                <input type="number" oninput="calculate1041()" step="0.01" placeholder="Distribution Amount" class="border border-gray-600 p-2 rounded-lg bg-gray-700 text-white" />
+                <input type="number" oninput="calculate1041()" step="0.01" placeholder="Ownership %" class="border border-gray-600 p-2 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+            <button type="button" onclick="addBeneficiary()" class="mt-3 text-purple-400 hover:text-purple-300 text-sm font-semibold">
+              + Add Beneficiary
+            </button>
+            <div class="mt-4 p-3 bg-gray-700/50 rounded-lg">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">Income Distribution Deduction (Line 18):</span>
+                <span class="text-2xl font-bold text-purple-400" id="distributionDeduction">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tax Computation -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">🧮 Tax Computation</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Taxable Income (Line 22)</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="taxableIncome1041" id="taxableIncome1041" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Total Tax (Line 23)</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="totalTax1041" id="totalTax1041" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Estimated Tax Payments</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="estimatedPayments1041" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Tax Due/Refund</label>
+                <input type="number" oninput="calculate1041()" step="0.01" name="taxDue1041" id="taxDue1041" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="calculate1041()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
+              🧮 Calculate Tax
+            </button>
+            <button type="button" onclick="saveFiling('1041')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
+              💾 Save Filing
+            </button>
+            <button type="button" onclick="exportFiling('1041')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
+              📄 Export Data
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Form 1041-ES - Estimated Tax -->
+      <div id="form1041ES" class="filing-form glass-card p-6 rounded-xl hidden">
+        <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
+          <h2 class="text-2xl font-bold flex items-center gap-3">
+            <span class="text-4xl">📅</span>
+            Form 1041-ES - Estimated Tax for Trusts
+          </h2>
+          <p class="text-sm text-gray-400 mt-2">Estimated Income Tax for Estates and Trusts</p>
+        </div>
+      <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
+        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+      </div>
+
+
+        <form id="form1041ESForm" class="space-y-6">
+          <!-- Entity Information -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-cyan-400 mb-4">📋 Trust/Estate Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Name of Estate or Trust</label>
+                <input type="text" name="trustNameES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">EIN</label>
+                <input type="text" name="einES" pattern="[0-9]{2}-[0-9]{7}" placeholder="XX-XXXXXXX" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Fiduciary Name</label>
+                <input type="text" name="fiduciaryNameES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Tax Year</label>
+                <input type="number" oninput="calculate1041ES()" name="taxYearES" min="2000" max="2099" value="2024" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1 text-gray-400">Address</label>
+                <input type="text" name="addressES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- Estimated Tax Worksheet -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-green-400 mb-4">📊 Estimated Tax Worksheet</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">1. Expected Adjusted Gross Income</label>
+                <input type="number" oninput="calculate1041ES()" step="0.01" name="expectedAGI" id="expectedAGI" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">2. Expected Deductions</label>
+                <input type="number" oninput="calculate1041ES()" step="0.01" name="expectedDeductions" id="expectedDeductions" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">3. Income Distribution Deduction</label>
+                <input type="number" oninput="calculate1041ES()" step="0.01" name="incomeDistDeduction" id="incomeDistDeduction" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">4. Exemption Amount</label>
+                <select name="exemptionAmount" id="exemptionAmount" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="100">$100 - Complex Trust</option>
+                  <option value="300">$300 - Simple Trust</option>
+                  <option value="600">$600 - Estate</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">5. Taxable Income (Estimated)</label>
+                <input type="number" oninput="calculate1041ES()" step="0.01" name="estTaxableIncome" id="estTaxableIncome" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">6. Estimated Tax</label>
+                <input type="number" oninput="calculate1041ES()" step="0.01" name="estimatedTax" id="estimatedTax" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+            </div>
+          </div>
+
+          <!-- Quarterly Payments -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">📅 Quarterly Payment Schedule</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 bg-gray-700/50 rounded-lg text-center">
+                <div class="text-sm text-gray-400 mb-2">Q1 - Apr 15</div>
+                <div class="text-2xl font-bold text-cyan-400" id="q1Payment">$0.00</div>
+                <label class="flex items-center justify-center mt-2 text-sm">
+                  <input type="checkbox" name="q1Paid" class="mr-2 rounded" />
+                  Paid
+                </label>
+              </div>
+              <div class="p-4 bg-gray-700/50 rounded-lg text-center">
+                <div class="text-sm text-gray-400 mb-2">Q2 - Jun 15</div>
+                <div class="text-2xl font-bold text-cyan-400" id="q2Payment">$0.00</div>
+                <label class="flex items-center justify-center mt-2 text-sm">
+                  <input type="checkbox" name="q2Paid" class="mr-2 rounded" />
+                  Paid
+                </label>
+              </div>
+              <div class="p-4 bg-gray-700/50 rounded-lg text-center">
+                <div class="text-sm text-gray-400 mb-2">Q3 - Sep 15</div>
+                <div class="text-2xl font-bold text-cyan-400" id="q3Payment">$0.00</div>
+                <label class="flex items-center justify-center mt-2 text-sm">
+                  <input type="checkbox" name="q3Paid" class="mr-2 rounded" />
+                  Paid
+                </label>
+              </div>
+              <div class="p-4 bg-gray-700/50 rounded-lg text-center">
+                <div class="text-sm text-gray-400 mb-2">Q4 - Jan 15</div>
+                <div class="text-2xl font-bold text-cyan-400" id="q4Payment">$0.00</div>
+                <label class="flex items-center justify-center mt-2 text-sm">
+                  <input type="checkbox" name="q4Paid" class="mr-2 rounded" />
+                  Paid
+                </label>
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-gray-700/50 rounded-lg">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">Total Annual Estimated Tax:</span>
+                <span class="text-2xl font-bold text-cyan-400" id="totalEstimatedTax">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="calculate1041ES()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
+              🧮 Calculate Payments
+            </button>
+            <button type="button" onclick="saveFiling('1041-ES')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
+              💾 Save Filing
+            </button>
+            <button type="button" onclick="exportFiling('1041-ES')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
+              📄 Export Data
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Form 1040 - Individual Income Tax Return -->
+      <div id="form1040" class="filing-form glass-card p-6 rounded-xl hidden">
+        <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
+          <h2 class="text-2xl font-bold flex items-center gap-3">
+            <span class="text-4xl">👤</span>
+            Form 1040 - U.S. Individual Income Tax Return
+          </h2>
+          <p class="text-sm text-gray-400 mt-2">Individual Income Tax Return for Tax Year</p>
+        </div>
+      <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
+        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+      </div>
+
+
+        <form id="form1040Form" class="space-y-6">
+          <!-- Personal Information -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-green-400 mb-4">📋 Personal Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">First Name & Middle Initial</label>
+                <input type="text" name="firstName1040" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Last Name</label>
+                <input type="text" name="lastName1040" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Social Security Number</label>
+                <input type="text" name="ssn1040" pattern="[0-9]{3}-[0-9]{2}-[0-9]{4}" placeholder="XXX-XX-XXXX" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Filing Status</label>
+                <select name="filingStatus" onchange="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="single">Single</option>
+                  <option value="mfj">Married Filing Jointly</option>
+                  <option value="mfs">Married Filing Separately</option>
+                  <option value="hoh">Head of Household</option>
+                  <option value="qss">Qualifying Surviving Spouse</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1 text-gray-400">Address</label>
+                <input type="text" name="address1040" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">City</label>
+                <input type="text" name="city1040" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">State / ZIP</label>
+                <div class="flex gap-2">
+                  <input type="text" name="state1040" maxlength="2" placeholder="ST" class="w-20 border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+                  <input type="text" name="zip1040" class="flex-1 border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Tax Year</label>
+                <input type="number" name="taxYear1040" min="2000" max="2099" value="2024" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- Income Section -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-green-400 mb-4">💰 Income</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">1a. Total W-2 Wages</label>
+                <input type="number" step="0.01" name="wages1040" placeholder="▶ Enter total wages from W-2 Box 1" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">1b. Household Employee Wages</label>
+                <input type="number" step="0.01" name="householdWages" placeholder="▶ Wages from Schedule H" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">1c. Tip Income</label>
+                <input type="number" step="0.01" name="tipIncome" placeholder="▶ Tips not reported to employer" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">2a. Tax-Exempt Interest</label>
+                <input type="number" step="0.01" name="taxExemptInterest" placeholder="▶ From 1099-INT Box 8 (informational)" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">2b. Taxable Interest</label>
+                <input type="number" step="0.01" name="taxableInterest" placeholder="▶ From 1099-INT Box 1; attach Schedule B if over $1,500" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">3a. Qualified Dividends</label>
+                <input type="number" step="0.01" name="qualDividends1040" placeholder="▶ From 1099-DIV Box 1b — taxed at lower rate" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">3b. Ordinary Dividends</label>
+                <input type="number" step="0.01" name="ordDividends1040" placeholder="▶ From 1099-DIV Box 1a; attach Schedule B if over $1,500" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">4a. IRA Distributions</label>
+                <input type="number" step="0.01" name="iraDistributions" placeholder="▶ From 1099-R — gross IRA/pension distribution" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">4b. Taxable IRA Amount</label>
+                <input type="number" step="0.01" name="taxableIRA" placeholder="▶ Taxable portion only (from 1099-R)" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">5a. Pensions/Annuities</label>
+                <input type="number" step="0.01" name="pensions" placeholder="▶ Gross pension/annuity from 1099-R Box 1" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">5b. Taxable Pension Amount</label>
+                <input type="number" step="0.01" name="taxablePension" placeholder="▶ Taxable pension amount from 1099-R Box 2a" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">6a. Social Security Benefits</label>
+                <input type="number" step="0.01" name="ssBenefits" placeholder="▶ From SSA-1099 Box 5 total benefits" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">6b. Taxable SS Amount</label>
+                <input type="number" step="0.01" name="taxableSS" placeholder="▶ Taxable SS amount (up to 85% of 6a)" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">7. Capital Gain/Loss (Sch D)</label>
+                <input type="number" step="0.01" name="capitalGain1040" placeholder="▶ From Schedule D Line 21; or enter loss (negative)" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">8. Schedule 1 Additional Income</label>
+                <input type="number" step="0.01" name="sch1Income" placeholder="▶ Schedule 1 Line 10 (self-employ., alimony, other)" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-gray-700/50 rounded-lg">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">Total Income (Line 9):</span>
+                <span class="text-2xl font-bold text-green-400" id="totalIncome1040">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Adjustments to Income -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-blue-400 mb-4">📉 Adjustments to Income (Schedule 1)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Educator Expenses</label>
+                <input type="number" step="0.01" name="educatorExp" placeholder="▶ Max $300 (K-12 educator classroom expenses)" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">HSA Deduction</label>
+                <input type="number" step="0.01" name="hsaDeduction" placeholder="▶ From Form 8889 Line 13" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Self-Employment Tax (1/2)</label>
+                <input type="number" step="0.01" name="seTaxDeduction" placeholder="▶ Schedule SE Line 13 (deduct 1/2 SE tax)" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Self-Employed Health Insurance</label>
+                <input type="number" step="0.01" name="seHealthIns" placeholder="▶ Self-employed health insurance premiums paid" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">IRA Deduction</label>
+                <input type="number" step="0.01" name="iraDeduction" placeholder="▶ Traditional IRA contributions (income limits apply)" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Student Loan Interest</label>
+                <input type="number" step="0.01" name="studentLoanInt" placeholder="▶ Max $2,500; from Form 1098-E" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-gray-700/50 rounded-lg">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">Adjusted Gross Income (Line 11):</span>
+                <span class="text-2xl font-bold text-blue-400" id="agi1040">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Deductions -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-purple-400 mb-4">📝 Deductions</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Deduction Type</label>
+                <select name="deductionType" id="deductionType1040" onchange="toggleItemizedFields()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="standard">Standard Deduction</option>
+                  <option value="itemized">Itemized Deductions (Schedule A)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Standard Deduction Amount</label>
+                <select name="standardDeduction" id="stdDeduction1040" onchange="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="14600">$14,600 - Single/MFS (2024)</option>
+                  <option value="29200">$29,200 - Married Filing Jointly (2024)</option>
+                  <option value="21900">$21,900 - Head of Household (2024)</option>
+                </select>
+              </div>
+            </div>
+            <div id="itemizedFields" class="hidden mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Medical Expenses (over 7.5% AGI)</label>
+                <input type="number" step="0.01" name="medicalExp" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">State/Local Taxes (SALT, max $10k)</label>
+                <input type="number" step="0.01" name="saltDeduction" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Mortgage Interest</label>
+                <input type="number" step="0.01" name="mortgageInt" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Charitable Contributions</label>
+                <input type="number" step="0.01" name="charitableContrib" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Tax & Payments -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">🧮 Tax Computation</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Taxable Income (Line 15)</label>
+                <input type="number" step="0.01" name="taxableIncome1040" id="taxableIncome1040" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Tax (Line 16)</label>
+                <input type="number" step="0.01" name="tax1040" id="tax1040" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Child Tax Credit</label>
+                <input type="number" step="0.01" name="childTaxCredit" placeholder="▶ $2,000 per qualifying child under 17" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Other Credits</label>
+                <input type="number" step="0.01" name="otherCredits1040" placeholder="▶ Schedule 3 credits (education, energy, etc.)" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Self-Employment Tax (Schedule SE)</label>
+                <input type="number" step="0.01" name="seTax" placeholder="▶ Schedule SE Line 12 (self-employment tax)" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Total Tax (Line 24)</label>
+                <input type="number" step="0.01" name="totalTax1040" id="totalTax1040" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+            </div>
+          </div>
+
+          <!-- Payments -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-cyan-400 mb-4">💵 Payments</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Federal Tax Withheld (W-2s)</label>
+                <input type="number" step="0.01" name="fedWithheld" placeholder="▶ Total from W-2 Box 2 + 1099 withholding" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Estimated Tax Payments</label>
+                <input type="number" step="0.01" name="estPayments1040" placeholder="▶ Quarterly estimated tax payments made" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Earned Income Credit</label>
+                <input type="number" step="0.01" name="eic" placeholder="▶ Earned Income Credit from Schedule EIC" oninput="calculate1040()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Amount Overpaid / (Owed)</label>
+                <input type="number" step="0.01" name="refundOwed1040" id="refundOwed1040" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="calculate1040()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
+              🧮 Calculate Tax
+            </button>
+            <button type="button" onclick="saveFiling('1040')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
+              💾 Save Filing
+            </button>
+            <button type="button" onclick="exportFiling('1040')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
+              📄 Export Data
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Form 1040-ES - Estimated Tax for Individuals -->
+      <div id="form1040ES" class="filing-form glass-card p-6 rounded-xl hidden">
+        <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
+          <h2 class="text-2xl font-bold flex items-center gap-3">
+            <span class="text-4xl">📆</span>
+            Form 1040-ES - Estimated Tax for Individuals
+          </h2>
+          <p class="text-sm text-gray-400 mt-2">Estimated Income Tax for Individuals</p>
+        </div>
+      <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
+        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+      </div>
+
+
+        <form id="form1040ESForm" class="space-y-6">
+          <!-- Personal Information -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-teal-400 mb-4">📋 Taxpayer Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Name</label>
+                <input type="text" name="name1040ES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">SSN</label>
+                <input type="text" name="ssn1040ES" pattern="[0-9]{3}-[0-9]{2}-[0-9]{4}" placeholder="XXX-XX-XXXX" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Filing Status</label>
+                <select name="filingStatus1040ES" id="filingStatus1040ES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="single">Single</option>
+                  <option value="mfj">Married Filing Jointly</option>
+                  <option value="mfs">Married Filing Separately</option>
+                  <option value="hoh">Head of Household</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Tax Year</label>
+                <input type="number" name="taxYear1040ES" min="2000" max="2099" value="2024" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1 text-gray-400">Address</label>
+                <input type="text" name="address1040ES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- Estimated Tax Worksheet -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-green-400 mb-4">📊 Estimated Tax Worksheet</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">1. Expected AGI</label>
+                <input type="number" step="0.01" name="expectedAGI1040ES" id="expectedAGI1040ES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">2. Expected Deduction</label>
+                <select name="expectedDeduction1040ES" id="expectedDeduction1040ES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="14600">$14,600 - Single (2024)</option>
+                  <option value="29200">$29,200 - MFJ (2024)</option>
+                  <option value="14600">$14,600 - MFS (2024)</option>
+                  <option value="21900">$21,900 - HOH (2024)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">3. Expected Taxable Income</label>
+                <input type="number" step="0.01" name="expectedTaxableIncome" id="expectedTaxableIncome1040ES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">4. Expected Tax</label>
+                <input type="number" step="0.01" name="expectedTax1040ES" id="expectedTax1040ES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">5. Self-Employment Tax</label>
+                <input type="number" step="0.01" name="seTax1040ES" id="seTax1040ES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">6. Total Expected Tax</label>
+                <input type="number" step="0.01" name="totalExpectedTax1040ES" id="totalExpectedTax1040ES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">7. Expected Withholding</label>
+                <input type="number" step="0.01" name="expectedWithholding" id="expectedWithholding1040ES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">8. Required Annual Payment</label>
+                <input type="number" step="0.01" name="requiredPayment1040ES" id="requiredPayment1040ES" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+            </div>
+          </div>
+
+          <!-- Quarterly Payments -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">📅 Quarterly Payment Schedule</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 bg-gray-700/50 rounded-lg text-center">
+                <div class="text-sm text-gray-400 mb-2">Q1 - Apr 15</div>
+                <div class="text-2xl font-bold text-teal-400" id="q1Payment1040ES">$0.00</div>
+                <label class="flex items-center justify-center mt-2 text-sm">
+                  <input type="checkbox" name="q1Paid1040ES" class="mr-2 rounded" />
+                  Paid
+                </label>
+              </div>
+              <div class="p-4 bg-gray-700/50 rounded-lg text-center">
+                <div class="text-sm text-gray-400 mb-2">Q2 - Jun 17</div>
+                <div class="text-2xl font-bold text-teal-400" id="q2Payment1040ES">$0.00</div>
+                <label class="flex items-center justify-center mt-2 text-sm">
+                  <input type="checkbox" name="q2Paid1040ES" class="mr-2 rounded" />
+                  Paid
+                </label>
+              </div>
+              <div class="p-4 bg-gray-700/50 rounded-lg text-center">
+                <div class="text-sm text-gray-400 mb-2">Q3 - Sep 16</div>
+                <div class="text-2xl font-bold text-teal-400" id="q3Payment1040ES">$0.00</div>
+                <label class="flex items-center justify-center mt-2 text-sm">
+                  <input type="checkbox" name="q3Paid1040ES" class="mr-2 rounded" />
+                  Paid
+                </label>
+              </div>
+              <div class="p-4 bg-gray-700/50 rounded-lg text-center">
+                <div class="text-sm text-gray-400 mb-2">Q4 - Jan 15</div>
+                <div class="text-2xl font-bold text-teal-400" id="q4Payment1040ES">$0.00</div>
+                <label class="flex items-center justify-center mt-2 text-sm">
+                  <input type="checkbox" name="q4Paid1040ES" class="mr-2 rounded" />
+                  Paid
+                </label>
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-gray-700/50 rounded-lg">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">Total Annual Estimated Tax:</span>
+                <span class="text-2xl font-bold text-teal-400" id="totalEstimatedTax1040ES">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="calculate1040ES()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
+              🧮 Calculate Payments
+            </button>
+            <button type="button" onclick="saveFiling('1040-ES')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
+              💾 Save Filing
+            </button>
+            <button type="button" onclick="exportFiling('1040-ES')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
+              📄 Export Data
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Schedule C - Profit or Loss From Business -->
+      <div id="formSchC" class="filing-form glass-card p-6 rounded-xl hidden">
+        <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
+          <h2 class="text-2xl font-bold flex items-center gap-3">
+            <span class="text-4xl">💼</span>
+            Schedule C - Profit or Loss From Business
+          </h2>
+          <p class="text-sm text-gray-400 mt-2">Sole Proprietorship (Form 1040)</p>
+        </div>
+      <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
+        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+      </div>
+
+
+        <form id="formSchCForm" class="space-y-6">
+          <!-- Business Information -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-orange-400 mb-4">📋 Business Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Proprietor Name</label>
+                <input type="text" name="proprietorName" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">SSN</label>
+                <input type="text" name="ssnSchC" pattern="[0-9]{3}-[0-9]{2}-[0-9]{4}" placeholder="XXX-XX-XXXX" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">A. Principal Business</label>
+                <input type="text" name="principalBusiness" placeholder="e.g., Consulting Services" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">B. Business Code (NAICS)</label>
+                <input type="text" name="businessCode" placeholder="e.g., 541611" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">C. Business Name (if different)</label>
+                <input type="text" name="businessNameSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">D. EIN (if any)</label>
+                <input type="text" name="einSchC" placeholder="XX-XXXXXXX" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1 text-gray-400">E. Business Address</label>
+                <input type="text" name="businessAddressSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">F. Accounting Method</label>
+                <select name="accountingMethod" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="cash">Cash</option>
+                  <option value="accrual">Accrual</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Tax Year</label>
+                <input type="number" name="taxYearSchC" min="2000" max="2099" value="2024" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- Part I: Income -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-green-400 mb-4">💰 Part I: Income</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">1. Gross Receipts or Sales</label>
+                <input type="number" step="0.01" name="grossReceiptsSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">2. Returns and Allowances</label>
+                <input type="number" step="0.01" name="returnsSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">4. Cost of Goods Sold (Part III)</label>
+                <input type="number" step="0.01" name="cogsSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">6. Other Income</label>
+                <input type="number" step="0.01" name="otherIncomeSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-gray-700/50 rounded-lg">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">Gross Income (Line 7):</span>
+                <span class="text-2xl font-bold text-green-400" id="grossIncomeSchC">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Part II: Expenses -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-red-400 mb-4">📉 Part II: Expenses</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">8. Advertising</label>
+                <input type="number" step="0.01" name="advertisingSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">9. Car & Truck Expenses</label>
+                <input type="number" step="0.01" name="carExpenseSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">10. Commissions & Fees</label>
+                <input type="number" step="0.01" name="commissionsSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">11. Contract Labor</label>
+                <input type="number" step="0.01" name="contractLaborSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">13. Depreciation (Form 4562)</label>
+                <input type="number" step="0.01" name="depreciationSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">14. Employee Benefits</label>
+                <input type="number" step="0.01" name="benefitsSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">15. Insurance (not health)</label>
+                <input type="number" step="0.01" name="insuranceSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">16a. Mortgage Interest (banks)</label>
+                <input type="number" step="0.01" name="mortgageIntSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">16b. Other Interest</label>
+                <input type="number" step="0.01" name="otherIntSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">17. Legal & Professional</label>
+                <input type="number" step="0.01" name="legalSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">18. Office Expense</label>
+                <input type="number" step="0.01" name="officeExpSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">19. Pension/Profit-Sharing</label>
+                <input type="number" step="0.01" name="pensionSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">20a. Rent - Vehicles/Equipment</label>
+                <input type="number" step="0.01" name="rentVehicleSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">20b. Rent - Other Property</label>
+                <input type="number" step="0.01" name="rentPropertySchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">21. Repairs & Maintenance</label>
+                <input type="number" step="0.01" name="repairsSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">22. Supplies</label>
+                <input type="number" step="0.01" name="suppliesSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">23. Taxes & Licenses</label>
+                <input type="number" step="0.01" name="taxesSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">24a. Travel</label>
+                <input type="number" step="0.01" name="travelSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">24b. Meals (50%)</label>
+                <input type="number" step="0.01" name="mealsSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">25. Utilities</label>
+                <input type="number" step="0.01" name="utilitiesSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">26. Wages (less credits)</label>
+                <input type="number" step="0.01" name="wagesSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">27a. Other Expenses (attach list)</label>
+                <input type="number" step="0.01" name="otherExpSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-gray-700/50 rounded-lg">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">Total Expenses (Line 28):</span>
+                <span class="text-2xl font-bold text-red-400" id="totalExpensesSchC">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Home Office Deduction -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-purple-400 mb-4">🏠 Line 30: Home Office Deduction (Form 8829)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">Method</label>
+                <select name="homeOfficeMethod" id="homeOfficeMethod" onchange="toggleHomeOfficeFields()" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white">
+                  <option value="none">No Home Office</option>
+                  <option value="simplified">Simplified Method ($5/sq ft, max 300 sq ft)</option>
+                  <option value="regular">Regular Method (Form 8829)</option>
+                </select>
+              </div>
+              <div id="homeOfficeSqFtField" class="hidden">
+                <label class="block text-sm font-medium mb-1 text-gray-400">Square Footage (max 300)</label>
+                <input type="number" name="homeOfficeSqFt" id="homeOfficeSqFt" max="300" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+              <div id="homeOfficeRegularField" class="hidden">
+                <label class="block text-sm font-medium mb-1 text-gray-400">Form 8829 Amount</label>
+                <input type="number" step="0.01" name="homeOfficeAmount" id="homeOfficeAmount" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Net Profit/Loss -->
+          <div class="border border-gray-600 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">📊 Net Profit or Loss</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">30. Home Office Deduction</label>
+                <input type="number" step="0.01" name="homeOfficeDeduction" id="homeOfficeDeductionSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white" readonly />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1 text-gray-400">31. Net Profit (or Loss)</label>
+                <input type="number" step="0.01" name="netProfitSchC" id="netProfitSchC" class="w-full border border-gray-600 p-3 rounded-lg bg-gray-700 text-white font-bold" readonly />
+              </div>
+            </div>
+            <div class="mt-4 p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+              <p class="text-sm text-amber-400">
+                <strong>Note:</strong> Net profit from Schedule C flows to Form 1040 Line 8 (Schedule 1) and is subject to Self-Employment Tax (Schedule SE).
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="calculateSchC()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
+              🧮 Calculate Profit/Loss
+            </button>
+            <button type="button" onclick="saveFiling('SchC')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
+              💾 Save Filing
+            </button>
+            <button type="button" onclick="exportFiling('SchC')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
+              📄 Export Data
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Saved Filings List -->
+      <div id="savedFilings" class="glass-card p-6 rounded-xl mt-6">
+        <h3 class="text-xl font-bold mb-4">📁 Saved Filings</h3>
+        <div id="filingsListContainer" class="space-y-3">
+          <p class="text-gray-400 text-center py-4">No saved filings yet</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reports Section -->

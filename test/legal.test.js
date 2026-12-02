@@ -21,7 +21,7 @@ test('a new vault has the trust and fee accounts and case settings', () => {
   const { books, store } = setup();
   for (const code of ['1050', '2050', '4450', '4460']) assert.ok(books.account(code), `account ${code}`);
   const s = store.readSettings();
-  assert.strictEqual(s.schema_version, 3);
+  assert.strictEqual(s.schema_version, 4); // the merged app's current schema
   assert.strictEqual(s.matter_prefix, 'MAT-');
 });
 
@@ -36,7 +36,7 @@ test('an existing version 2 vault is upgraded without losing data', () => {
   store = new Store(vault, 'Church CMS');
   const after = store.readSettings();
   assert.strictEqual(after.name, 'Kept Name');
-  assert.strictEqual(after.schema_version, 3);
+  assert.strictEqual(after.schema_version, 4);
   assert.ok(new Books(store).account('1050'));
 });
 

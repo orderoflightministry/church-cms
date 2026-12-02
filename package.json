@@ -1,7 +1,7 @@
 {
   "name": "drma",
-  "version": "1.0.0",
-  "description": "DRMA: business management with double-entry accrual accounting, invoicing, a corporate kit and case management, stored in an Obsidian vault.",
+  "version": "2.4.0",
+  "description": "DRMA\u2122 business management for churches and ministries: double-entry accrual accounting, giving, members, officers, sub-corporations, kitchen and farm, payroll, tax filing worksheets and compliance reminders, stored in an Obsidian vault.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -10,5 +10,7 @@
   "engines": {
     "node": ">=18"
   },
-  "license": "MIT"
+  "license": "SEE LICENSE IN EULA.md",
+  "private": true,
+  "author": "Ordo Lux Publishing"
 }
