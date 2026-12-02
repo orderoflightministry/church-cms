@@ -43,8 +43,8 @@ async function drawEnterprise() {
       <button type="button" onclick="setupVolumes()">Set up the six volume folders</button></form>
       <p class="muted">Folder: ${esc(root)}. To bring in instrument notes, open Corporate Kit, choose this folder and use Import .zip. Filed instruments keep <code>adopted: false</code> until the organization adopts them.</p></div>
       ${vols.map(v => `<h2>${esc(v.folder)} <span class="muted" style="font-weight:400;font-size:13px">${esc(v.holds)}</span></h2>
-        ${!v.exists ? '<p class="muted">Not set up yet.</p>' : v.documents.length ? `<table><tr><th>ID</th><th>Title</th><th>Version</th><th>Status</th><th>Complete</th><th>Adopted</th></tr>
-          ${v.documents.map(d => `<tr><td>${esc(d.document_id)}</td><td>${esc(d.title)}</td><td>${esc(d.version)}</td><td>${esc(d.status)}</td><td>${esc(d.completeness)}</td><td>${d.adopted ? 'Yes' : 'No'}</td></tr>`).join('')}</table>` : '<p class="muted">Empty.</p>'}`).join('')}`;
+        ${!v.exists ? '<p class="muted">Not set up yet.</p>' : v.documents.length ? `<table><tr><th>ID</th><th>Title</th><th>Version</th><th>Adopted</th></tr>
+          ${v.documents.map(d => `<tr><td>${esc(d.document_id)}</td><td>${esc(d.title)}</td><td>${esc(d.version)}</td><td>${d.adopted ? 'Yes' : 'No'}</td></tr>`).join('')}</table>` : '<p class="muted">Empty.</p>'}`).join('')}`;
     $('#vf').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); await act(() => post('/api/settings', f), 'Saved'); await refresh(); drawEnterprise(); };
   } else {
     const rows = await get('/api/enterprise/memorandum');

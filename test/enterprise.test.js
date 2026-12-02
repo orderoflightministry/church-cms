@@ -69,7 +69,7 @@ test('a document is filled in from the organization, officers, transactions and 
   const j = books.saveEntry({ date: '2026-01-05', memo: 'Example', lines: [{ account: '5320', debit: 250, credit: 0 }, { account: '1000', debit: 0, credit: 250 }] });
   const r = e.save({ ...input, officers: [o.id], transactions: [j.id], memorandum: [{ label: 'Valuation', amount: 99 }], governing: 'Article 12; Schedule F' });
   const d = e.document(r.record_id);
-  for (const want of ['Sample Fellowship (fictional)', 'Pat Example', 'Presiding Elder', j.id, '250.00', 'Not posted to the ledger', 'Article 12; Schedule F'])
+  for (const want of ['Sample Fellowship (fictional)', 'Pat Example', 'Presiding Elder', j.id, '250.00', 'Memorandum amounts', 'Article 12; Schedule F'])
     assert.ok(d.body.includes(want), `document mentions ${want}`);
 });
 
