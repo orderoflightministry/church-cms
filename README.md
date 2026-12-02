@@ -84,6 +84,12 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 **Compliance calendar**
 - Annual, semiannual, quarterly, monthly and one-time reminders: Form 941, W-2 and 1099 deadlines, 990-T, state annual reports, sales tax, the housing allowance resolution, board elections, conflict-of-interest statements, insurance, the kitchen health permit and food certification cards. Edit or add your own.
 - **Add all to my calendar** downloads a calendar file (.ics) that Thunderbird, Outlook and Apple Calendar open directly and Google Calendar imports. Each item repeats on its schedule with an alert ahead of time and on the day. Each row also has Google, Outlook.com and Email links. Upcoming and overdue items show on the dashboard.
+**Case management**
+- Matters: every case, cause, estate or engagement gets a number, kind, status, court or tribunal, case number, client, responsible person, hourly rate and a list of parties drawn from People (or typed in). Each matter keeps a docket of filings, orders and hearings in date order. Anything you write under "## Notes" in a matter's note in Obsidian is kept when the app updates the note.
+- Calendar: hearings, deadlines, filings and appointments, tied to matters, on the dashboard for the next two weeks and downloadable as an .ics file for Outlook, Google, Apple or Thunderbird calendars.
+- Time and billing: record time (hours and rate; the rate defaults to the matter's) and expenses against a matter. "Bill unbilled" puts every billable, unbilled entry on one draft invoice to the client, which you review and post like any invoice. Voiding or deleting that invoice frees the entries to bill again.
+- Client trust ledger: deposits, disbursements and transfers of earned fees are kept for each matter (any of them can be voided; voiding a transfer returns the money to trust and makes the invoice owed again) and posted to a trust bank account and a trust liability account. A disbursement or transfer can never exceed what the matter holds. A transfer pays the client's invoice into your operating account. The reconciliation page compares the matter ledgers, the trust bank account, the trust liability account and, if you enter it, the bank statement.
+- Citator: checks the case citations in pasted text or any note in the vault against CourtListener (Free Law Project). It identifies each case, counts the later opinions that cite it, finds those with words such as overruled, abrogated or distinguished near the citation, and shows the passages. You read them and save a citator record note with your conclusion and the reviewer's name. Long notes are checked in parts; if CourtListener's limit of 60 citations a minute is reached, the app keeps what it found and offers Continue. Treatment is read from the sentence that cites the case and the one after it, so "we reverse the judgment below" in another sentence is not mistaken for treatment of the cited case; "overruled on other grounds" is marked as caution. The citator also lists every United States Code section in the text (CourtListener does not look up statutes), links each to its official text through GovInfo, and marks whether its title is positive law (legal evidence of the law) or not (prima facie evidence, where the Statutes at Large prevail), under 1 U.S.C. §204; statute records note the enacting Act for non-positive titles. Statutes are checked without a CourtListener token. It is not a Shepard's or KeyCite report, and each record says so. Law reviews, id. and supra citations are not looked up.
 
 **Reports** (print or save as PDF, download CSV, or save as a note in your vault)
 - Statement of Financial Position (balance sheet), Statement of Activities (income statement) by fund, program and entity, Trial Balance, Fund Balances, General Ledger, Ministries and Projects budget vs actual, Giving Summary, Receivables Aging and Payables Aging. Filter by date range, fund, entity and program.
@@ -103,7 +109,7 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 - Export the whole kit or one folder as a .zip with a CSV index. Import a .zip to bring a kit in.
 
 **Import and export**
-- CSV export of people, gifts, ministries and projects, officers, inventory, waste log, employees, payroll, compliance calendar, sub-corporations, accounts, funds, journal lines, invoices and bills.
+- CSV export of people, gifts, ministries and projects, officers, inventory, waste log, employees, payroll, compliance calendar, sub-corporations, accounts, funds, journal lines, invoices, bills, matters, time entries, trust transactions and the case calendar.
 - CSV import of people, gift history from another church system, ministries and projects, accounts, funds and journal entries (sample files are on the Import and Export page).
 - Full backup to .zip and restore from .zip.
 
@@ -129,6 +135,11 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
   Tax Filings/2026/       saved tax worksheets and filing status
   Tax Filings/Saved Filings/  filings saved from the GAAP filing forms
   Compliance/             one note per reminder
+  Matters/                cases and causes, with parties and docket
+  Time/2026/TE-0001.md    time and expense entries
+  Trust/2026/TR-0001.md   client trust transactions
+  Calendar/2026/          hearings, deadlines and appointments
+  Citator/                citator records (or the folder chosen in Settings)
   Reports/                saved reports
   Corporate Kit/<folders>/
   Corporate Kit/Kitchen/  SOPs, Recipes, Inventory Management, Waste Log, Portion Controls,
@@ -139,7 +150,7 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 
 Each record is a note with properties at the top (YAML frontmatter) and a readable summary below. Journal entries link to their accounts and funds, so an account's backlinks pane shows its activity. The app re-reads the files on every page, so changes you make to properties in Obsidian appear in the app. The Home note's tables need the free Dataview community plugin; everything else works in plain Obsidian.
 
-Vaults created by an earlier version are upgraded automatically the first time this version opens them: new folders, accounts and settings are added, people get Member IDs, and nothing you entered is changed. A vault that already has a `Church CMS` folder keeps using it.
+Vaults created by an earlier version are upgraded automatically the first time this version opens them: new folders, accounts and settings are added, people get Member IDs, the case folders and the accounts 1050 Client Trust Account, 2050 Client Trust Funds Held, 4450 Professional Service Fees and 4460 Reimbursed Matter Expenses are added if missing, and nothing you entered is changed. A vault that already has a `Church CMS` folder keeps using it.
 
 Be careful editing journal lines by hand in Obsidian: the app trusts that each entry's debits equal its credits.
 
@@ -188,7 +199,17 @@ Download the new version and replace the app folder with it. Your records stay i
 
 ## Settings file
 
-`config.json` (created when you choose a vault) remembers the vault path, and the texting, email and website accounts from Messages → Set up. It stays on this computer: it is not in your vault, not in backups and not in the download. You can also set `VAULT=/path/to/vault` and `PORT=4580` as environment variables.
+`config.json` (created when you choose a vault) remembers the vault path, the texting, email and website accounts from Messages → Set up, and your CourtListener API token once you add it in Settings. It stays on this computer: it is not in your vault, not in backups and not in the download. You can also set `VAULT=/path/to/vault` and `PORT=4580` and `COURTLISTENER_TOKEN=...` as environment variables.
+
+## Citator setup
+
+1. Create a free account at https://www.courtlistener.com and copy the API token from your profile.
+2. In the app, go to **Settings → CourtListener token**, paste it and click **Save token**.
+3. Optionally set **Settings → Case management → Citator records folder** to a folder in your vault (for example your law library's citator records folder). The path is measured from the vault folder.
+
+## Tests
+
+`npm test` runs the case management and citator tests (22 at present) with Node's built-in test runner. They use temporary vaults and a stand-in for CourtListener, so they need no network connection.
 
 ## For developers
 
@@ -201,11 +222,14 @@ No build step and no dependencies: plain Node.js on the server and plain JavaScr
 | `lib/org.js` | Giving batches, pledges, statements, officers, inventory |
 | `lib/taxforms.js` | Line-by-line definitions of each IRS form used by the tax worksheets |
 | `lib/ops.js` | Kitchen waste log, payroll, tax filing worksheets, compliance calendar and .ics export |
+| `lib/legal.js` | Matters, calendar, time and billing, client trust ledger |
+| `lib/citator.js` | Case and statute citator (CourtListener and GovInfo) |
+| `lib/enterprise.js` | Enterprise Administration records (memorandum only, never posted) |
 | `lib/kit.js` | Corporate kit folders, uploads, templates, zip import and export |
 | `lib/store.js` | Reads and writes vault notes |
 | `lib/seed.js` | Starter content for a new vault and upgrades for older vaults |
 | `lib/yaml.js`, `lib/zip.js` | Small YAML and ZIP helpers |
-| `public/` | The browser app (`app.js` core screens, `modules.js` church operations screens, `ops.js` waste, payroll, tax and compliance screens, `gaap-filings.html`/`.js`/`.css` the filing forms copied from the GAAP tab) |
+| `public/` | The browser app (`app.js` core screens, `modules.js` church operations screens, `ops.js` waste, payroll, tax and compliance screens, `legal.js` case screens, `enterprise.js` enterprise administration, `gaap-filings.html`/`.js`/`.css` the filing forms copied from the GAAP tab) |
 | `public/assets/drma-logo.png` | The DRMA™ app icon |
 | `docs/drma-logo-crown.png` | The DRMA™ crown logo used in these documents |
 

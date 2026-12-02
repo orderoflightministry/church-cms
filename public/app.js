@@ -8,7 +8,7 @@ const num = n => Number(n || 0).toLocaleString(undefined, { minimumFractionDigit
 const money = n => (Number(n) < 0 ? '-' : '') + sym() + num(Math.abs(Number(n || 0)));
 const pill = s => `<span class="pill ${esc(s)}">${esc(s)}</span>`;
 const TYPE_LABEL = { asset: 'Assets', liability: 'Liabilities', equity: 'Net Assets / Equity', revenue: 'Revenue', expense: 'Expenses' };
-const ROLE_LABEL = { '': 'None', bank: 'Bank or cash', receivable: 'Accounts receivable (invoices)', payable: 'Accounts payable (bills)' };
+const ROLE_LABEL = { '': 'None', bank: 'Bank or cash', receivable: 'Accounts receivable (invoices)', payable: 'Accounts payable (bills)', trust: 'Client trust bank account', trust_liability: 'Client trust funds held (liability)' };
 
 async function api(method, url, body) {
   const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -104,10 +104,11 @@ const NAV = [
   ['dashboard', 'Dashboard'],
   ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['budgets', 'Budgets and Year-End'], ['reports', 'Reports'],
   ['sep', 'People and work'], ['people', 'People'], ['events', 'Events Calendar'], ['messages', 'Messages'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'], ['tasks', 'Officer Tasks'],
-  ['sep', 'Organization'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
+  ['sep', 'Cases'], ['matters', 'Matters'], ['calendar', 'Calendar'], ['time', 'Time and Billing'], ['trust', 'Client Trust Ledger'], ['citator', 'Citator'],
+  ['sep', 'Organization'], ['enterprise', 'Enterprise Administration'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['audit', 'Audit Log'], ['settings', 'Settings'],
 ];
-const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events' };
+const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events', matter: 'matters' };
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
   const logo = logoImg(S.settings.logo);
@@ -151,6 +152,9 @@ views.dashboard = async () => {
   <div id="dash-people"></div>
   ${d.waste.count ? `<div class="panel">Kitchen waste since ${esc(d.from)}: <strong>${money(d.waste.total)}</strong> across ${d.waste.count} ${d.waste.count === 1 ? 'entry' : 'entries'}. <a href="${kitchenLink('waste')}">Waste log</a></div>` : ''}
   ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a> · <a href="${kitchenLink('inventory')}">Kitchen inventory</a></div>` : ''}
+  ${d.legal && d.legal.events.length ? `<div class="panel"><strong>Coming up in the next two weeks</strong> (${d.legal.openMatters} open matter${d.legal.openMatters === 1 ? '' : 's'}) <a href="#/calendar">Calendar</a>
+    <table style="margin-top:8px">${d.legal.events.map(e => `<tr class="click" onclick="location.hash='#/calendar'"><td style="width:110px">${esc(e.date)}</td><td style="width:70px">${esc(e.time)}</td><td>${esc(e.kind)}: ${esc(e.title)}</td><td class="muted">${esc(e.matter)}</td></tr>`).join('')}</table></div>` : ''}
+  ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a></div>` : ''}
   <h2>Ministries and projects this year</h2>${RENDER.programs(d.programs)}
   <div class="grid">
     <div><h2>Funds</h2><table><tr><th>Fund</th><th>Restriction</th><th class="n">Balance</th></tr>
@@ -188,7 +192,7 @@ async function viewEntry(id) {
   const j = (await get('/api/journal')).find(x => x.id === id);
   if (!j) return toast('Entry not found', true);
   const srcPath = { giving: 'giving', waste: 'waste', payroll: 'payrun' }[j.source] || (j.source.startsWith('bill') ? 'bill' : 'invoice');
-  const src = j.source === 'manual' ? '' : j.source === 'inventory' ? `<p class="muted">Created by inventory: <a href="#/item/${encodeURIComponent(j.reference)}" onclick="closeModal()">see the item</a>. Correct it there with a count or a movement.</p>` : `<p class="muted">Created by ${esc(j.source)} <a href="#/${srcPath}/${encodeURIComponent(j.source_id)}" onclick="closeModal()">${esc(j.source_id)}</a>. Change or void it there.</p>`;
+  const src = j.source === 'manual' ? '' : j.source === 'trust' ? `<p class="muted">Created by trust transaction ${esc(j.source_id)}. <a href="#/trust" onclick="closeModal()">Client Trust Ledger</a>.</p>` : j.source === 'inventory' ? `<p class="muted">Created by inventory: <a href="#/item/${encodeURIComponent(j.reference)}" onclick="closeModal()">see the item</a>. Correct it there with a count or a movement.</p>` : `<p class="muted">Created by ${esc(j.source)} <a href="#/${srcPath}/${encodeURIComponent(j.source_id)}" onclick="closeModal()">${esc(j.source_id)}</a>. Change or void it there.</p>`;
   modal(`<h1>${esc(j.id)} ${pill(j.status)}</h1><p>${esc(j.date)} · ${esc(j.memo)} ${j.reference ? '· Ref ' + esc(j.reference) : ''}</p>${src}
     <table><tr><th>Account</th><th>Fund</th><th>Program</th><th>Entity</th><th>Memo</th><th class="n">Debit</th><th class="n">Credit</th></tr>
     ${j.lines.map(l => `<tr><td>${esc(acctName(l.account))}</td><td>${esc(fundName(l.fund))}</td><td>${esc(programName(l.program))}</td><td>${esc(entityName(l.entity))}</td><td>${esc(l.memo)}${l.category ? ` <span class="muted">(${esc(l.category)})</span>` : ''}</td><td class="n">${l.debit ? money(l.debit) : ''}</td><td class="n">${l.credit ? money(l.credit) : ''}</td></tr>`).join('')}
@@ -343,8 +347,9 @@ async function showDoc(kind, id) {
     <button onclick="window.print()">Print or save PDF</button></h1>
     ${docView(kind, d)}
     <div class="no-print">${d.journal ? `<h2>Ledger</h2><p>Posted as <a href="javascript:viewEntry('${esc(d.journal)}')">${esc(d.journal)}</a>.</p>` : '<p class="muted">Drafts are not in the ledger until you post them.</p>'}
-    ${d.payments.length ? `<h2>Payments</h2><table><tr><th>Date</th><th>Account</th><th>Method</th><th>Reference</th><th>Entry</th><th class="n">Amount</th></tr>
-      ${d.payments.map(p => `<tr class="${p.status === 'void' ? 'void' : ''}"><td>${esc(p.date)}</td><td>${esc(acctName(p.account))}</td><td>${esc(p.method)}</td><td>${esc(p.reference)}</td><td><a href="javascript:viewEntry('${esc(p.journal)}')">${esc(p.journal)}</a></td><td class="n">${money(p.amount)}</td></tr>`).join('')}</table>` : ''}
+    ${d.payments.length ? `<h2>Payments</h2><table><tr><th>Date</th><th>Account</th><th>Method</th><th>Reference</th><th>Entry</th><th class="n">Amount</th><th></th></tr>
+      ${d.payments.map(p => `<tr class="${p.status === 'void' ? 'void' : ''}"><td>${esc(p.date)}</td><td>${esc(acctName(p.account))}</td><td>${esc(p.method)}</td><td>${esc(p.reference)}</td><td><a href="javascript:viewEntry('${esc(p.journal)}')">${esc(p.journal)}</a></td><td class="n">${money(p.amount)}</td>
+        <td>${p.status === 'void' || d.status === 'void' ? '' : p.source === 'trust' ? '<a href="#/trust" class="muted" style="font-size:12px">Void from the trust ledger</a>' : `<button class="small danger" onclick="voidPayment('${kind}','${esc(d.id)}','${esc(p.journal)}')">Void</button>`}</td></tr>`).join('')}</table>` : ''}
     ${kind === 'bill' ? `<h2>Receipts<span class="grow"></span><button class="small" onclick="editReceipt(null, '${esc(d.id)}')">Attach receipt</button></h2><div id="receipts-for"></div>` : ''}</div>`);
   if (kind === 'bill') drawReceiptsFor(d.id);
 }
@@ -353,6 +358,10 @@ views.bill = id => showDoc('bill', id);
 async function docAction(kind, id, what) {
   if (what === 'void' && !confirm(`Void ${id}? Its ledger entries and payments are voided too.`)) return;
   await act(() => post(`/api/${DOC[kind].path}/${encodeURIComponent(id)}/${what}`), what === 'post' ? 'Posted to the ledger' : 'Voided'); render();
+}
+async function voidPayment(kind, id, journal) {
+  if (!confirm(`Void this payment? Its ledger entry is voided and the balance is owed again.`)) return;
+  await act(() => post(`/api/${DOC[kind].path}/${encodeURIComponent(id)}/payments/${encodeURIComponent(journal)}/void`), 'Payment voided'); render();
 }
 async function docDelete(kind, id) {
   if (!confirm(`Delete draft ${id}?`)) return;
@@ -668,12 +677,25 @@ views.settings = async () => {
     <div class="row">${f('payroll_ss_rate', 'Social Security rate %', 'number')}${f('payroll_ss_wage_base', 'Social Security wage base', 'number')}${f('payroll_medicare_rate', 'Medicare rate %', 'number')}${f('payroll_addl_medicare_threshold', 'Additional Medicare threshold', 'number')}</div>
     <div class="row">${f('payroll_futa_rate', 'FUTA rate % (churches are usually exempt: 0)', 'number')}${f('payroll_suta_rate', 'State unemployment rate %', 'number')}${f('form1099_threshold', '1099-NEC reporting threshold', 'number')}</div>
     <p class="muted">Check these each January against the IRS and your state. Federal and state income tax withholding is entered per employee from their W-4.</p></div>
+  <div class="panel"><h2 style="margin-top:0">Case management</h2>
+    <div class="row">${f('matter_prefix', 'Matter prefix')}${f('next_matter_number', 'Next matter number', 'number')}${f('time_prefix', 'Time entry prefix')}${f('next_time_number', 'Next time entry number', 'number')}</div>
+    <div class="row">${f('trust_prefix', 'Trust transaction prefix')}${f('next_trust_number', 'Next trust number', 'number')}${f('event_prefix', 'Calendar prefix')}${f('next_event_number', 'Next calendar number', 'number')}</div>
+    <div class="row"><label>Default hourly rate<input type="number" step="0.01" min="0" name="default_hourly_rate" value="${esc(s.default_hourly_rate)}"></label><label>Fees post to<select name="fee_account"><option value="">Choose…</option>${accountOptions(s.fee_account, ['revenue'])}</select></label>
+      <label>Reimbursed expenses post to<select name="expense_account"><option value="">Choose…</option>${accountOptions(s.expense_account, ['revenue'])}</select></label></div>
+    <div class="row"><label>Trust bank account<select name="trust_bank_account"><option value="">Choose…</option>${accountOptions(s.trust_bank_account, ['asset'])}</select></label>
+      <label>Trust liability account<select name="trust_liability_account"><option value="">Choose…</option>${accountOptions(s.trust_liability_account, ['liability'])}</select></label></div>
+    <div class="row"><label>Citator records folder (path from the vault folder; blank uses the app folder)<input name="citator_folder" value="${esc(s.citator_folder)}" placeholder="e.g. 007. LIBRARY/71. BOOKS/7130. LAW LIBRARY/7139. SECONDARY AUTHORITIES/7139.8 CITATOR RECORDS"></label>
+      ${f('citator_fetch_limit', 'Citing opinions read per check (1 to 50)', 'number')}</div>
+    <div class="row" style="margin-top:6px">${[['matter_kinds', 'Matter kinds'], ['party_roles', 'Party roles'], ['event_kinds', 'Calendar kinds'], ['positive_law_titles', 'Positive law titles of the U.S. Code']].map(([k, l]) => `<div><strong>${l}</strong><div class="chips" id="chips-${k}"></div><div class="row"><input id="new-${k}" placeholder="Add"><button type="button" class="fit" onclick="addChip('${k}','new-${k}')">Add</button></div></div>`).join('')}</div></div>
   <div class="panel"><h2 style="margin-top:0">Categories</h2>
     <p class="muted">Transaction categories tag journal, invoice and bill lines (for ministries or departments). Document categories tag corporate kit files.</p>
     <div class="row"><div><strong>Transaction categories</strong><div class="chips" id="cats"></div><div class="row"><input id="newcat" placeholder="Add a category"><button type="button" class="fit" onclick="addChip('categories','newcat')">Add</button></div></div>
     <div><strong>Document categories</strong><div class="chips" id="dcats"></div><div class="row"><input id="newdcat" placeholder="Add a category"><button type="button" class="fit" onclick="addChip('document_categories','newdcat')">Add</button></div></div></div>
     <div class="row" style="margin-top:14px">${[['membership_statuses', 'Membership statuses'], ['officer_bodies', 'Boards and bodies'], ['inventory_locations', 'Inventory locations']].map(([k, l]) => `<div><strong>${l}</strong><div class="chips" id="chips-${k}"></div><div class="row"><input id="new-${k}" placeholder="Add"><button type="button" class="fit" onclick="addChip('${k}','new-${k}')">Add</button></div></div>`).join('')}</div></div>
   <div class="actions"><button class="primary">Save settings</button></div></form>
+  <form id="clf" class="panel" style="margin-top:16px"><h2 style="margin-top:0">CourtListener token (for the citator)</h2>
+    <p class="muted">${S.courtlistener ? '<span class="good">A token is saved.</span> ' : ''}Create a free account at courtlistener.com and copy the API token from your profile. It is kept in config.json next to the app, outside the vault, and is never shown again here.</p>
+    <div class="row"><label>API token<input name="token" type="password" autocomplete="off" placeholder="${S.courtlistener ? 'Saved; enter a new one to replace it' : 'Paste the token'}"></label><div class="fit"><button class="primary">Save token</button></div>${S.courtlistener ? '<div class="fit"><button type="button" class="danger" id="cldel">Remove</button></div>' : ''}</div></form>
   <form id="vf" class="panel" style="margin-top:16px"><h2 style="margin-top:0">Obsidian vault</h2>
     <p class="muted">Point the app at your vault. <strong>DRMA folder</strong> keeps everything in one folder inside the vault. <strong>Numbered sections</strong> saves into a vault already organized as 003. ENTITIES, 004. CHURCH RECORDS, 005. PEOPLE and 006. OPERATIONS: each entity's books go in its own corporate kit, people in 005, invoices and projects in 006. Your own notes and folders are never moved or written over. A vault with those sections uses them automatically.</p>
     <div class="row"><label>Vault folder (full path)<input name="vault" value="${esc(S.config.vault)}"></label><label>Layout<select name="layout"><option value="">Automatic</option><option value="drma" ${S.config.layout === 'drma' ? 'selected' : ''}>DRMA folder</option><option value="numbered" ${S.config.layout === 'numbered' ? 'selected' : ''}>Numbered sections</option></select></label><label>App folder inside the vault (DRMA folder layout)<input name="appFolder" value="${esc(S.config.layout === 'numbered' ? 'DRMA' : S.config.appFolder)}"></label><div class="fit"><button class="primary">Use this vault</button></div></div>
@@ -687,8 +709,10 @@ views.settings = async () => {
   };
   $('#logoup').onchange = async e => { const file = e.target.files[0]; if (!file) return; S = await act(async () => post('/api/logos', { filename: file.name, data: await fileB64(file) }), 'Logo uploaded'); keepForm(render); };
   $('#vf').onsubmit = async e => { e.preventDefault(); S = await act(() => post('/api/config', form($('#vf'))), 'Vault connected'); render(); };
+  $('#clf').onsubmit = async e => { e.preventDefault(); const t = form($('#clf')).token.trim(); if (!t) return toast('Paste the token first.', true); S = await act(() => post('/api/config/courtlistener', { token: t }), 'Token saved'); keepForm(render); };
+  if ($('#cldel')) $('#cldel').onclick = async () => { if (confirm('Remove the CourtListener token?')) { S = await act(() => post('/api/config/courtlistener', { token: '' }), 'Token removed'); keepForm(render); } };
 };
-const CHIP_KEYS = ['categories', 'document_categories', 'membership_statuses', 'officer_bodies', 'inventory_locations'];
+const CHIP_KEYS = ['categories', 'document_categories', 'membership_statuses', 'officer_bodies', 'inventory_locations', 'matter_kinds', 'party_roles', 'event_kinds', 'positive_law_titles'];
 function drawChips() {
   for (const [key, el] of [['categories', '#cats'], ['document_categories', '#dcats'], ...CHIP_KEYS.slice(2).map(k => [k, '#chips-' + k])])
     $(el).innerHTML = (S.settings[key] || []).map((c, i) => `<span>${esc(c)}<button type="button" onclick="S.settings['${key}'].splice(${i},1); drawChips()">✕</button></span>`).join('');
@@ -701,7 +725,7 @@ async function setLogo(name) { S = await act(() => post('/api/settings', { logo:
 async function delLogo(name) { if (!confirm(`Delete ${name}?`)) return; S = await act(() => api('DELETE', `/api/logos/${encodeURIComponent(name)}`), 'Logo deleted'); keepForm(render); }
 // Re-render the settings page without losing fields the user has typed but not saved yet.
 async function keepForm(redraw) {
-  const vals = $$('#sf input[name], #sf textarea[name]').map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value]);
+  const vals = $$('#sf input[name], #sf textarea[name], #sf select[name]').map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value]);
   await redraw();
   for (const [n, v] of vals) { const i = $(`#sf [name="${n}"]`); if (i) i.type === 'checkbox' ? i.checked = v : i.value = v; }
 }
