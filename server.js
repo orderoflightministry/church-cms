@@ -12,6 +12,7 @@ const { createZip, readZip } = require('./lib/zip');
 const { Org } = require('./lib/org');
 const { Legal } = require('./lib/legal');
 const { Citator } = require('./lib/citator');
+const { Enterprise, registerEnterpriseRoutes } = require('./lib/enterprise');
 
 const CONFIG_FILE = path.join(__dirname, 'config.json');
 const loadConfig = () => {
@@ -165,6 +166,7 @@ function backupZip() {
 const routes = [];
 const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), fn });
 
+registerEnterpriseRoutes(route, new Enterprise(store, books));
 route('GET', '/api/state', () => state());
 route('POST', '/api/settings', (b) => {
   const s = store.readSettings();
