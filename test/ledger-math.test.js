@@ -378,3 +378,24 @@ test('Form 1065 fills page 1, Schedule K and Schedule L from the partnership\'s 
   assert.equal(v('K-1'), 550); assert.equal(v('K-5'), 10); assert.equal(v('A-1'), 560);
   assert.equal(v('L-1', 'end'), 5560); assert.equal(v('L-14', 'end'), 5560); assert.equal(v('L-22', 'end'), 5560);
 });
+
+test('each partner\'s Schedule K-1 takes their share of Form 1065', t => {
+  const { books, ops, llc } = setup(t);
+  je(books, '2025-12-31', [L('1000', 4000, 0, { entity: llc.id }), L('3900', 0, 4000, { entity: llc.id })]);
+  je(books, '2026-03-01', [L('1000', 900, 0, { entity: llc.id }), L('4600', 0, 900, { entity: llc.id })]);
+  je(books, '2026-03-02', [L('5500', 300, 0, { entity: llc.id }), L('1000', 0, 300, { entity: llc.id })]);
+  je(books, '2026-03-04', [L('1000', 10, 0, { entity: llc.id }), L('4500', 0, 10, { entity: llc.id })]);
+  const F = 'Schedule K-1 (1065)', base = { form: F, year: 2026, entity: llc.id };
+  ops.setTaxEntry({ ...base, copy: 1, line: 'II-F', text: 'Ana Reyes, 1 Bay St' });
+  ops.setTaxEntry({ ...base, copy: 1, line: 'J-Profit', col: 'end', text: '60' });
+  ops.setTaxEntry({ ...base, copy: 1, line: 'J-Capital', col: 'begin', text: '50' });
+  ops.setTaxEntry({ ...base, copy: 2, line: 'II-F', text: 'Ben Ito' });
+  ops.setTaxEntry({ ...base, copy: 2, line: 'J-Profit', col: 'end', text: '40%' });
+  const a = ops.taxWorksheet(F, 2026, llc.id, 1), b = ops.taxWorksheet(F, 2026, llc.id, 2);
+  const v = (w, id) => Number(w.lines.find(l => l.id === id).amount) || 0;
+  assert.equal(v(a, '1'), 360); assert.equal(v(b, '1'), 240); assert.equal(v(a, '5'), 6); assert.equal(v(b, '5'), 4);
+  assert.equal(v(a, 'L-1'), 2000); assert.equal(v(a, 'L-3'), 366); assert.equal(v(a, 'L-6'), 2366);
+  assert.deepEqual(a.copies.map(c => c.name), ['Ana Reyes', 'Ben Ito']);
+  ops.setTaxEntry({ ...base, copy: 2, line: '1', value: 250 });
+  assert.equal(v(ops.taxWorksheet(F, 2026, llc.id, 2), '1'), 250);
+});

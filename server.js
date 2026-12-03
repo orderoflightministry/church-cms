@@ -619,7 +619,7 @@ const refunds = new Refunds(store, books);
 route('GET', '/api/refunds', (b, p, q) => refunds.get(q.get('year') || String(Number(today().slice(0, 4)) - 1), q.get('entity') || 'main'));
 route('POST', '/api/refunds', (b) => refunds.save(b));
 route('GET', '/api/tax', () => ({ forms: Object.entries(TAX_FORMS).map(([k, f]) => ({ form: k, title: f.title, year: f.year, lines: f.lines.length })), filings: ops.filings() }));
-route('GET', '/api/tax/:form', (b, p, q) => ops.taxWorksheet(decodeURIComponent(p.form), q.get('year') || today().slice(0, 4), q.get('entity') || undefined));
+route('GET', '/api/tax/:form', (b, p, q) => ops.taxWorksheet(decodeURIComponent(p.form), q.get('year') || today().slice(0, 4), q.get('entity') || undefined, q.get('copy') || 1));
 route('POST', '/api/tax/line', (b) => ops.setTaxLine(b.form, b.account, b.line));
 route('POST', '/api/tax/entry', (b) => ops.setTaxEntry(b));
 route('POST', '/api/tax/filings', (b) => ops.saveFiling(b));

@@ -202,16 +202,23 @@ views.tax = async () => {
     <details id="taxws" ${taxState.wsOpen ? 'open' : ''}><summary><h2 style="display:inline">Every IRS line (worksheet)</h2></summary>
     <div style="margin:10px 0"><button class="primary" onclick="saveTaxRecord()">Save to filing records</button></div>
     <div class="panel row no-print"><label>Form<select id="tf">${d.forms.map(f => `<option value="${esc(f.form)}" ${f.form === taxState.form ? 'selected' : ''}>${esc(f.title)} (${f.lines} lines)</option>`).join('')}</select></label>
+      <span id="tcopy"></span>
       <label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="th" style="width:auto" ${taxState.hideEmpty ? 'checked' : ''}> Hide empty lines</label></div>
     <div id="tout"></div>
     <h2>Filing records</h2>${d.filings.length ? `<table><tr><th>Year</th><th>Form</th><th>Entity</th><th>Status</th><th>Filed</th><th>Confirmation</th><th>Snapshot</th></tr>
-      ${d.filings.map(f => `<tr class="click" onclick='editTaxRecord(${JSON.stringify(f.id)})'><td>${esc(f.year)}</td><td>${esc(f.form)}</td><td>${esc(entityName(f.entity))}</td><td>${pill(f.status)}</td><td>${esc(f.filed_date)}</td><td>${esc(f.confirmation)}</td><td class="muted">${esc(f.snapshot)}</td></tr>`).join('')}</table>`
+      ${d.filings.map(f => `<tr class="click" onclick='editTaxRecord(${JSON.stringify(f.id)})'><td>${esc(f.year)}</td><td>${esc(f.form)}${f.copy ? ` (Partner ${esc(f.copy)})` : ''}</td><td>${esc(entityName(f.entity))}</td><td>${pill(f.status)}</td><td>${esc(f.filed_date)}</td><td>${esc(f.confirmation)}</td><td class="muted">${esc(f.snapshot)}</td></tr>`).join('')}</table>`
       : '<p class="muted">None yet. Save a worksheet to keep a dated copy in the vault and track when it was filed.</p>'}</details>`);
   $('#taxws').ontoggle = () => { taxState.wsOpen = $('#taxws').open; };
   updateFilingsList();
   const go = async () => {
-    Object.assign(taxState, { form: $('#tf').value, year: $('#ty').value, entity: $('#te')?.value || '', hideEmpty: $('#th').checked });
-    const w = await get(`/api/tax/${encodeURIComponent(taxState.form)}?year=${taxState.year}&entity=${encodeURIComponent(taxState.entity)}`);
+    const key = `${$('#tf').value}|${$('#ty').value}|${$('#te')?.value || ''}`;
+    if (key !== taxState.copyKey) taxState.copy = 1;
+    Object.assign(taxState, { form: $('#tf').value, year: $('#ty').value, entity: $('#te')?.value || '', hideEmpty: $('#th').checked, copyKey: key });
+    const w = await get(`/api/tax/${encodeURIComponent(taxState.form)}?year=${taxState.year}&entity=${encodeURIComponent(taxState.entity)}&copy=${taxState.copy || 1}`);
+    // A form filed for each partner: pick the partner, or start the next one.
+    const next = w.copies ? Math.max(...w.copies.map(c => c.n)) + 1 : 0;
+    $('#tcopy').innerHTML = w.copies ? `<label>Partner<select id="tc">${[...w.copies, ...(w.copies.some(c => c.n === w.copy) ? [] : [{ n: w.copy, name: '' }])].map(c => `<option value="${c.n}" ${c.n === w.copy ? 'selected' : ''}>Partner ${c.n}${c.name ? `: ${esc(c.name)}` : ''}</option>`).join('')}<option value="${next}">Add a partner</option></select></label>` : '';
+    if ($('#tc')) $('#tc').onchange = e => { taxState.copy = Number(e.target.value); go(); };
     const sections = [...new Set(w.choices.map(c => c.section))];
     const lineSelect = (acct, cur) => `<select class="taxline" data-account="${esc(acct)}" style="width:auto;max-width:340px;font-size:11px;padding:1px 4px">
       <option value="">Default line</option>${sections.map(sec => `<optgroup label="${esc(sec)}">${w.choices.filter(c => c.section === sec).map(c => `<option value="${esc(c.id)}" ${c.id === cur ? 'selected' : ''}>Line ${esc(c.line)}: ${esc(c.label.length > 70 ? c.label.slice(0, 70) + '…' : c.label)}</option>`).join('')}</optgroup>`).join('')}</select>`;
@@ -243,7 +250,7 @@ views.tax = async () => {
       <p class="muted">${esc(w.note)} Every line of each part is listed in the form's order, with the form's own columns. Amounts come from the accounts mapped to each line; move an account with its dropdown, or type a figure in any column to use it instead (clear it to go back). Totals follow the form's own arithmetic. Have a tax professional review before filing.</p>
       ${parts || '<p class="muted">No lines have figures or answers yet.</p>'}`;
     $$('.taxline').forEach(s => s.onchange = async () => { await act(() => post('/api/tax/line', { form: taxState.form, account: s.dataset.account, line: s.value }), 'Line updated'); go(); });
-    const entry = async (line, data) => { const y = scrollY; await act(() => post('/api/tax/entry', { form: taxState.form, year: taxState.year, entity: taxState.entity || WS(), line, ...data }), 'Saved'); await go(); scrollTo(0, y); };
+    const entry = async (line, data) => { const y = scrollY; await act(() => post('/api/tax/entry', { form: taxState.form, year: taxState.year, entity: taxState.entity || WS(), copy: taxState.copy || 1, line, ...data }), 'Saved'); await go(); scrollTo(0, y); };
     $$('.taxval').forEach(i => i.onchange = () => entry(i.dataset.line, { col: i.dataset.col, value: i.value }));
     $$('.taxcol').forEach(i => i.onchange = () => entry(i.dataset.line, { col: i.dataset.col, text: i.value }));
     $$('.taxtext').forEach(i => i.onchange = () => entry(i.dataset.line, { text: i.value }));
@@ -251,7 +258,7 @@ views.tax = async () => {
   ['#tf', '#ty', '#te', '#th'].forEach(s => { if ($(s)) $(s).onchange = go; }); go();
 };
 async function saveTaxRecord() {
-  const r = await act(() => post('/api/tax/filings', { form: taxState.form, year: taxState.year, entity: taxState.entity || WS() }), 'Saved to Tax Filings in the vault');
+  const r = await act(() => post('/api/tax/filings', { form: taxState.form, year: taxState.year, entity: taxState.entity || WS(), copy: taxState.copy || 1 }), 'Saved to Tax Filings in the vault');
   editTaxRecord(r.id);
 }
 async function editTaxRecord(id) {
@@ -263,7 +270,7 @@ async function editTaxRecord(id) {
     <label>Notes<textarea name="notes">${esc(f.notes)}</textarea></label>
     <p class="muted">Saving refreshes the figures from the ledger as of today.</p>
     <div class="actions"><button class="primary">Save</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
-  $('#ff').onsubmit = async e => { e.preventDefault(); await act(() => post('/api/tax/filings', { ...form($('#ff')), form: f.form, year: f.year, entity: f.entity }), 'Saved'); render(); };
+  $('#ff').onsubmit = async e => { e.preventDefault(); await act(() => post('/api/tax/filings', { ...form($('#ff')), form: f.form, year: f.year, entity: f.entity, copy: f.copy }), 'Saved'); render(); };
 }
 
 // ---------- compliance calendar ----------
