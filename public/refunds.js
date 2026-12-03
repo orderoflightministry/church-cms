@@ -163,8 +163,7 @@ const REF_DRAW = {
       <p class="muted">Ticks are saved with the worksheet. Checklists as on the TRCF page.</p>`;
   },
 
-  reference: () => `<div class="panel">Each rule the TRCF page states, checked on 2 December 2026 against the Internal Revenue Code (Cornell LII) and the current IRS instructions. <strong>Confirmed</strong>: as the page says. <strong>Corrected</strong>: the current rule replaces the page's. <strong>Not verified</strong>: not found in the sources read.</div>
-    <table class="irs ref"><tr><th>TRCF page</th><th>Status</th><th>Current rule</th><th>Source</th></tr>
+  reference: () => `<table class="irs ref"><tr><th>TRCF page</th><th>Status</th><th>Current rule</th><th>Source</th></tr>
     ${REF_RULES.map(([topic, page, st, rule, src]) => `<tr><td><strong>${esc(topic)}</strong><div class="muted">${esc(page)}</div></td><td><span class="pill ${st === 'Confirmed' ? 'paid' : st === 'Corrected' ? 'partial' : 'draft'}">${st}</span></td><td>${esc(rule)}</td><td>${src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('<br>')}</td></tr>`).join('')}</table>`,
 };
 
