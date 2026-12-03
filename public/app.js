@@ -76,7 +76,7 @@ const contactName = id => S.contacts.find(c => c.id === id)?.name || id || '';
 // or Gmail when the browser is set to handle email links); phone numbers dial through the default calling app.
 const mailLink = (email, subject = '') => email ? `<a href="mailto:${esc(email)}${subject ? '?subject=' + encodeURIComponent(subject) : ''}" onclick="event.stopPropagation()">${esc(email)}</a>` : '';
 const telLink = phone => phone ? `<a href="tel:${esc(String(phone).replace(/[^\d+]/g, ''))}" onclick="event.stopPropagation()">${esc(phone)}</a>` : '';
-const initials = name => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const initials = name => String(name || '?').replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
 // Headshot (vault path) or corporate logo; falls back to initials.
 const avatar = (src, name, size = 36) => `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size / 2.6)}px">${src ? `<img src="${vaultUrl(src)}" alt="">` : esc(initials(name))}</span>`;
 const logoPath = file => file ? 'Assets/Logos/' + file : '';

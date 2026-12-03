@@ -283,7 +283,13 @@ views.officers = async () => {
   const ents = ['main', ...S.entities.map(e => e.id)].filter(e => e === 'main' || rows.some(o => o.entity === e));
   main(`<h1>Officers and Directors<span class="grow"></span><button onclick="showPastOfficers=!showPastOfficers;render()">${showPastOfficers ? 'Current only' : 'Show past terms'}</button><button onclick="window.print()">Print</button><button onclick="location.hash='#/tasks'">Officer Tasks</button><button class="primary" onclick="editOfficer()">Add</button></h1>
     ${ents.map(e => { const r = rows.filter(o => o.entity === e); return `<h2>${esc(entityName(e))} <button class="small no-print" onclick="rosterToKit('${esc(e)}')">Save roster to corporate kit</button></h2>
-      ${r.length ? `<table><tr><th>Body</th><th>Office</th><th>Name</th><th>Member ID</th><th>Email</th><th>Phone</th><th>Term</th><th>Elected or appointed by</th></tr>${r.map(o => `<tr class="click ${o.current ? '' : 'void'}" onclick='editOfficer(${JSON.stringify(o.id)})'><td>${esc(o.body)}</td><td>${esc(o.title)}</td><td class="who">${avatar(o.photo_shown, o.display, 32)}${o.person ? `<a href="#/person/${encodeURIComponent(o.person)}" onclick="event.stopPropagation()">${esc(o.display)}</a>` : esc(o.display)}</td><td>${esc(o.member_id_shown)}</td><td>${mailLink(o.email_shown)}</td><td>${telLink(o.phone_shown)}</td><td>${esc(o.term_start)} – ${esc(o.term_end || 'present')}</td><td>${esc(o.resolution)}</td></tr>`).join('')}</table>` : '<p class="muted">No one recorded.</p>'}`; }).join('')}`);
+      ${r.length ? `<div class="cards people">${r.map(o => `<div class="card profile click ${o.current ? '' : 'void'}" onclick='editOfficer(${JSON.stringify(o.id)})'>
+        <div class="profile-top">${avatar(o.photo_shown, o.display, 56)}<div><div class="name">${esc(o.title)}</div>
+          <div>${o.person ? `<a href="#/person/${encodeURIComponent(o.person)}" onclick="event.stopPropagation()">${esc(o.display)}</a>` : esc(o.display)}</div></div></div>
+        <div class="muted small">${[o.body, o.member_id_shown].filter(Boolean).map(esc).join(' · ')}</div>
+        ${o.email_shown || o.phone_shown ? `<div class="small" onclick="event.stopPropagation()">${[mailLink(o.email_shown), telLink(o.phone_shown)].filter(Boolean).join(' · ')}</div>` : ''}
+        <div class="muted small">${esc(o.term_start)} to ${esc(o.term_end || 'present')}${o.resolution ? ' · ' + esc(o.resolution) : ''}</div>
+      </div>`).join('')}</div>` : '<p class="muted">No one recorded.</p>'}`; }).join('')}`);
 };
 async function editOfficer(id) {
   const o = id ? (await get('/api/officers')).find(x => x.id === id) : { body: chipList('officer_bodies')[0] || 'Board of Directors', entity: 'main', term_start: S.today };
