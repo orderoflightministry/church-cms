@@ -113,7 +113,7 @@ views.payroll = async () => {
 
 async function editEmployee(id) {
   const d = await get('/api/payroll');
-  const e = id ? d.employees.find(x => x.id === id) : { worker_type: 'w2', pay_type: 'salary', pay_frequency: 'biweekly', fund: defaultFund(), entity: 'main', active: true };
+  const e = id ? d.employees.find(x => x.id === id) : { worker_type: 'w2', pay_type: 'salary', pay_frequency: 'biweekly', fund: defaultFund(), entity: WS(), active: true };
   const f = (k, l, t = 'text', extra = '') => `<label>${l}<input type="${t}" name="${k}" value="${esc(e[k] ?? '')}" ${t === 'number' ? 'step="any"' : ''} ${extra}></label>`;
   modal(`<h1>${id ? esc(e.name) : 'Add employee or contractor'}</h1><form id="emf">
     <div class="row"><label>Person in People<select name="person">${personOptions(e.person, 'Not in People (type a name)')}</select></label>${f('name', '…or name')}${f('title', 'Job title')}</div>
@@ -189,10 +189,13 @@ let taxState = { form: '990', year: '', entity: '', hideEmpty: false };
 views.tax = async () => {
   const [d, gaapHtml] = await Promise.all([get('/api/tax'), fetch('/gaap-filings.html').then(r => r.text())]);
   taxState.year ||= String(Number(yearNow()) - 1);
-  const pickers = `<label class="fit">Tax year<select id="ty">${yearOptions(taxState.year)}</select></label>${hasEntities() ? `<label>Entity<select id="te">${entityOptions(taxState.entity || 'main')}</select></label>` : ''}`;
+  // The entity follows the organization being worked in, so the picker, the worksheet and Fill from the books agree.
+  if (!taxState.entity || taxState.ws !== WS()) { taxState.entity = WS(); taxState.ws = WS(); }
+  const pickers = `<label class="fit">Tax year<select id="ty">${yearOptions(taxState.year)}</select></label>${hasEntities() ? `<label>Entity<select id="te">${entityOptions(taxState.entity || WS())}</select></label>` : ''}`;
   // The seven filing forms copied from redressright.me/GAAP.html come first, exactly as on her page.
   // The every-line IRS worksheet and the filing records follow underneath.
   main(`<h1>Tax Filings<span class="grow"></span><button onclick="window.print()">Print</button></h1>
+    <div class="tabs no-print"><a href="#/tax" class="on">Filing forms</a><a href="#/refunds">Refund Claims</a></div>
     <div class="panel row no-print">${pickers}<button style="flex:0 0 auto;align-self:flex-end;margin-bottom:10px" onclick="gaapFillFromBooks()">Fill from the books</button>
       <span class="muted" style="align-self:flex-end;margin-bottom:14px;font-size:12px">Choose a form below, then fill it with the ledger's figures for this year${hasEntities() ? ' and entity' : ''}.</span></div>
     ${gaapHtml}
@@ -240,7 +243,7 @@ views.tax = async () => {
       <p class="muted">${esc(w.note)} Every line of each part is listed in the form's order, with the form's own columns. Amounts come from the accounts mapped to each line; move an account with its dropdown, or type a figure in any column to use it instead (clear it to go back). Totals follow the form's own arithmetic. Have a tax professional review before filing.</p>
       ${parts || '<p class="muted">No lines have figures or answers yet.</p>'}`;
     $$('.taxline').forEach(s => s.onchange = async () => { await act(() => post('/api/tax/line', { form: taxState.form, account: s.dataset.account, line: s.value }), 'Line updated'); go(); });
-    const entry = async (line, data) => { const y = scrollY; await act(() => post('/api/tax/entry', { form: taxState.form, year: taxState.year, entity: taxState.entity || 'main', line, ...data }), 'Saved'); await go(); scrollTo(0, y); };
+    const entry = async (line, data) => { const y = scrollY; await act(() => post('/api/tax/entry', { form: taxState.form, year: taxState.year, entity: taxState.entity || WS(), line, ...data }), 'Saved'); await go(); scrollTo(0, y); };
     $$('.taxval').forEach(i => i.onchange = () => entry(i.dataset.line, { col: i.dataset.col, value: i.value }));
     $$('.taxcol').forEach(i => i.onchange = () => entry(i.dataset.line, { col: i.dataset.col, text: i.value }));
     $$('.taxtext').forEach(i => i.onchange = () => entry(i.dataset.line, { text: i.value }));
@@ -248,7 +251,7 @@ views.tax = async () => {
   ['#tf', '#ty', '#te', '#th'].forEach(s => { if ($(s)) $(s).onchange = go; }); go();
 };
 async function saveTaxRecord() {
-  const r = await act(() => post('/api/tax/filings', { form: taxState.form, year: taxState.year, entity: taxState.entity || 'main' }), 'Saved to Tax Filings in the vault');
+  const r = await act(() => post('/api/tax/filings', { form: taxState.form, year: taxState.year, entity: taxState.entity || WS() }), 'Saved to Tax Filings in the vault');
   editTaxRecord(r.id);
 }
 async function editTaxRecord(id) {
@@ -280,7 +283,7 @@ const reminderMail = c => {
   return `mailto:${encodeURIComponent(to).replace(/%40/g, '@')}?` + new URLSearchParams({ subject: `Reminder: ${c.title} due ${c.next_due}`, body: `${c.title} is due ${c.next_due} for ${entityName(c.entity)}.\n\n${c.notes || ''}\n\nFrom the DRMA™ compliance calendar.` }).toString().replace(/\+/g, '%20');
 };
 views.compliance = async () => {
-  const rows = await get('/api/compliance');
+  const rows = (await get('/api/compliance')).filter(c => (c.entity || 'main') === WS());
   main(`<h1>Compliance Calendar<span class="grow"></span><a class="btn" href="/export/compliance.ics">Add all to my calendar (.ics)</a><button onclick="window.print()">Print</button><button class="primary" onclick="editCompliance()">Add reminder</button></h1>
     <div class="panel"><strong>Getting reminders into your email calendar</strong>
       <ul style="margin:6px 0 0 18px;padding:0"><li><strong>Thunderbird or Outlook (desktop):</strong> click <em>Add all to my calendar</em>, then open the downloaded .ics file. Each item repeats on its schedule with an alert ${'before'} it is due and another on the day.</li>
@@ -302,7 +305,7 @@ views.compliance = async () => {
 };
 async function doneCompliance(id, date) { await act(() => post(`/api/compliance/${encodeURIComponent(id)}/done`, { date }), `Marked done for ${date}`); render(); }
 async function editCompliance(id) {
-  const c = id ? (await get('/api/compliance')).find(x => x.id === id) : { frequency: 'annually', entity: 'main', remind_days: 14, active: true };
+  const c = id ? (await get('/api/compliance')).find(x => x.id === id) : { frequency: 'annually', entity: WS(), remind_days: 14, active: true };
   modal(`<h1>${id ? esc(c.title) : 'Add a compliance reminder'}</h1><form id="cmf">
     <label>What is due<input name="title" value="${esc(c.title)}" required></label>
     <div class="row"><label>How often${sel('frequency', FREQ, c.frequency)}</label><label>Due<input name="due" value="${esc(c.due)}" placeholder="04-15" required></label><label>Remind me (days before)<input type="number" name="remind_days" value="${esc(c.remind_days)}"></label></div>

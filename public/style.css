@@ -67,6 +67,30 @@ label > input, label > select, label > textarea { margin-top: 3px; }
 .folders a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--text); }
 .folders a.on { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
 .kit { display: grid; grid-template-columns: 240px 1fr; gap: 16px; }
+.kitbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.kitbar > label { flex: 1; min-width: 200px; margin-bottom: 0; }
+details.menu { position: relative; }
+details.menu > summary { list-style: none; } details.menu > summary::-webkit-details-marker { display: none; }
+.menu-list { position: absolute; right: 0; top: calc(100% + 4px); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; min-width: 210px; z-index: 5; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.menu-list .item { display: block; padding: 7px 10px; border-radius: 6px; color: var(--text); font-size: 14px; margin: 0; cursor: pointer; }
+.menu-list .item:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.menu-list .item.danger { color: var(--bad); }
+.steps { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 14px; counter-reset: step; flex-wrap: wrap; }
+.steps li { counter-increment: step; color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.steps li::before { content: counter(step); width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+.steps li + li::after { content: none; } .steps li + li { padding-left: 10px; border-left: 1px solid var(--line); }
+.steps li.done::before { background: var(--good); border-color: var(--good); color: #fff; content: '\2713'; }
+.steps li.on { color: var(--text); font-weight: 600; } .steps li.on::before { background: var(--accent); border-color: var(--accent); color: #fff; }
+.kitpath { margin-bottom: 12px; font-size: 15px; }
+.cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-bottom: 16px; }
+.cards .card { display: flex; flex-direction: column; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; color: var(--text); }
+.cards .card:hover { border-color: var(--accent); }
+.cards .card .name { font-weight: 600; }
+.cards.docs { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.cards .doc-card { gap: 6px; } .cards .doc-card a.name { color: var(--accent); }
+.cards .doc-card .small { font-size: 11px; word-break: break-word; }
+.cards .doc-card .meta { font-size: 12px; color: var(--muted); }
+.cards .doc-card .acts { margin-top: auto; padding-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
 .logos { display: flex; gap: 12px; flex-wrap: wrap; }
 .logos .logo { border: 2px solid var(--line); border-radius: 8px; padding: 8px; text-align: center; width: 140px; }
 .logos .logo.on { border-color: var(--accent); }
@@ -120,3 +144,52 @@ a[href^="mailto:"], a[href^="tel:"] { white-space: nowrap; }
 #demo-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 7px 16px; text-align: center; font-size: 13px; font-weight: 600;
   background: color-mix(in srgb, var(--warn) 16%, var(--panel)); color: var(--text); border-top: 2px solid var(--warn); }
 body:has(#demo-bar:not([hidden])) main { padding-bottom: 56px; }
+
+/* Lists of records as cards (see cardify in app.js) */
+table.cardlist { background: none; display: block; }
+table.cardlist > tbody { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+table.cardlist tr.cardhead { display: none; }
+table.cardlist tr { display: flex; flex-direction: column; gap: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+table.cardlist tr.click:hover { border-color: var(--accent); }
+table.cardlist tr.click:hover td { background: none; }
+table.cardlist td { display: block; border: 0; padding: 0; text-align: left !important; white-space: normal !important; }
+table.cardlist td:empty { display: none; }
+table.cardlist td:first-child { font-weight: 600; font-size: 15px; }
+table.cardlist td[data-label]:not(:first-child)::before { content: attr(data-label) ': '; color: var(--muted); font-size: 12px; }
+table.cardlist tr.total, table.cardlist tr.sub { border-color: var(--accent); }
+table.cardlist tr.total td { border-top: 0; }
+
+/* Profile cards (officers): a round photo beside the office and the person's name */
+.cards.people { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.card.profile { gap: 6px; cursor: pointer; text-align: left; align-items: stretch; }
+.card.profile .profile-top { display: flex; gap: 12px; align-items: center; }
+.card.profile .avatar { border-radius: 50%; flex: none; overflow: hidden; }
+.card.profile .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.card.profile .small { font-size: 12px; }
+.card.void { opacity: .55; }
+
+/* Sub-Corporations: logo and name, with a warning mark only when something is overdue */
+.cards.ents { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.card.ent { flex-direction: row; align-items: center; gap: 12px; position: relative; }
+.card.ent .avatar { border-radius: 50%; }
+.card.ent .name { font-weight: 600; }
+.card.ent .warn-dot { position: absolute; top: 8px; right: 10px; color: var(--warn); font-size: 16px; }
+
+/* Menu: the workspace picker and collapsible sections */
+#nav label.ws { margin: 0 4px 12px; }
+#nav details.navgrp { margin-top: 6px; }
+#nav details.navgrp > summary { list-style: none; cursor: pointer; font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; padding: 6px 10px; border-radius: 6px; display: flex; justify-content: space-between; }
+#nav details.navgrp > summary::-webkit-details-marker { display: none; }
+#nav details.navgrp > summary::after { content: '▸'; }
+#nav details.navgrp[open] > summary::after { content: '▾'; }
+#nav details.navgrp > summary:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+/* Refund Claims: IRS form lines */
+table.irs { margin-bottom: 16px; }
+table.irs td.ln { width: 34px; font-weight: 700; color: var(--muted); }
+table.irs td.shade { background: color-mix(in srgb, var(--muted) 22%, transparent); }
+table.irs input.refin { max-width: 150px; text-align: right; display: inline-block; }
+table.irs td:not(.n) input.refin { text-align: left; max-width: 260px; }
+table.irs .pill { margin-left: 4px; font-size: 10px; }
+.refout { font-variant-numeric: tabular-nums; font-weight: 600; }
+table.irs.ref td { font-size: 13px; }

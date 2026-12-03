@@ -587,6 +587,10 @@ route('DELETE', '/api/payroll/runs/:id', (b, p) => { ops.deleteRun(decodeURIComp
 route('GET', '/api/payroll/summary', (b, p, q) => ops.payrollSummary(q.get('year') || today().slice(0, 4), q.get('entity') || undefined));
 
 // ---------- tax filings ----------
+const { Refunds } = require('./lib/refunds');
+const refunds = new Refunds(store, books);
+route('GET', '/api/refunds', (b, p, q) => refunds.get(q.get('year') || String(Number(today().slice(0, 4)) - 1), q.get('entity') || 'main'));
+route('POST', '/api/refunds', (b) => refunds.save(b));
 route('GET', '/api/tax', () => ({ forms: Object.entries(TAX_FORMS).map(([k, f]) => ({ form: k, title: f.title, year: f.year, lines: f.lines.length })), filings: ops.filings() }));
 route('GET', '/api/tax/:form', (b, p, q) => ops.taxWorksheet(decodeURIComponent(p.form), q.get('year') || today().slice(0, 4), q.get('entity') || undefined));
 route('POST', '/api/tax/line', (b) => ops.setTaxLine(b.form, b.account, b.line));
@@ -603,7 +607,7 @@ route('POST', '/api/compliance', (b) => ops.saveCompliance(b, b.originalId));
 route('POST', '/api/compliance/:id/done', (b, p) => ops.completeCompliance(decodeURIComponent(p.id), b.date, b.undo));
 route('DELETE', '/api/compliance/:id', (b, p) => { ops.deleteCompliance(decodeURIComponent(p.id)); return { ok: true }; });
 
-route('GET', '/api/kit', () => ({ folders: kit.folders(), documents: kit.documents() }));
+route('GET', '/api/kit', () => ({ folders: kit.folders(), documents: kit.documents(), roots: kit.roots().map(r => ({ id: r.id, label: r.label, type: r.type || '', folders: (r.kit && r.kit.folders || []).filter(f => !f.includes('/')) })) }));
 route('POST', '/api/kit/folders', (b) => { kit.addFolder(b.name, b.parent); return { folders: kit.folders() }; });
 route('POST', '/api/kit/folders/rename', (b) => { kit.renameFolder(b.folder, b.name); return { folders: kit.folders() }; });
 route('POST', '/api/kit/folders/delete', (b) => { kit.deleteFolder(b.folder); return { folders: kit.folders() }; });

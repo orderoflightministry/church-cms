@@ -58,8 +58,8 @@ const programOptions = (sel, blank = '—') => `<option value="">${blank}</optio
   const ps = S.programs.filter(p => p.kind === k && (p.active || p.id === sel));
   return ps.length ? `<optgroup label="${PROGRAM_KINDS[k]}">${ps.map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>` : '';
 }).join('');
-const entityOptions = (sel, all) => (all ? `<option value="">All entities (consolidated)</option>` : '') + `<option value="main" ${sel === 'main' ? 'selected' : ''}>${esc(S.settings.name)}</option>` +
-  S.entities.filter(e => e.active || e.id === sel).map(e => `<option value="${esc(e.id)}" ${e.id === sel ? 'selected' : ''}>${esc(e.name)}</option>`).join('');
+const entityOptions = (sel, all) => { if (!sel && !all) sel = WS(); return (all ? `<option value="">All entities (consolidated)</option>` : '') + `<option value="main" ${sel === 'main' ? 'selected' : ''}>${esc(S.settings.name)}</option>` +
+  S.entities.filter(e => e.active || e.id === sel).map(e => `<option value="${esc(e.id)}" ${e.id === sel ? 'selected' : ''}>${esc(e.name)}</option>`).join(''); };
 const PROGRAM_KINDS = { ministry: 'Ministries', mission: 'Missions', project: 'Projects', enterprise: 'Enterprises (kitchen, farm…)', department: 'Departments' };
 // Header details for whichever organization issues a document: the main church or a sub-corporation.
 function entityProfile(id) {
@@ -76,7 +76,7 @@ const contactName = id => S.contacts.find(c => c.id === id)?.name || id || '';
 // or Gmail when the browser is set to handle email links); phone numbers dial through the default calling app.
 const mailLink = (email, subject = '') => email ? `<a href="mailto:${esc(email)}${subject ? '?subject=' + encodeURIComponent(subject) : ''}" onclick="event.stopPropagation()">${esc(email)}</a>` : '';
 const telLink = phone => phone ? `<a href="tel:${esc(String(phone).replace(/[^\d+]/g, ''))}" onclick="event.stopPropagation()">${esc(phone)}</a>` : '';
-const initials = name => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const initials = name => String(name || '?').replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
 // Headshot (vault path) or corporate logo; falls back to initials.
 const avatar = (src, name, size = 36) => `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size / 2.6)}px">${src ? `<img src="${vaultUrl(src)}" alt="">` : esc(initials(name))}</span>`;
 const logoPath = file => file ? 'Assets/Logos/' + file : '';
@@ -100,6 +100,14 @@ function bindImageFields(root, nameFor) {
 }
 
 // ---------- layout ----------
+// The workspace: the one organization being worked on (the church or one sub-corporation). The menu, the
+// dashboard and the lists show that organization only, and new records default to it.
+const WS = () => { let w = 'main'; try { w = localStorage.getItem('drma.workspace') || 'main'; } catch {} return w === 'main' || (S.entities || []).some(e => e.id === w) ? w : 'main'; };
+const wsName = () => WS() === 'main' ? S.settings.name : (S.entities.find(e => e.id === WS()) || {}).name;
+const wsLogo = () => WS() === 'main' ? S.settings.logo : (S.entities.find(e => e.id === WS()) || {}).logo;
+function setWorkspace(id) { try { localStorage.setItem('drma.workspace', id); } catch {} location.hash = '#/dashboard'; render(); }
+// Screens for the church's own work, left out of a sub-corporation's menu.
+const CHURCH_ONLY = new Set(['giving', 'events', 'messages', 'volunteers', 'care', 'entities']);
 const NAV = [
   ['dashboard', 'Dashboard'],
   ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['budgets', 'Budgets and Year-End'], ['reports', 'Reports'],
@@ -108,13 +116,22 @@ const NAV = [
   ['sep', 'Organization'], ['enterprise', 'Enterprise Administration'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['audit', 'Audit Log'], ['settings', 'Settings'],
 ];
-const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events', matter: 'matters' };
+const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events', matter: 'matters', refunds: 'tax' };
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
-  const logo = logoImg(S.settings.logo);
-  $('#brand').innerHTML = `<div><div class="app-name"><img class="wordmark" src="/assets/drma-wordmark.png" alt="DRMA" onerror="this.replaceWith('DRMA')"><sup>™</sup></div><div class="org-name">${esc(S.settings.name || '')}</div></div>${logo ? `<span class="org-logo">${logo}</span>` : ''}`;
+  const logo = logoImg(wsLogo());
+  $('#brand').innerHTML = `<div><div class="app-name"><img class="wordmark" src="/assets/drma-wordmark.png" alt="DRMA" onerror="this.replaceWith('DRMA')"><sup>™</sup></div><div class="org-name">${esc(wsName() || '')}</div></div>${logo ? `<span class="org-logo">${logo}</span>` : ''}`;
   const cur = location.hash.slice(2).split(/[/?]/)[0] || 'dashboard';
-  $('#nav').innerHTML = NAV.map(([k, l]) => k === 'sep' ? `<div class="sep">${esc(l)}</div>` : `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`).join('');
+  // The menu: a workspace picker, then each section as a dropdown that opens on a click and stays as you left it.
+  const ws = WS(), church = ws === 'main';
+  let open = {}; try { open = JSON.parse(localStorage.getItem('drma.navopen') || '{}'); } catch {}
+  const groups = []; let g = { label: '', items: [] }; groups.push(g);
+  for (const [k, l] of NAV) { if (k === 'sep') { g = { label: l, items: [] }; groups.push(g); } else if (church || !CHURCH_ONLY.has(k)) g.items.push([k, k === 'programs' && !church ? 'Projects' : l]); }
+  const link = ([k, l]) => `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`;
+  const picker = (S.entities || []).length ? `<label class="ws">Working in<select id="wsel">${[['main', S.settings.name, 'Church'], ...S.entities.filter(e => e.active || e.id === ws).map(e => [e.id, e.name, e.kind || ''])].map(([id, n, t]) => `<option value="${esc(id)}" ${id === ws ? 'selected' : ''}>${esc(n)}${t ? ` (${esc(t)})` : ''}</option>`).join('')}</select></label>` : '';
+  $('#nav').innerHTML = picker + groups.filter(x => x.items.length).map(x => !x.label ? x.items.map(link).join('') : (() => { const here = x.items.some(([k]) => cur === k || NAV_ALIAS[cur] === k); return `<details class="navgrp" data-g="${esc(x.label)}" ${here || open[x.label] ? 'open' : ''}><summary>${esc(x.label)}</summary>${x.items.map(link).join('')}</details>`; })()).join('');
+  $('#nav').querySelectorAll('details.navgrp').forEach(d => d.addEventListener('toggle', () => { open[d.dataset.g] = d.open; try { localStorage.setItem('drma.navopen', JSON.stringify(open)); } catch {} }));
+  if ($('#wsel')) $('#wsel').onchange = e => setWorkspace(e.target.value);
   $('#vault-hint').textContent = S.config.layout === 'numbered' ? `Vault: ${S.config.vault} (numbered sections)` : `Vault: ${S.config.vault}/${S.config.appFolder}`;
   document.title = `${S.settings.demonstration ? 'DEMONSTRATION · ' : ''}DRMA™ · ${S.settings.name || ''}`;
   // A demonstration vault holds fictional records only; say so on every screen.
@@ -138,19 +155,39 @@ window.addEventListener('hashchange', render);
 let mainTarget = null;
 const main = html => { (mainTarget || $('#main')).innerHTML = html; };
 
+// Every list of records shows as cards. A table becomes cards unless it is a printable document or report
+// (.doc), an IRS form or worksheet (kept line for line), a table people type into, or one marked keep-table.
+// Each cell keeps its column name as a small label, and a clickable row stays clickable.
+// Financial statements, reports and the IRS forms stay as tables on their own screens.
+const KEEP_TABLE_VIEWS = new Set(['tax', 'refunds', 'reports', 'statements', 'budgets', 'recon']);
+function cardify(root) {
+  if (KEEP_TABLE_VIEWS.has(location.hash.slice(2).split(/[/?]/)[0])) return;
+  for (const t of root.querySelectorAll('table:not(.cardlist):not(.keep-table)')) {
+    if (t.closest('.doc, #printable, #taxws, .modal-box, .keep-table, .lines') || t.querySelector('input, select, textarea')) continue;
+    const rows = [...t.rows];
+    const head = rows[0] && rows[0].querySelector('th') && !rows[0].querySelector('td') ? rows[0] : null;
+    if (!head || rows.length < 2) continue;
+    const labels = [...head.cells].map(c => c.textContent.trim());
+    for (const r of rows.slice(1)) [...r.cells].forEach((c, i) => { if (labels[i] && c.textContent.trim()) c.dataset.label = labels[i]; });
+    head.classList.add('cardhead');
+    t.classList.add('cardlist');
+  }
+}
+new MutationObserver(() => { const m = document.getElementById('main'); if (m) cardify(m); }).observe(document.getElementById('main') || document.body, { childList: true, subtree: true });
+
 // ---------- dashboard ----------
 views.dashboard = async () => {
-  const d = await get('/api/reports/dashboard');
+  const d = await get(`/api/reports/dashboard?entity=${encodeURIComponent(WS())}`);
   const cash = d.cash.reduce((t, a) => t + a.balance, 0);
-  main(`<h1>${esc(S.settings.name)}<span class="grow"></span>
-    <button onclick="editBatch()">Enter giving</button><button onclick="editEntry()">New journal entry</button><button onclick="editDoc('invoice')">New invoice</button><button onclick="editDoc('bill')">New bill</button></h1>
+  main(`<h1>${esc(wsName())}<span class="grow"></span>
+    ${WS() === 'main' ? '<button onclick="editBatch()">Enter giving</button>' : ''}<button onclick="editEntry()">New journal entry</button><button onclick="editDoc('invoice')">New invoice</button><button onclick="editDoc('bill')">New bill</button></h1>
   <div class="grid">
     <div class="panel stat"><div class="label">Cash and bank</div><div class="value">${money(cash)}</div></div>
     <div class="panel stat"><div class="label">Owed to us (receivables)</div><div class="value">${money(d.ar.total)}</div></div>
     <div class="panel stat"><div class="label">We owe (payables)</div><div class="value">${money(d.ap.total)}</div></div>
-    <div class="panel stat"><div class="label">Change in net assets since ${esc(d.from)}</div><div class="value ${d.activities.change < 0 ? 'bad' : 'good'}">${money(d.activities.change)}</div></div>
-    <div class="panel stat"><div class="label">Giving since ${esc(d.from)}</div><div class="value">${money(d.giving.total)}</div></div>
-    <div class="panel stat"><div class="label">Members</div><div class="value">${d.members}</div></div>
+    <div class="panel stat"><div class="label">${WS() === 'main' ? 'Change in net assets' : 'Net income'} since ${esc(d.from)}</div><div class="value ${d.activities.change < 0 ? 'bad' : 'good'}">${money(d.activities.change)}</div></div>
+    ${WS() === 'main' ? `<div class="panel stat"><div class="label">Giving since ${esc(d.from)}</div><div class="value">${money(d.giving.total)}</div></div>
+    <div class="panel stat"><div class="label">Members</div><div class="value">${d.members}</div></div>` : ''}
   </div>
   ${d.compliance.length ? `<div class="panel"><h2 style="margin-top:0">Compliance due soon <a href="#/compliance" style="font-size:13px;font-weight:400">Open the calendar</a></h2><table>${d.compliance.map(c => `<tr><td>${esc(c.title)}</td><td>${esc(c.next_due)}</td><td class="${c.days < 0 ? 'bad' : c.days <= 7 ? 'warn' : 'muted'}">${c.days < 0 ? `${-c.days} days overdue` : c.days === 0 ? 'Today' : `in ${c.days} days`}</td></tr>`).join('')}</table></div>` : ''}
   <div id="dash-tasks"></div>
@@ -160,10 +197,10 @@ views.dashboard = async () => {
   ${d.legal && d.legal.events.length ? `<div class="panel"><strong>Coming up in the next two weeks</strong> (${d.legal.openMatters} open matter${d.legal.openMatters === 1 ? '' : 's'}) <a href="#/calendar">Calendar</a>
     <table style="margin-top:8px">${d.legal.events.map(e => `<tr class="click" onclick="location.hash='#/calendar'"><td style="width:110px">${esc(e.date)}</td><td style="width:70px">${esc(e.time)}</td><td>${esc(e.kind)}: ${esc(e.title)}</td><td class="muted">${esc(e.matter)}</td></tr>`).join('')}</table></div>` : ''}
   ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a></div>` : ''}
-  <h2>Ministries and projects this year</h2>${RENDER.programs(d.programs)}
+  ${d.programs.length ? `<h2>${WS() === 'main' ? 'Ministries and projects' : 'Projects'} this year</h2>${RENDER.programs(d.programs)}` : ''}
   <div class="grid">
     <div><h2>Funds</h2><table><tr><th>Fund</th><th>Restriction</th><th class="n">Balance</th></tr>
-      ${d.funds.map(f => `<tr><td>${esc(f.name)}</td><td class="muted">${esc(f.restriction)}</td><td class="n">${money(f.balance)}</td></tr>`).join('')}</table></div>
+      ${d.funds.filter(f => WS() === 'main' || f.balance).map(f => `<tr><td>${esc(f.name)}</td><td class="muted">${esc(f.restriction)}</td><td class="n">${money(f.balance)}</td></tr>`).join('')}</table></div>
     <div><h2>Bank and cash accounts</h2><table><tr><th>Account</th><th class="n">Balance</th></tr>
       ${d.cash.map(a => `<tr><td>${esc(a.code)} ${esc(a.name)}</td><td class="n">${money(a.balance)}</td></tr>`).join('')}</table></div>
   </div>
@@ -181,7 +218,7 @@ function journalTable(rows) {
       <td class="muted">${j.source === 'manual' ? 'Manual' : esc(j.source + ' ' + (j.source_id || ''))}</td><td>${pill(j.status)}</td><td class="n">${money(j.total)}</td></tr>`).join('')}</table>`;
 }
 views.journal = async () => {
-  const all = (await get('/api/journal')).reverse();
+  const all = (await get('/api/journal')).reverse().filter(j => j.lines.some(l => (l.entity || 'main') === WS()));
   main(`<h1>Journal<span class="grow"></span><button class="primary" onclick="editEntry()">New entry</button></h1>
     <div class="panel row no-print"><label>From<input type="date" id="jf"></label><label>To<input type="date" id="jt"></label><label>Search<input id="jq" placeholder="Memo, number, account…"></label></div>
     <div id="jlist"></div>`);
@@ -216,7 +253,7 @@ function lineRow(l = {}) {
   return `<tr><td style="min-width:200px"><select name="account"><option value="">Account…</option>${accountOptions(l.account)}</select></td>
     <td><select name="fund">${fundOptions(l.fund || defaultFund())}</select></td>
     <td><select name="program">${programOptions(l.program)}</select></td>
-    ${hasEntities() ? `<td><select name="entity">${entityOptions(l.entity || 'main')}</select></td>` : ''}
+    ${hasEntities() ? `<td><select name="entity">${entityOptions(l.entity || WS())}</select></td>` : ''}
     <td><select name="category">${catOptions(l.category)}</select></td>
     <td><input name="memo" value="${esc(l.memo)}"></td>
     <td style="width:110px"><input name="debit" type="number" step="0.01" min="0" value="${l.debit || ''}"></td>
@@ -257,7 +294,7 @@ const DOC = {
 };
 async function listDocs(kind) {
   const D = DOC[kind];
-  const all = await get(`/api/${D.path}`);
+  const all = (await get(`/api/${D.path}`)).filter(d => (d.entity || 'main') === WS());
   main(`<h1>${D.plural}<span class="grow"></span><button class="primary" onclick="editDoc('${kind}')">New ${D.title.toLowerCase()}</button></h1>
     <div class="tabs no-print" id="dtabs">${['all', 'draft', 'open', 'partial', 'paid', 'void'].map(s => `<a href="javascript:void 0" data-s="${s}" class="${s === 'all' ? 'on' : ''}">${s[0].toUpperCase() + s.slice(1)}</a>`).join('')}</div>
     <div id="dlist"></div>`);
@@ -286,7 +323,7 @@ async function editDoc(kind, id) {
   const D = DOC[kind];
   const d = id ? (await get(`/api/${D.path}`)).find(x => x.id === id) : { date: S.today, lines: [{}] };
   modal(`<h1>${id ? 'Edit ' + esc(id) : 'New ' + D.title.toLowerCase()}</h1>
-  <form id="doc">${hasEntities() ? `<label>Issued by<select name="entity">${entityOptions(d.entity || 'main')}</select></label>` : ''}<div class="row">
+  <form id="doc">${hasEntities() ? `<label>Issued by<select name="entity">${entityOptions(d.entity || WS())}</select></label>` : ''}<div class="row">
     <label>${D.who}<select name="contact" id="dcontact" required>${contactOptions(d.contact, D.kinds)}</select></label>
     <div class="fit"><button type="button" onclick="quickContact('${kind}')">New contact</button></div>
     <label class="fit">Date<input type="date" name="date" value="${esc(d.date)}" required></label>
@@ -462,7 +499,7 @@ views.reports = async (type = 'balance-sheet') => {
   const [title, fields] = REPORTS[type] || REPORTS['balance-sheet'];
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
   const yr = S.today.slice(0, 4);
-  const v = { from: q.get('from') || `${yr}-01-01`, to: q.get('to') || S.today, fund: q.get('fund') || '', entity: q.get('entity') || '', program: q.get('program') || '', account: q.get('account') || (S.accounts.find(a => a.role === 'bank') || {}).id || '' };
+  const v = { from: q.get('from') || `${yr}-01-01`, to: q.get('to') || S.today, fund: q.get('fund') || '', entity: q.has('entity') ? q.get('entity') : WS(), program: q.get('program') || '', account: q.get('account') || (S.accounts.find(a => a.role === 'bank') || {}).id || '' };
   main(`<h1 class="no-print">Reports</h1>
     <div class="tabs no-print">${Object.entries(REPORTS).map(([k, [t]]) => `<a href="#/reports/${k}" class="${k === type ? 'on' : ''}">${t}</a>`).join('')}</div>
     <form class="panel row no-print" id="rf">
@@ -540,32 +577,68 @@ async function reportSave() {
 }
 
 // ---------- corporate kit ----------
+// One kit at a time: choose the church or a sub-corporation, then a folder of that kit's own structure.
 let kitFolder = '';
+const kitRootOf = f => String(f || '').split('/')[0];
 views.kit = async (folder) => {
   if (folder !== undefined) kitFolder = folder;
   const k = await get('/api/kit');
-  const docs = k.documents.filter(d => !kitFolder || d.folder === kitFolder || d.folder.startsWith(kitFolder + '/'));
-  main(`<h1>Corporate Kit<span class="grow"></span>
-      <button onclick="kitTemplate()">New from template</button>
-      <label class="btn" style="margin:0;color:var(--text)">Upload files<input type="file" multiple id="kup" class="hidden"></label>
-      <label class="btn" style="margin:0;color:var(--text)">Import .zip<input type="file" accept=".zip" id="kzip" class="hidden"></label>
-      <a class="btn" href="/export/kit.zip?folder=${encodeURIComponent(kitFolder)}">Export ${kitFolder ? 'folder' : 'kit'} as .zip</a></h1>
-    <div class="kit"><div class="panel"><div class="folders">
-      <a href="#/kit/" class="${kitFolder ? '' : 'on'}">All documents (${k.documents.length})</a>
-      ${k.folders.map(f => `<a href="#/kit/${encodeURIComponent(f)}" class="${f === kitFolder ? 'on' : ''}" style="padding-left:${8 + 14 * (f.split('/').length - 1)}px">${esc(f.split('/').pop())} <span class="muted">(${k.documents.filter(d => d.folder === f).length})</span></a>`).join('')}</div>
-      <div class="actions"><button class="small" onclick="kitAddFolder()">Add folder</button>${kitFolder ? `<button class="small" onclick="kitRenameFolder()">Rename</button><button class="small danger" onclick="kitDeleteFolder()">Delete</button>` : ''}</div></div>
-    <div><div id="ktool"></div><div class="panel row" id="kdrop"><label>Search<input id="kq" placeholder="Title, category, tag…"></label>
+  // Only the kit of the organization being worked on. Without numbered kits (the DRMA folder layout) there is one kit.
+  const allRoots = (k.roots || []).filter(r => r.label);
+  const roots = allRoots.filter(r => r.id === WS()).length ? allRoots.filter(r => r.id === WS()) : allRoots.slice(0, 1);
+  if (roots.length && !roots.some(r => r.label === kitRootOf(kitFolder))) kitFolder = roots[0].label;
+  const root = roots.find(r => r.label === kitRootOf(kitFolder)) || null;
+  const inKit = f => !root || f === root.label || f.startsWith(root.label + '/');
+  const folders = k.folders.filter(f => inKit(f) && (!root || f !== root.label));
+  const kitDocs = k.documents.filter(d => inKit(d.folder || ''));
+  const under = (d, f) => d.folder === f || (d.folder || '').startsWith(f + '/');
+  const here = root && kitFolder === root.label ? '' : kitFolder;
+  const docs = here ? kitDocs.filter(d => under(d, here)) : kitDocs;
+  const short = f => root ? f.slice(root.label.length + 1) : f;
+  const depth = f => short(f).split('/').length - 1;
+  const base = here || (root ? root.label : '');
+  const children = k.folders.filter(f => inKit(f) && (base ? f.startsWith(base + '/') && !f.slice(base.length + 1).includes('/') : !f.includes('/')));
+  const crumbs = here ? short(here).split('/').map((p, i, arr) => { const f = [root?.label, ...arr.slice(0, i + 1)].filter(Boolean).join('/'); return i === arr.length - 1 ? `<strong>${esc(p)}</strong>` : `<a href="#/kit/${encodeURIComponent(f)}">${esc(p)}</a>`; }).join(' / ') : '';
+  const kitHref = root ? `#/kit/${encodeURIComponent(root.label)}` : '#/kit/';
+  main(`<h1>Corporate Kit</h1>
+    <div class="panel kitbar">
+      ${roots.length ? `<label>Kit<select id="kroot">${roots.map(r => `<option value="${esc(r.label)}" ${r === root ? 'selected' : ''}>${esc(r.label)}${r.type ? ` (${esc(r.type)})` : ''}</option>`).join('')}</select></label>` : ''}
+      <label>Folder<select id="kfold"><option value="${esc(root ? root.label : '')}">Whole kit</option>${folders.map(f => `<option value="${esc(f)}" ${f === here ? 'selected' : ''}>${'&nbsp;&nbsp;&nbsp;'.repeat(depth(f))}${esc(f.split('/').pop())}</option>`).join('')}</select></label>
+      <details class="menu fit"><summary class="btn primary">Add document &#9662;</summary><div class="menu-list">
+        <label class="item">Upload files<input type="file" multiple id="kup" class="hidden"></label>
+        <a class="item" href="javascript:kitTemplate()">New from template</a>
+        <label class="item">Import .zip<input type="file" accept=".zip" id="kzip" class="hidden"></label></div></details>
+      <details class="menu fit"><summary class="btn">Folder &#9662;</summary><div class="menu-list">
+        <a class="item" href="javascript:kitAddFolder()">Add folder${here ? ' inside this one' : ''}</a>
+        ${here ? '<a class="item" href="javascript:kitRenameFolder()">Rename this folder</a><a class="item danger" href="javascript:kitDeleteFolder()">Delete this folder</a>' : ''}
+        <a class="item" href="/export/kit.zip?folder=${encodeURIComponent(kitFolder)}">Export ${here ? 'folder' : 'kit'} as .zip</a></div></details>
+    </div>
+    <ol class="steps"><li class="done">Choose the kit</li><li class="${here ? 'done' : 'on'}">Choose a folder</li><li class="${here ? 'on' : ''}">Add or open documents</li></ol>
+    ${root ? `<div class="kitpath"><a href="${kitHref}">${esc(root.label)}</a>${root.type ? ` <span class="pill">${esc(root.type)}</span>` : ''}${crumbs ? ' / ' + crumbs : ''}</div>` : ''}
+    ${children.length ? `<div class="cards">${children.map(f => { const n = kitDocs.filter(d => under(d, f)).length; return `<a class="card" href="#/kit/${encodeURIComponent(f)}"><span class="name">${esc(f.split('/').pop())}</span><span class="muted">${n} document${n === 1 ? '' : 's'}</span></a>`; }).join('')}</div>` : ''}
+    <div id="ktool"></div>
+    <div class="panel row" id="kdrop"><label>Search ${here ? 'this folder' : 'this kit'}<input id="kq" placeholder="Title, category, tag…"></label>
       <label>Category for uploads<select id="kcat">${catOptions('', S.settings.document_categories || [])}</select></label>
-      <div class="fit muted">Drop files here to upload into ${esc(kitFolder || 'the kit')}.</div></div>
-    <div id="klist"></div></div></div>`);
+      <div class="fit muted">Drop files here to upload into ${esc(here ? short(here) : (root ? root.label : 'the kit'))}.</div></div>
+    <div id="klist"></div>`);
+  const go = f => { location.hash = '#/kit/' + encodeURIComponent(f); };
+  if ($('#kroot')) $('#kroot').onchange = e => go(e.target.value);
+  $('#kfold').onchange = e => go(e.target.value);
+  // Close an open menu when another is opened or the page is clicked elsewhere.
+  document.querySelectorAll('.kitbar details.menu').forEach(m => m.addEventListener('toggle', () => { if (m.open) document.querySelectorAll('.kitbar details.menu').forEach(o => { if (o !== m) o.open = false; }); }));
+  $('#main').addEventListener('click', e => { if (!e.target.closest('details.menu')) document.querySelectorAll('.kitbar details.menu').forEach(o => { o.open = false; }); });
   const draw = () => {
     const q = $('#kq').value.toLowerCase();
     const rows = docs.filter(d => !q || JSON.stringify([d.title, d.name, d.category, d.tags, d.description]).toLowerCase().includes(q));
-    $('#klist').innerHTML = rows.length ? `<table><tr><th>Title</th><th>Folder</th><th>Category</th><th>Date</th><th>Tags</th><th class="n">Size</th><th></th></tr>
-      ${rows.map(d => `<tr><td><a href="${vaultUrl(d.path)}" target="_blank">${esc(d.title)}</a><div class="muted" style="font-size:11px">${esc(d.name)}</div></td><td class="muted">${esc(d.folder)}</td><td>${esc(d.category)}</td><td>${esc(d.date)}</td>
-        <td>${d.tags.map(esc).join(', ')}</td><td class="n">${(d.size / 1024).toFixed(0)} KB</td>
-        <td class="right" style="white-space:nowrap"><a class="btn small" href="${vaultUrl(d.path)}?download">Download</a> <button class="small" onclick='kitEdit(${JSON.stringify(d).replace(/'/g, '&#39;')})'>Edit</button> <button class="small danger" onclick='kitDelete(${JSON.stringify(d.path).replace(/'/g, '&#39;')})'>Delete</button></td></tr>`).join('')}</table>`
-      : '<div class="panel muted">No documents here yet. Upload files, import a .zip, or create one from a template.</div>';
+    // Documents show as cards, like the folders: title, file, where it is, and its actions.
+    $('#klist').innerHTML = rows.length ? `<div class="cards docs">${rows.map(d => `<div class="card doc-card">
+        <a class="name" href="${vaultUrl(d.path)}" target="_blank">${esc(d.title)}</a>
+        <span class="muted small">${esc(d.name)}</span>
+        ${here && d.folder === here ? '' : `<span class="muted small">${esc(root ? short(d.folder) || root.label : d.folder)}</span>`}
+        <span class="meta">${[d.category, d.date, d.tags.join(', ')].filter(Boolean).map(esc).join(' · ')}${d.category || d.date || d.tags.length ? ' · ' : ''}${(d.size / 1024).toFixed(0)} KB</span>
+        <span class="acts"><a class="btn small" href="${vaultUrl(d.path)}?download">Download</a> <button class="small" onclick='kitEdit(${JSON.stringify(d).replace(/'/g, '&#39;')})'>Edit</button> <button class="small danger" onclick='kitDelete(${JSON.stringify(d.path).replace(/'/g, '&#39;')})'>Delete</button></span>
+      </div>`).join('')}</div>`
+      : `<div class="panel muted">No documents ${here ? 'in this folder' : 'in this kit'} yet. Use Add document to upload files, import a .zip, or create one from a template.</div>`;
   };
   $('#kq').addEventListener('input', draw); draw();
   // The kitchen's working screens live in its kit folders and keep posting to the books.
@@ -580,23 +653,25 @@ views.kit = async (folder) => {
   const drop = $('#main');
   drop.ondragover = e => { e.preventDefault(); }; drop.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files.length) upload([...e.dataTransfer.files]); };
 };
+// Folders offered in the edit and template forms: the open kit's own folders only.
+const kitChoices = () => { const r = kitRootOf(kitFolder); return (S.kitFolders || []).filter(f => !r || f === r || f.startsWith(r + '/')); };
 async function kitAddFolder() { const name = prompt(`New folder name${kitFolder ? ` (inside ${kitFolder})` : ''}`); if (!name) return; await act(() => post('/api/kit/folders', { name, parent: kitFolder }), 'Folder added'); await refresh(); render(); }
 async function kitRenameFolder() { const name = prompt('Rename folder to', kitFolder.split('/').pop()); if (!name) return; await act(() => post('/api/kit/folders/rename', { folder: kitFolder, name }), 'Renamed'); kitFolder = [...kitFolder.split('/').slice(0, -1), name].join('/'); await refresh(); location.hash = '#/kit/' + encodeURIComponent(kitFolder); render(); }
-async function kitDeleteFolder() { if (!confirm(`Delete the empty folder "${kitFolder}"?`)) return; await act(() => post('/api/kit/folders/delete', { folder: kitFolder }), 'Folder deleted'); kitFolder = ''; await refresh(); location.hash = '#/kit/'; }
+async function kitDeleteFolder() { if (!confirm(`Delete the empty folder "${kitFolder}"?`)) return; await act(() => post('/api/kit/folders/delete', { folder: kitFolder }), 'Folder deleted'); kitFolder = kitFolder.split('/').slice(0, -1).join('/'); await refresh(); location.hash = '#/kit/' + encodeURIComponent(kitFolder); }
 async function kitDelete(path) { if (!confirm('Delete this document from the vault?')) return; await act(() => post('/api/kit/delete', { path }), 'Deleted'); render(); }
 function kitEdit(d) {
   modal(`<h1>${esc(d.name)}</h1><form id="kf">${d.isNote ? '<p class="muted">This is a Markdown note. Edit its contents in Obsidian; here you can move it to another folder.</p>' : `
     <div class="row"><label>Title<input name="title" value="${esc(d.title)}"></label><label class="fit">Date<input type="date" name="date" value="${esc(d.date)}"></label></div>
     <div class="row"><label>Category<select name="category">${catOptions(d.category, S.settings.document_categories || [])}</select></label><label>Tags (comma separated)<input name="tags" value="${esc(d.tags.join(', '))}"></label></div>
     <label>Description<textarea name="description">${esc(d.description)}</textarea></label>`}
-    <label>Folder<select name="folder">${S.kitFolders.map(f => `<option ${f === d.folder ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
+    <label>Folder<select name="folder">${kitChoices().map(f => `<option ${f === d.folder ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
     <div class="actions"><button class="primary">Save</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   $('#kf').onsubmit = async e => { e.preventDefault(); await act(() => post('/api/kit/meta', { path: d.path, ...form($('#kf')) }), 'Saved'); closeModal(); render(); };
 }
 function kitTemplate() {
   modal(`<h1>New document from template</h1><form id="tf"><div class="row">
     <label>Template<select name="template">${Object.entries(S.templates).map(([k, t]) => `<option value="${k}">${esc(t.title)}</option>`).join('')}</select></label>
-    <label>Folder<select name="folder"><option value="">Template's usual folder</option>${S.kitFolders.map(f => `<option ${f === kitFolder ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
+    <label>Folder<select name="folder"><option value="">Template's usual folder</option>${kitChoices().map(f => `<option ${f === kitFolder ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
     <label class="fit">Date<input type="date" name="date" value="${S.today}"></label></div>
     <label>Title (optional)<input name="title"></label>
     <p class="muted">The document is created as a Markdown note in your vault. Open it in Obsidian to fill it in.</p>

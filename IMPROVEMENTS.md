@@ -29,6 +29,18 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 ## Released
 
+### 2.5.1 · 2026-12-02 (enterprise branch)
+
+- Kitchen: the entity that runs the kitchen gets 10. KITCHEN with 101. RECIPES through 110. EQUIPMENT AND MAINTENANCE (approved 2 December 2026). The waste log, kitchen inventory, recipe, SOP and portion screens and templates open in their numbered folders.
+- Tax Filings, Refund Claims: the TRCF page from redressright.me/TRCF.html in full, as on her site (calculator, form guidance, tax rates, legal requirements, interest refunds, 1099/1065 refunds, financial instruments), with Fill from the books. Her page's main script ends with a stray "});" that stops it loading in a browser, so on her site the Interest, 1099/1065 and Financial Instruments calculators do nothing; here that line is left out and every calculator works. Underneath, Forms 4466, 1120-X and 1139 line for line as printed (Rev. December 2025), filled from the books, saved to the entity's Tax Filings/Refund Claims folder.
+- The app starts after every script has loaded, so the first screen never opens half-drawn.
+- Working in: choose the church or one sub-corporation at the top of the menu. The menu, dashboard, journal, invoices, bills, reports, budgets, tax filings, compliance, officers and corporate kit then show that organization only, new records default to it, and the church's own screens (Giving, Events, Messages, Volunteers, Care Log, Sub-Corporations) leave a sub-corporation's menu.
+- The menu's sections (Money, People and work, Cases, Organization) open and close like dropdowns and remember how you left them.
+- Lists of records show as cards; officers as profile cards; Sub-Corporations as logo and name with a warning mark when something is overdue.
+- Corporate Kit: one kit at a time. Choose the church or a sub-corporation from the Kit menu, then a folder from the Folder menu or its card; Add document and Folder menus hold upload, template, import, export and folder actions; a three-step guide shows where you are.
+- The private health association, private membership association and publishing company kits keep their books in a tenth folder named after the entity, such as 10. PWA ACCOUNTS. Kit folders sort by number, so 10 follows 9.
+- Kit structures follow the vault's 003. ENTITIES/31. CORPORATION KITS folder: the sole proprietor kit has all nine LLC folders, the nonprofit kit uses 31. FORMATION to 39. LEXICON, and new kit types Private health association, Private membership association and Publishing company.
+
 ### 2.5.0 · 2026-12-02 (enterprise branch)
 
 - Enterprise Administration rebuilt from the enterprise expansion requirements: records on the 253 Volume III forms tied to organizations (including the church), officers, projects and posted transactions; memorandum amounts kept off the ledger; Prepare document fills the form's own Volume III wording from the records for editing before it is filed in the Corporate Kit; the six volume folders set up in the kit of the organization you choose.

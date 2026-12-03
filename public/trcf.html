@@ -1,0 +1,1628 @@
+<!-- Copied from redressright.me/TRCF.html (Complete Tax Refund Calculator & Form Guide), unchanged. -->
+<div class="container">
+        <div class="header">
+            <h1>Complete Tax Refund Calculator & Form Guide</h1>
+            <p>Professional Corporate Tax Refund Analysis with IRC §166 & §172 Compliance</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('calculator')">Calculator</button>
+            <button class="tab" onclick="switchTab('forms')">Form Guidance</button>
+            <button class="tab" onclick="switchTab('rates')">Tax Rates</button>
+            <button class="tab" onclick="switchTab('documentation')">Legal Requirements</button>
+            <button class="tab" onclick="switchTab('interest-refunds')">Interest Refunds</button>
+            <button class="tab" onclick="switchTab('information-returns')">1099/1065 Refunds</button>
+            <button class="tab" onclick="switchTab('financial-instruments')">Financial Instruments</button>
+        </div>
+
+        <div id="calculator" class="tab-content active">
+            <div class="main-content">
+                <div class="card">
+                    <h2>Route Selection & Input</h2>
+                    <div class="route-selector">
+                        <div class="route-option selected" id="route1" onclick="selectRoute(1)">
+                            <h3>Route 1: Direct Refund</h3>
+                            <p>Form 4466 (pre-filing) or Form 1120X (post-filing)</p>
+                            <small>Use when you have overpaid estimated taxes</small>
+                        </div>
+                        <div class="route-option" id="route2" onclick="selectRoute(2)">
+                            <h3>Route 2: NOL Carryback</h3>
+                            <p>Form 1139 tentative refund claim</p>
+                            <small>Use when bad debt creates Net Operating Loss</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="badDebtAmount">Bad Debt Write-Off Amount ($)</label>
+                        <input type="number" id="badDebtAmount" placeholder="Enter total bad debt amount" step="0.01" onchange="updateCalculations()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="corporateTaxRate">Corporate Tax Rate (%)</label>
+                        <select id="corporateTaxRate" onchange="updateCalculations()">
+                            <option value="15">15% (Small Corporation - Under $50K)</option>
+                            <option value="21">21% (Standard Federal Corporate Rate)</option>
+                            <option value="25">25% (Combined Federal/State Average)</option>
+                            <option value="31" selected>31% (Federal + State/Local)</option>
+                            <option value="34">34% (Higher Combined Rate)</option>
+                            <option value="39">39% (Maximum Combined Rate)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estimatedTaxPaid">Total Estimated Tax Payments Made ($)</label>
+                        <input type="number" id="estimatedTaxPaid" placeholder="Sum of all quarterly payments" step="0.01" onchange="updateCalculations()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="currentYearIncome">Current Year Gross Income (before bad debt) ($)</label>
+                        <input type="number" id="currentYearIncome" placeholder="Gross income before bad debt write-off" step="0.01" onchange="updateCalculations()">
+                    </div>
+
+                    <div id="route2Fields" style="display: none;">
+                        <div class="form-group">
+                            <label for="totalDeductions">Other Deductions (excluding bad debt) ($)</label>
+                            <input type="number" id="totalDeductions" placeholder="All other business deductions" step="0.01" onchange="updateCalculations()">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="priorYear1Income">Prior Year 1 Taxable Income ($)</label>
+                            <input type="number" id="priorYear1Income" placeholder="Taxable income from year -1" step="0.01" onchange="updateCalculations()">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="priorYear2Income">Prior Year 2 Taxable Income ($)</label>
+                            <input type="number" id="priorYear2Income" placeholder="Taxable income from year -2" step="0.01" onchange="updateCalculations()">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="priorYear1TaxPaid">Prior Year 1 Tax Paid ($)</label>
+                            <input type="number" id="priorYear1TaxPaid" placeholder="Actual tax paid in year -1" step="0.01" onchange="updateCalculations()">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="priorYear2TaxPaid">Prior Year 2 Tax Paid ($)</label>
+                            <input type="number" id="priorYear2TaxPaid" placeholder="Actual tax paid in year -2" step="0.01" onchange="updateCalculations()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="filingStatus">Entity Type</label>
+                        <select id="filingStatus" onchange="updateCalculations()">
+                            <option value="ccorp">C Corporation</option>
+                            <option value="scorp">S Corporation</option>
+                            <option value="partnership">Partnership</option>
+                            <option value="llc">LLC</option>
+                            <option value="individual">Individual</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="calculateRefund()">Calculate Refund</button>
+                    <button class="btn btn-secondary" onclick="clearForm()">Clear All Fields</button>
+                    <button class="btn btn-success" onclick="printResults()">Print Results</button>
+                </div>
+
+                <div class="card">
+                    <h2>Required Documentation Checklist</h2>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="arbitrationAward"> Arbitration Award or Court Judgment
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="collectionEfforts"> Collection Efforts Documentation (letters, emails, calls)
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="managementApproval"> Board Resolution or Management Approval
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="badDebtWorkpapers"> Bad Debt Calculation Workpapers
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="paymentProof"> Estimated Tax Payment Confirmations (1120-W, EFTPS)
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="generalLedger"> General Ledger showing bad debt entry
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="accountingPolicy"> Written bad debt accounting policy
+                        </label>
+                    </div>
+
+                    <div class="info">
+                        <h4>Critical Requirements</h4>
+                        <p>IRC §166 requires that the debt be wholly or partially worthless and that reasonable efforts were made for collection. All documentation must support the business purpose and arm's length nature of the original transaction.</p>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="validateDocumentation()">Validate Documentation</button>
+                </div>
+            </div>
+
+            <div id="results" class="results" style="display: none;">
+                <h2>Tax Refund Calculation Results</h2>
+                <div class="calculation-grid">
+                    <div class="calc-item">
+                        <h4>Bad Debt Write-Off</h4>
+                        <div class="amount" id="resultBadDebt">$0</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Tax Rate Applied</h4>
+                        <div class="amount" id="resultTaxRate">0%</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Potential Refund Amount</h4>
+                        <div class="amount" id="resultRefund">$0</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Recommended Form</h4>
+                        <div class="amount" id="resultForm">-</div>
+                    </div>
+                </div>
+
+                <div id="route1Results" style="display: none;">
+                    <h3>Route 1: Direct Refund Analysis</h3>
+                    <div class="calculation-grid">
+                        <div class="calc-item">
+                            <h4>Tax Reduction from Bad Debt</h4>
+                            <div class="amount" id="taxReduction">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Total Estimated Payments</h4>
+                            <div class="amount" id="totalPayments">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Revised Tax Liability</h4>
+                            <div class="amount" id="revisedLiability">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Overpayment Available</h4>
+                            <div class="amount" id="overpayment">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="route2Results" style="display: none;">
+                    <h3>Route 2: NOL Carryback Analysis</h3>
+                    <div class="calculation-grid">
+                        <div class="calc-item">
+                            <h4>Current Year NOL</h4>
+                            <div class="amount" id="currentNOL">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Prior Year 1 Offset</h4>
+                            <div class="amount" id="priorYear1Offset">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Prior Year 2 Offset</h4>
+                            <div class="amount" id="priorYear2Offset">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Total Carryback Refund</h4>
+                            <div class="amount" id="carrybackRefund">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-guidance">
+                    <h3 id="recommendedAction">Recommended Action Plan</h3>
+                    <div id="actionSteps"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="forms" class="tab-content">
+            <div class="card">
+                <h2>Complete IRS Form Instructions</h2>
+                
+                <div class="form-guidance">
+                    <h3>Form 4466 - Application for Quick Refund of Overpayment of Estimated Tax</h3>
+                    <ul>
+                        <li><strong>Part I - Identification:</strong> Enter corporation name, address, EIN, and tax year</li>
+                        <li><strong>Part II - Overpayment Calculation:</strong>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Line 1: Enter estimated tax payments made</li>
+                                <li>Line 2: Enter revised tax liability after bad debt deduction</li>
+                                <li>Line 3: Calculate overpayment (Line 1 minus Line 2)</li>
+                                <li>Line 4: Enter amount of refund requested</li>
+                            </ul>
+                        </li>
+                        <li><strong>Part III - Explanation:</strong> Provide detailed explanation: "Overpayment due to bad debt deduction under IRC §166 in the amount of $[amount]"</li>
+                        <li><strong>Required Attachments:</strong>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Copy of estimated tax payment vouchers (Form 1120-W)</li>
+                                <li>EFTPS payment confirmations</li>
+                                <li>Bad debt calculation worksheet</li>
+                                <li>Supporting documentation for bad debt claim</li>
+                            </ul>
+                        </li>
+                        <li><strong>Filing Instructions:</strong> Mail to Internal Revenue Service, Ogden, UT 84201-0013</li>
+                        <li><strong>Critical Deadline:</strong> Must file after year-end but before Form 1120 due date (March 15 for calendar year corporations, NO EXTENSIONS ALLOWED)</li>
+                    </ul>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Form 1120X - Amended U.S. Corporation Income Tax Return</h3>
+                    <ul>
+                        <li><strong>Page 1 - Income and Deductions:</strong>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Column A: Enter amounts from original return</li>
+                                <li>Column B: Enter net changes (bad debt deduction amount)</li>
+                                <li>Column C: Enter corrected amounts (A + B)</li>
+                                <li>Line 30: Enter additional bad debt deduction</li>
+                            </ul>
+                        </li>
+                        <li><strong>Page 2 - Tax and Payments:</strong>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Line 3: Enter corrected tax liability</li>
+                                <li>Line 9: Enter estimated tax payments made</li>
+                                <li>Line 11: Calculate overpayment amount</li>
+                                <li>Line 12: Check "Refunded" box</li>
+                            </ul>
+                        </li>
+                        <li><strong>Page 3 - Explanation:</strong> Provide detailed explanation of changes made</li>
+                        <li><strong>Schedule M-1 Adjustments:</strong> Reconcile book and tax differences for bad debt deduction</li>
+                        <li><strong>Schedule M-3:</strong> Complete if applicable (assets over $10 million)</li>
+                        <li><strong>Statute of Limitations:</strong> Must file within 3 years of original return due date</li>
+                    </ul>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Form 1139 - Corporation Application for Tentative Refund</h3>
+                    <ul>
+                        <li><strong>Part I - General Information:</strong>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Line 1: Enter corporation information and NOL year</li>
+                                <li>Line 2: Enter NOL amount</li>
+                                <li>Line 3: Specify carryback period (2 years unless election made)</li>
+                            </ul>
+                        </li>
+                        <li><strong>Part II - Computation of Decrease in Tax:</strong>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Line 4: Enter prior year taxable income before NOL</li>
+                                <li>Line 5: Enter NOL carryback to prior year</li>
+                                <li>Line 6: Calculate adjusted taxable income</li>
+                                <li>Line 7: Calculate tax on adjusted amount</li>
+                                <li>Line 8: Enter tax previously paid</li>
+                                <li>Line 9: Calculate decrease in tax (refund amount)</li>
+                            </ul>
+                        </li>
+                        <li><strong>Required Schedules:</strong>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Schedule A: NOL computation</li>
+                                <li>Schedule B: Prior year adjustments</li>
+                                <li>Supporting documentation for NOL claim</li>
+                            </ul>
+                        </li>
+                        <li><strong>Filing Deadline:</strong> Within 12 months after end of NOL year</li>
+                        <li><strong>Processing Time:</strong> IRS generally processes within 90 days</li>
+                    </ul>
+                </div>
+
+                <div class="warning">
+                    <h4>Critical Filing Requirements</h4>
+                    <p><strong>Form 4466:</strong> No extensions allowed - must file between year-end and original due date</p>
+                    <p><strong>Form 1120X:</strong> 3-year statute of limitations from original due date</p>
+                    <p><strong>Form 1139:</strong> 12-month deadline from end of NOL year</p>
+                    <p><strong>Documentation:</strong> All forms require comprehensive supporting documentation</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="rates" class="tab-content">
+            <div class="card">
+                <h2>2024 Corporate Tax Rate Schedules</h2>
+                
+                <h3>Federal Corporate Income Tax Rates</h3>
+                <table class="tax-rate-table">
+                    <thead>
+                        <tr>
+                            <th>Taxable Income Range</th>
+                            <th>Tax Rate</th>
+                            <th>Base Tax</th>
+                            <th>Rate on Excess</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>$0 - $50,000</td>
+                            <td>15%</td>
+                            <td>$0</td>
+                            <td>15%</td>
+                        </tr>
+                        <tr>
+                            <td>$50,001 - $75,000</td>
+                            <td>25%</td>
+                            <td>$7,500</td>
+                            <td>25%</td>
+                        </tr>
+                        <tr>
+                            <td>$75,001 - $100,000</td>
+                            <td>34%</td>
+                            <td>$13,750</td>
+                            <td>34%</td>
+                        </tr>
+                        <tr>
+                            <td>$100,001 - $335,000</td>
+                            <td>39%</td>
+                            <td>$22,250</td>
+                            <td>39%</td>
+                        </tr>
+                        <tr>
+                            <td>$335,001 - $10,000,000</td>
+                            <td>34%</td>
+                            <td>$113,900</td>
+                            <td>34%</td>
+                        </tr>
+                        <tr>
+                            <td>$10,000,001 - $15,000,000</td>
+                            <td>35%</td>
+                            <td>$3,400,000</td>
+                            <td>35%</td>
+                        </tr>
+                        <tr>
+                            <td>$15,000,001 - $18,333,333</td>
+                            <td>38%</td>
+                            <td>$5,150,000</td>
+                            <td>38%</td>
+                        </tr>
+                        <tr>
+                            <td>Over $18,333,333</td>
+                            <td>35%</td>
+                            <td>$6,416,667</td>
+                            <td>35%</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>State Corporate Tax Rates (2024)</h3>
+                <table class="tax-rate-table">
+                    <thead>
+                        <tr>
+                            <th>State</th>
+                            <th>Tax Rate</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>California</td>
+                            <td>8.84%</td>
+                            <td>Plus $800 minimum tax</td>
+                        </tr>
+                        <tr>
+                            <td>New York</td>
+                            <td>7.25%</td>
+                            <td>Plus NYC tax if applicable</td>
+                        </tr>
+                        <tr>
+                            <td>Texas</td>
+                            <td>0%</td>
+                            <td>No corporate income tax</td>
+                        </tr>
+                        <tr>
+                            <td>Florida</td>
+                            <td>5.5%</td>
+                            <td>On federal taxable income</td>
+                        </tr>
+                        <tr>
+                            <td>Illinois</td>
+                            <td>9.5%</td>
+                            <td>Includes personal property replacement tax</td>
+                        </tr>
+                        <tr>
+                            <td>Pennsylvania</td>
+                            <td>8.99%</td>
+                            <td>Flat rate on net income</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info">
+                    <h4>Combined Rate Calculation</h4>
+                    <p>Total effective rate = Federal rate + State rate + Local rates (if applicable)</p>
+                    <p>Example: 21% Federal + 8.84% California = 29.84% combined rate</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="financial-instruments" class="tab-content">
+            <div class="main-content">
+                <div class="card">
+                    <h2>Financial Instrument Strategy Selection</h2>
+                    <div class="route-selector">
+                        <div class="route-option selected" id="fi-route1" onclick="selectFIRoute(1)">
+                            <h3>Method 1: Realized Loss Recognition</h3>
+                            <p>Sale of depreciated financial instruments</p>
+                            <small>IRC §165 - Ordinary or capital loss treatment</small>
+                        </div>
+                        <div class="route-option" id="fi-route2" onclick="selectFIRoute(2)">
+                            <h3>Method 2: Worthlessness Determination</h3>
+                            <p>Total/partial worthlessness of debt instruments</p>
+                            <small>IRC §166 - Business bad debt deduction</small>
+                        </div>
+                        <div class="route-option" id="fi-route3" onclick="selectFIRoute(3)">
+                            <h3>Method 3: Mark-to-Market Election</h3>
+                            <p>Trader status with annual marking</p>
+                            <small>IRC §475 - Ordinary loss treatment</small>
+                        </div>
+                        <div class="route-option" id="fi-route4" onclick="selectFIRoute(4)">
+                            <h3>Method 4: Hedging Transactions</h3>
+                            <p>Business hedge characterization</p>
+                            <small>IRC §1221(a)(7) - Ordinary treatment</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fiInstrumentType">Financial Instrument Type</label>
+                        <select id="fiInstrumentType" onchange="updateFICalculations()">
+                            <option value="corporate-bonds">Corporate Bonds/Debentures</option>
+                            <option value="promissory-notes">Promissory Notes</option>
+                            <option value="commercial-paper">Commercial Paper</option>
+                            <option value="equity-securities">Equity Securities (Stocks)</option>
+                            <option value="derivatives">Derivatives (Options, Futures, Swaps)</option>
+                            <option value="foreign-currency">Foreign Currency Instruments</option>
+                            <option value="structured-products">Structured Products</option>
+                            <option value="insurance-products">Insurance-Linked Securities</option>
+                            <option value="government-securities">Government Securities</option>
+                            <option value="municipal-bonds">Municipal Bonds</option>
+                            <option value="mortgage-securities">Mortgage-Backed Securities</option>
+                            <option value="asset-backed">Asset-Backed Securities</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fiOriginalBasis">Original Basis/Cost ($)</label>
+                        <input type="number" id="fiOriginalBasis" placeholder="Total acquisition cost" step="0.01" onchange="updateFICalculations()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fiCurrentFMV">Current Fair Market Value ($)</label>
+                        <input type="number" id="fiCurrentFMV" placeholder="Current market value" step="0.01" onchange="updateFICalculations()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fiCorporateTaxRate">Corporate Tax Rate (%)</label>
+                        <select id="fiCorporateTaxRate" onchange="updateFICalculations()">
+                            <option value="15">15% (Small Corporation)</option>
+                            <option value="21">21% (Standard Federal)</option>
+                            <option value="25">25% (Federal + Average State)</option>
+                            <option value="31" selected>31% (Federal + State/Local)</option>
+                            <option value="34">34% (Higher Combined)</option>
+                            <option value="39">39% (Maximum Combined)</option>
+                        </select>
+                    </div>
+
+                    <div id="method1Fields" style="display: block;">
+                        <div class="form-group">
+                            <label for="fiSalePrice">Sale/Disposition Price ($)</label>
+                            <input type="number" id="fiSalePrice" placeholder="Actual or intended sale price" step="0.01" onchange="updateFICalculations()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fiSaleExpenses">Sale Expenses ($)</label>
+                            <input type="number" id="fiSaleExpenses" placeholder="Brokerage, legal, other costs" step="0.01" onchange="updateFICalculations()">
+                        </div>
+                    </div>
+
+                    <div id="method2Fields" style="display: none;">
+                        <div class="form-group">
+                            <label for="fiWorthinessDate">Worthlessness Determination Date</label>
+                            <input type="date" id="fiWorthinessDate" onchange="updateFICalculations()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fiRecoveryPercent">Expected Recovery Percentage (%)</label>
+                            <input type="number" id="fiRecoveryPercent" placeholder="0 for total worthlessness" min="0" max="100" step="0.1" onchange="updateFICalculations()">
+                        </div>
+                    </div>
+
+                    <div id="method3Fields" style="display: none;">
+                        <div class="form-group">
+                            <label for="fiTraderElection">Trader Election Status</label>
+                            <select id="fiTraderElection" onchange="updateFICalculations()">
+                                <option value="not-elected">No Election (Capital Treatment)</option>
+                                <option value="elected">IRC §475 Election Made</option>
+                                <option value="dealer">Securities Dealer Status</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fiUnrealizedLoss">Unrealized Loss Amount ($)</label>
+                            <input type="number" id="fiUnrealizedLoss" placeholder="Mark-to-market loss" step="0.01" onchange="updateFICalculations()">
+                        </div>
+                    </div>
+
+                    <div id="method4Fields" style="display: none;">
+                        <div class="form-group">
+                            <label for="fiHedgedItem">Hedged Business Risk</label>
+                            <select id="fiHedgedItem" onchange="updateFICalculations()">
+                                <option value="inventory">Inventory Price Risk</option>
+                                <option value="foreign-currency">Foreign Currency Risk</option>
+                                <option value="interest-rate">Interest Rate Risk</option>
+                                <option value="commodity">Commodity Price Risk</option>
+                                <option value="credit">Credit Risk</option>
+                                <option value="operational">Operational Risk</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fiHedgeEffectiveness">Hedge Effectiveness (%)</label>
+                            <input type="number" id="fiHedgeEffectiveness" placeholder="80-125% for qualifying hedge" min="0" max="150" step="0.1" onchange="updateFICalculations()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fiBusinessPurpose">Business Purpose Documentation</label>
+                        <textarea id="fiBusinessPurpose" rows="3" placeholder="Describe legitimate business purpose for transaction..."></textarea>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="calculateFIRefund()">Calculate FI Refund</button>
+                    <button class="btn btn-secondary" onclick="clearFIForm()">Clear Form</button>
+                    <button class="btn btn-success" onclick="printFIResults()">Print Results</button>
+                </div>
+
+                <div class="card">
+                    <h2>Financial Instrument Documentation Checklist</h2>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="fiOriginalDocs"> Original Purchase/Investment Documentation
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="fiBoardResolution"> Board Resolution Authorizing Investment
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="fiValuation"> Current Fair Market Value Appraisal
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="fiBusinessJustification"> Business Purpose Memorandum
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="fiAccountingEntries"> Accounting Entries and General Ledger
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="fiLegalAnalysis"> Legal Analysis of Instrument Terms
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="fiTaxElections"> Tax Elections and Compliance Documentation
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="fiRegulatoryCompliance"> Regulatory Compliance Documentation
+                        </label>
+                    </div>
+
+                    <div class="warning">
+                        <h4>Anti-Abuse Rule Compliance</h4>
+                        <p>IRC §269 and economic substance doctrine require legitimate business purpose beyond tax benefits. Ensure all transactions have substantial business purpose and economic substance.</p>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="validateFIDocumentation()">Validate FI Documentation</button>
+                </div>
+            </div>
+
+            <div id="fiResults" class="results" style="display: none;">
+                <h2>Financial Instrument Refund Analysis</h2>
+                <div class="calculation-grid">
+                    <div class="calc-item">
+                        <h4>Financial Instrument Type</h4>
+                        <div class="amount" id="fiResultType">-</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Loss Amount</h4>
+                        <div class="amount" id="fiResultLoss">$0</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Loss Character</h4>
+                        <div class="amount" id="fiResultCharacter">-</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Tax Benefit</h4>
+                        <div class="amount" id="fiResultBenefit">$0</div>
+                    </div>
+                </div>
+
+                <div id="fiMethodResults">
+                    <h3 id="fiMethodTitle">Method Analysis</h3>
+                    <div class="calculation-grid" id="fiMethodGrid">
+                        <!-- Method-specific results will be populated here -->
+                    </div>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Required Forms and Filing Instructions</h3>
+                    <div id="fiFormGuidance">
+                        <!-- Form guidance will be populated based on method selected -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Financial Instrument Form Guidance</h2>
+                
+                <div class="form-guidance">
+                    <h3>Schedule D - Capital Gains and Losses</h3>
+                    <ul>
+                        <li><strong>Part I (Short-term):</strong> Report instruments held 1 year or less</li>
+                        <li><strong>Part II (Long-term):</strong> Report instruments held more than 1 year</li>
+                        <li><strong>Column (a):</strong> Description of property (include CUSIP if available)</li>
+                        <li><strong>Column (b):</strong> Date acquired (month/day/year)</li>
+                        <li><strong>Column (c):</strong> Date sold or disposed of</li>
+                        <li><strong>Column (d):</strong> Proceeds (gross sales price)</li>
+                        <li><strong>Column (e):</strong> Cost or other basis</li>
+                        <li><strong>Column (h):</strong> Gain or (loss) - subtract column (e) from (d)</li>
+                    </ul>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Form 4797 - Sales of Business Property</h3>
+                    <ul>
+                        <li><strong>Part I:</strong> Sales or exchanges of property used in trade or business</li>
+                        <li><strong>Part II:</strong> Ordinary gains and losses (including IRC §475 elections)</li>
+                        <li><strong>Line 2:</strong> Enter ordinary gains and losses from Part II</li>
+                        <li><strong>Line 9:</strong> Report business bad debts from worthless instruments</li>
+                        <li><strong>Line 10:</strong> Enter other ordinary gains and losses</li>
+                    </ul>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Form 8949 - Sales and Other Dispositions of Capital Assets</h3>
+                    <ul>
+                        <li><strong>Part I:</strong> Short-term transactions</li>
+                        <li><strong>Part II:</strong> Long-term transactions</li>
+                        <li><strong>Check boxes:</strong> Indicate if amounts reported to you on Form 1099-B</li>
+                        <li><strong>Code entries:</strong> Use appropriate codes for adjustments</li>
+                        <li><strong>Wash sale rules:</strong> Consider IRC §1091 if repurchasing similar securities</li>
+                    </ul>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Form 6781 - Gains and Losses From Section 1256 Contracts</h3>
+                    <ul>
+                        <li><strong>Part I:</strong> Section 1256 contracts marked to market</li>
+                        <li><strong>Part II:</strong> Gains and losses from straddles</li>
+                        <li><strong>60/40 rule:</strong> 60% long-term, 40% short-term capital treatment</li>
+                        <li><strong>Mixed straddles:</strong> Special elections available</li>
+                    </ul>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Form 8865 - Return of U.S. Persons With Respect to Certain Foreign Partnerships</h3>
+                    <ul>
+                        <li><strong>Schedule K-1:</strong> Report foreign partnership interests</li>
+                        <li><strong>Currency translations:</strong> Use appropriate exchange rates</li>
+                        <li><strong>Passive foreign investment company (PFIC) rules:</strong> May apply to certain instruments</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Advanced Financial Instrument Strategies</h2>
+                
+                <div class="info">
+                    <h4>Captive Insurance Arrangements</h4>
+                    <p><strong>Strategy:</strong> Captive insurers invest reserves in financial instruments. Investment losses are ordinary business deductions.</p>
+                    <p><strong>Requirements:</strong> Must satisfy IRC §831 requirements for insurance company status</p>
+                    <p><strong>Documentation:</strong> Actuarial studies, reserve calculations, investment policy statements</p>
+                </div>
+
+                <div class="info">
+                    <h4>ESOP Financial Instruments</h4>
+                    <p><strong>Strategy:</strong> Employee Stock Ownership Plans involve company guarantees and put option obligations</p>
+                    <p><strong>Tax Treatment:</strong> Guarantee payments are deductible compensation expenses</p>
+                    <p><strong>Compliance:</strong> Must satisfy IRC §409 and Department of Labor requirements</p>
+                </div>
+
+                <div class="info">
+                    <h4>Supply Chain Finance Programs</h4>
+                    <p><strong>Strategy:</strong> Reverse factoring arrangements and vendor financing guarantees</p>
+                    <p><strong>Loss Recognition:</strong> Guarantee payments and platform investment losses are deductible</p>
+                    <p><strong>Business Purpose:</strong> Legitimate supply chain management and working capital optimization</p>
+                </div>
+
+                <div class="info">
+                    <h4>Corporate Reorganization Instruments</h4>
+                    <p><strong>Contingent Value Rights (CVRs):</strong> Rights to additional consideration in mergers</p>
+                    <p><strong>Earnout Arrangements:</strong> Future payment obligations with downside protection</p>
+                    <p><strong>Breakup Fees:</strong> Financial instruments securing merger completion</p>
+                </div>
+
+                <div class="warning">
+                    <h4>Economic Substance Doctrine</h4>
+                    <p>All financial instrument strategies must satisfy the economic substance doctrine. Transactions must have:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Objective economic substance apart from tax benefits</li>
+                        <li>Subjective business purpose for entering transaction</li>
+                        <li>Meaningful potential for profit excluding tax benefits</li>
+                        <li>Substantial changes in economic position</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="interest-refunds" class="tab-content">
+            <div class="main-content">
+                <div class="card">
+                    <h2>Interest-Related Refund Strategy Selection</h2>
+                    
+                    <div class="form-group">
+                        <label for="interestRefundType">Interest Refund Category</label>
+                        <select id="interestRefundType" onchange="updateInterestFields()">
+                            <option value="">Select Interest Refund Type</option>
+                            <option value="section163j">IRC §163(j) Business Interest Limitation Carryforward</option>
+                            <option value="oid">Original Issue Discount (OID) Adjustments</option>
+                            <option value="marketdiscount">Market Discount Interest Adjustments</option>
+                            <option value="bondpremium">Bond Premium Amortization Refunds</option>
+                            <option value="capitalizedinterest">Capitalized Interest Deduction Claims</option>
+                            <option value="imputedinterest">Imputed Interest Adjustments (IRC §483/§1274)</option>
+                            <option value="ahydo">AHYDO Rules - Applicable High Yield Discount Obligations</option>
+                            <option value="overpaymentinterest">Interest on Tax Overpayments</option>
+                            <option value="foreigninterest">Foreign Source Interest Adjustments</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interestAmount">Total Interest Amount ($)</label>
+                        <input type="number" id="interestAmount" placeholder="Total interest amount involved" step="0.01" onchange="calculateInterestRefund()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interestTaxRate">Applicable Tax Rate (%)</label>
+                        <select id="interestTaxRate" onchange="calculateInterestRefund()">
+                            <option value="21">21% (Corporate Ordinary Rate)</option>
+                            <option value="25">25% (Combined Average Rate)</option>
+                            <option value="31" selected>31% (Federal + State/Local)</option>
+                            <option value="35">35% (Higher Combined Rate)</option>
+                            <option value="39">39% (Maximum Combined Rate)</option>
+                        </select>
+                    </div>
+
+                    <!-- Section 163(j) Fields -->
+                    <div id="section163jFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="disallowedInterest">Previously Disallowed Interest ($)</label>
+                            <input type="number" id="disallowedInterest" placeholder="Interest disallowed under §163(j)" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="currentATI">Current Year Adjusted Taxable Income ($)</label>
+                            <input type="number" id="currentATI" placeholder="Current year ATI" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="interestExpense">Current Year Interest Expense ($)</label>
+                            <input type="number" id="interestExpense" placeholder="Current year business interest expense" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="interestIncome">Current Year Interest Income ($)</label>
+                            <input type="number" id="interestIncome" placeholder="Current year business interest income" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                    </div>
+
+                    <!-- OID Fields -->
+                    <div id="oidFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="instrumentFaceValue">Instrument Face Value ($)</label>
+                            <input type="number" id="instrumentFaceValue" placeholder="Face amount of debt instrument" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="issuePrice">Issue Price ($)</label>
+                            <input type="number" id="issuePrice" placeholder="Original issue price" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="oidAmount">Total OID Amount ($)</label>
+                            <input type="number" id="oidAmount" placeholder="Original issue discount amount" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="maturityPeriod">Maturity Period (Years)</label>
+                            <input type="number" id="maturityPeriod" placeholder="Years to maturity" step="0.1" onchange="calculateInterestRefund()">
+                        </div>
+                    </div>
+
+                    <!-- Market Discount Fields -->
+                    <div id="marketdiscountFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="purchasePrice">Purchase Price ($)</label>
+                            <input type="number" id="purchasePrice" placeholder="Price paid for bond" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="adjustedIssuePrice">Adjusted Issue Price ($)</label>
+                            <input type="number" id="adjustedIssuePrice" placeholder="Adjusted issue price at purchase" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="dispositionPrice">Disposition Price ($)</label>
+                            <input type="number" id="dispositionPrice" placeholder="Sale or redemption price" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                    </div>
+
+                    <!-- Bond Premium Fields -->
+                    <div id="bondpremiumFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="bondCost">Bond Acquisition Cost ($)</label>
+                            <input type="number" id="bondCost" placeholder="Total cost including premium" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bondFaceAmount">Bond Face Amount ($)</label>
+                            <input type="number" id="bondFaceAmount" placeholder="Principal amount of bond" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bondPremium">Bond Premium Amount ($)</label>
+                            <input type="number" id="bondPremium" placeholder="Premium paid over face value" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="amortizationMethod">Amortization Method</label>
+                            <select id="amortizationMethod">
+                                <option value="constant-yield">Constant Yield Method</option>
+                                <option value="straight-line">Straight Line Method</option>
+                                <option value="effective-interest">Effective Interest Method</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Capitalized Interest Fields -->
+                    <div id="capitalizedinterestFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="totalCapitalizedInterest">Total Capitalized Interest ($)</label>
+                            <input type="number" id="totalCapitalizedInterest" placeholder="Interest previously capitalized" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="constructionPeriod">Construction/Development Period (Months)</label>
+                            <input type="number" id="constructionPeriod" placeholder="Length of construction period" step="1" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="serviceDate">Placed in Service Date</label>
+                            <input type="date" id="serviceDate" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="depreciationRecapture">Available for Current Deduction ($)</label>
+                            <input type="number" id="depreciationRecapture" placeholder="Amount available for current year deduction" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                    </div>
+
+                    <!-- Imputed Interest Fields -->
+                    <div id="imputedinterestFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="contractPrice">Contract Price ($)</label>
+                            <input type="number" id="contractPrice" placeholder="Total contract price" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="statedInterest">Stated Interest ($)</label>
+                            <input type="number" id="statedInterest" placeholder="Stated interest in contract" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="applicableRate">Applicable Federal Rate (%)</label>
+                            <input type="number" id="applicableRate" placeholder="AFR at time of sale" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="paymentPeriod">Payment Period (Years)</label>
+                            <input type="number" id="paymentPeriod" placeholder="Payment period in years" step="0.1" onchange="calculateInterestRefund()">
+                        </div>
+                    </div>
+
+                    <!-- AHYDO Fields -->
+                    <div id="ahydoFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="yieldToMaturity">Yield to Maturity (%)</label>
+                            <input type="number" id="yieldToMaturity" placeholder="Yield to maturity percentage" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="afrPlusMargin">AFR + 5 Points (%)</label>
+                            <input type="number" id="afrPlusMargin" placeholder="Applicable Federal Rate + 5%" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="deferredInterest">Deferred Interest Amount ($)</label>
+                            <input type="number" id="deferredInterest" placeholder="Interest payments deferred beyond 5 years" step="0.01" onchange="calculateInterestRefund()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interestBusinessPurpose">Business Purpose Documentation</label>
+                        <textarea id="interestBusinessPurpose" rows="3" placeholder="Describe legitimate business purpose for interest-related transaction..."></textarea>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="calculateInterestRefund()">Calculate Interest Refund</button>
+                    <button class="btn btn-secondary" onclick="clearInterestForm()">Clear Form</button>
+                    <button class="btn btn-success" onclick="generateInterestReport()">Generate Interest Report</button>
+                </div>
+
+                <div class="card">
+                    <h2>Interest Refund Documentation Checklist</h2>
+                    
+                    <h4>Core Interest Documentation</h4>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="interestAgreements"> Original Interest/Loan Agreements</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="interestCalculations"> Interest Calculation Worksheets</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="paymentRecords"> Payment Records and Schedules</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="interestElections"> Tax Elections and Method Changes</label>
+                    </div>
+                    
+                    <h4>Specific Strategy Documentation</h4>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="section163jCalcs"> IRC §163(j) Limitation Calculations</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="oidComputations"> OID Computation Schedules</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="marketDiscountElection"> Market Discount Election Documentation</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="bondPremiumElection"> Bond Premium Amortization Election</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="capitalizationRecords"> Interest Capitalization Records</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="afrDocumentation"> Applicable Federal Rate Documentation</label>
+                    </div>
+                    
+                    <h4>Compliance & Filing Records</h4>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="priorReturnCopies"> Prior Year Tax Return Copies</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="carryforwardSchedules"> Interest Carryforward Schedules</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="auditDefenseFile"> Comprehensive Audit Defense File</label>
+                    </div>
+                    
+                    <div class="warning">
+                        <h4>Interest Calculation Compliance Warning</h4>
+                        <p>Interest-related refunds are subject to complex timing rules, method changes, and IRS scrutiny. All calculations must be supported by contemporaneous documentation and comply with applicable Treasury Regulations.</p>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="validateInterestDocumentation()">Validate Interest Documentation</button>
+                </div>
+            </div>
+
+            <div id="interestResults" class="results" style="display: none;">
+                <h2>Interest Refund Analysis Results</h2>
+                
+                <div class="calculation-grid">
+                    <div class="calc-item">
+                        <h4>Interest Category</h4>
+                        <div class="amount" id="resultInterestCategory">-</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Deductible Interest Amount</h4>
+                        <div class="amount" id="resultDeductibleInterest">$0</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Tax Benefit/Refund</h4>
+                        <div class="amount" id="resultInterestTaxBenefit">$0</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Primary Tax Form</h4>
+                        <div class="amount" id="resultInterestForm">-</div>
+                    </div>
+                </div>
+
+                <div id="detailedInterestCalculations">
+                    <h3>Detailed Interest Calculation Analysis</h3>
+                    <div class="calculation-grid">
+                        <div class="calc-item">
+                            <h4>Total Interest Amount</h4>
+                            <div class="amount" id="detailTotalInterest">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Currently Deductible</h4>
+                            <div class="amount" id="detailCurrentDeductible">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Carryforward Available</h4>
+                            <div class="amount" id="detailCarryforward">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Interest Treatment</h4>
+                            <div class="amount" id="detailInterestTreatment">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Interest Refund Implementation Plan</h3>
+                    <div id="interestActionSteps"></div>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Required Interest Forms & Elections</h3>
+                    <div id="interestRequiredForms"></div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 30px;">
+                <h2>Interest Refund Legal Framework</h2>
+                
+                <div class="info">
+                    <h4>IRC §163(j) - Business Interest Limitation</h4>
+                    <p><strong>Rule:</strong> Business interest expense deduction limited to 30% of adjusted taxable income (ATI)</p>
+                    <p><strong>Refund Opportunity:</strong> Disallowed interest carries forward indefinitely and becomes deductible when ATI increases</p>
+                    <p><strong>ATI Calculation:</strong> Taxable income plus business interest expense, depreciation, amortization, and depletion (through 2021)</p>
+                    <p><strong>Small Business Exception:</strong> $27 million average gross receipts test (3-year lookback)</p>
+                </div>
+
+                <div class="info">
+                    <h4>Original Issue Discount (OID) - IRC §1273-§1275</h4>
+                    <p><strong>Definition:</strong> Difference between stated redemption price at maturity and issue price</p>
+                    <p><strong>Refund Opportunity:</strong> OID adjustments, modifications, and early redemptions can create deductible losses</p>
+                    <p><strong>Constant Yield Method:</strong> Required for OID accrual calculations</p>
+                    <p><strong>De Minimis Rule:</strong> OID less than 0.25% × number of years to maturity</p>
+                </div>
+
+                <div class="info">
+                    <h4>Market Discount - IRC §1276-§1278</h4>
+                    <p><strong>Definition:</strong> Discount below adjusted issue price when bond acquired in secondary market</p>
+                    <p><strong>Tax Treatment:</strong> Generally treated as ordinary income when realized</p>
+                    <p><strong>Election Options:</strong> Current inclusion election or disposition recognition</p>
+                    <p><strong>Refund Strategy:</strong> Timing of recognition and character optimization</p>
+                </div>
+
+                <div class="info">
+                    <h4>Bond Premium Amortization - IRC §171</h4>
+                    <p><strong>Election:</strong> Amortize bond premium over life of bond</p>
+                    <p><strong>Methods:</strong> Constant yield method (preferred) or straight-line</p>
+                    <p><strong>Refund Opportunity:</strong> Retroactive elections and method changes</p>
+                    <p><strong>Taxable vs. Tax-Exempt:</strong> Different rules apply</p>
+                </div>
+
+                <div class="info">
+                    <h4>Capitalized Interest - IRC §263A</h4>
+                    <p><strong>Requirement:</strong> Interest on debt to construct, develop, or improve property must be capitalized</p>
+                    <p><strong>Exceptions:</strong> Property with production period of 2 years or less and cost under $1 million</p>
+                    <p><strong>Refund Opportunity:</strong> Depreciation/amortization of capitalized interest creates current deductions</p>
+                    <p><strong>Timing:</strong> Deductions begin when property placed in service</p>
+                </div>
+
+                <div class="info">
+                    <h4>Imputed Interest - IRC §483 & §1274</h4>
+                    <p><strong>Application:</strong> Deferred payment sales over $3,000 with inadequate stated interest</p>
+                    <p><strong>AFR Requirement:</strong> Must use applicable federal rate for imputation</p>
+                    <p><strong>Refund Strategy:</strong> Purchase price adjustments and interest characterization</p>
+                    <p><strong>Safe Harbor:</strong> Interest rate within 0.25% of AFR</p>
+                </div>
+
+                <div class="warning">
+                    <h4>Interest Refund Compliance Requirements</h4>
+                    <p><strong>Timing Rules:</strong> Interest deductions subject to specific timing and matching requirements</p>
+                    <p><strong>Method Changes:</strong> Many interest elections require Form 3115 and IRS consent</p>
+                    <p><strong>Related Party Rules:</strong> Special limitations for related party interest</p>
+                    <p><strong>Anti-Abuse:</strong> Economic substance doctrine applies to interest arbitrage transactions</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="information-returns" class="tab-content">
+            <div class="main-content">
+                <div class="card">
+                    <h2>1099/1065 Information Return Refund Selection</h2>
+                    
+                    <div class="form-group">
+                        <label for="infoReturnType">Information Return Refund Type</label>
+                        <select id="infoReturnType" onchange="updateInfoReturnFields()">
+                            <option value="">Select Information Return Type</option>
+                            <option value="1099nec">1099-NEC Contractor Payment Corrections</option>
+                            <option value="backupwithholding">Backup Withholding Refunds</option>
+                            <option value="1065adjustments">Form 1065 Partnership Adjustments</option>
+                            <option value="penaltyabatement">Information Return Penalty Abatements</option>
+                            <option value="misclassification">Worker Misclassification Corrections</option>
+                            <option value="1099misc">1099-MISC Payment Adjustments</option>
+                            <option value="1099int">1099-INT Interest Reporting Corrections</option>
+                            <option value="1099div">1099-DIV Dividend Reporting Corrections</option>
+                            <option value="1099b">1099-B Broker Transaction Corrections</option>
+                            <option value="k1corrections">Schedule K-1 Partner Corrections</option>
+                            <option value="basisadjustments">Partnership Basis Adjustments</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="infoReturnAmount">Total Amount Involved ($)</label>
+                        <input type="number" id="infoReturnAmount" placeholder="Total payment/adjustment amount" step="0.01" onchange="calculateInfoReturnRefund()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="infoReturnTaxRate">Applicable Tax Rate (%)</label>
+                        <select id="infoReturnTaxRate" onchange="calculateInfoReturnRefund()">
+                            <option value="21">21% (Corporate Rate)</option>
+                            <option value="24">24% (Backup Withholding Rate)</option>
+                            <option value="25">25% (Combined Average)</option>
+                            <option value="31" selected>31% (Federal + State/Local)</option>
+                            <option value="37">37% (Individual Top Rate)</option>
+                        </select>
+                    </div>
+
+                    <!-- 1099-NEC Fields -->
+                    <div id="1099necFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="contractorPayments">Total Contractor Payments Made ($)</label>
+                            <input type="number" id="contractorPayments" placeholder="Total 1099-NEC payments issued" step="0.01" onchange="calculateInfoReturnRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="correctableAmount">Correctable/Recoverable Amount ($)</label>
+                            <input type="number" id="correctableAmount" placeholder="Amount subject to correction or recovery" step="0.01" onchange="calculateInfoReturnRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="numberOfContractors">Number of 1099-NEC Recipients</label>
+                            <input type="number" id="numberOfContractors" placeholder="Total number of contractors" step="1" onchange="calculateInfoReturnRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="correctionReason">Reason for Correction</label>
+                            <select id="correctionReason">
+                                <option value="overpayment">Overpayment to Contractor</option>
+                                <option value="duplicate">Duplicate Payment</option>
+                                <option value="misclassification">Worker Misclassification</option>
+                                <option value="cancelled-debt">Cancelled/Forgiven Debt</option>
+                                <option value="return-of-capital">Return of Capital</option>
+                                <option value="erroneous-payment">Erroneous Payment</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Backup Withholding Fields -->
+                    <div id="backupwithholdingFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="withheldAmount">Total Backup Withholding ($)</label>
+                            <input type="number" id="withheldAmount" placeholder="Amount withheld at 24% rate" step="0.01" onchange="calculateInfoReturnRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="withholdingReason">Reason for Backup Withholding</label>
+                            <select id="withholdingReason">
+                                <option value="missing-tin">Missing TIN</option>
+                                <option value="invalid-tin">Invalid TIN</option>
+                                <option value="irs-notice">IRS Matching Notice</option>
+                                <option value="payee-certification">Payee Certification Issue</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="tinStatus">TIN Status Resolution</label>
+                            <select id="tinStatus">
+                                <option value="corrected">TIN Corrected</option>
+                                <option value="validated">TIN Validated by IRS</option>
+                                <option value="exempt-payee">Exempt Payee Status</option>
+                                <option value="erroneous-withholding">Erroneous Withholding</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Form 1065 Fields -->
+                    <div id="1065adjustmentsFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="partnershipIncome">Partnership Taxable Income ($)</label>
+                            <input type="number" id="partnershipIncome" placeholder="Partnership taxable income requiring adjustment" step="0.01" onchange="calculateInfoReturnRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="adjustmentType">Type of Partnership Adjustment</label>
+                            <select id="adjustmentType">
+                                <option value="income-adjustment">Income Adjustment</option>
+                                <option value="expense-adjustment">Expense Adjustment</option>
+                                <option value="basis-adjustment">Basis Adjustment</option>
+                                <option value="distribution-adjustment">Distribution Adjustment</option>
+                                <option value="allocation-adjustment">Allocation Adjustment</option>
+                                <option value="section-754">Section 754 Election Impact</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="affectedPartners">Number of Affected Partners</label>
+                            <input type="number" id="affectedPartners" placeholder="Partners affected by adjustment" step="1" onchange="calculateInfoReturnRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="adjustmentYear">Tax Year of Adjustment</label>
+                            <input type="number" id="adjustmentYear" placeholder="Tax year (e.g., 2023)" min="2015" max="2025" step="1" onchange="calculateInfoReturnRefund()">
+                        </div>
+                    </div>
+
+                    <!-- Penalty Abatement Fields -->
+                    <div id="penaltyabatementFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="penaltyAmount">Total Penalty Amount ($)</label>
+                            <input type="number" id="penaltyAmount" placeholder="Information return penalties assessed" step="0.01" onchange="calculateInfoReturnRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="penaltyType">Type of Information Return Penalty</label>
+                            <select id="penaltyType">
+                                <option value="late-filing">Late Filing (IRC §6721)</option>
+                                <option value="incorrect-info">Incorrect Information (IRC §6721)</option>
+                                <option value="failure-to-furnish">Failure to Furnish (IRC §6722)</option>
+                                <option value="intentional-disregard">Intentional Disregard</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="abatementReason">Reason for Penalty Abatement</label>
+                            <select id="abatementReason">
+                                <option value="reasonable-cause">Reasonable Cause</option>
+                                <option value="first-time-filer">First Time Filer Relief</option>
+                                <option value="de-minimis">De Minimis Exception</option>
+                                <option value="corrected-timely">Corrected Within 30 Days</option>
+                                <option value="administrative-error">IRS Administrative Error</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="numberOfReturns">Number of Affected Returns</label>
+                            <input type="number" id="numberOfReturns" placeholder="Total number of returns with penalties" step="1" onchange="calculateInfoReturnRefund()">
+                        </div>
+                    </div>
+
+                    <!-- Misclassification Fields -->
+                    <div id="misclassificationFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="reclassifiedAmount">Amount Subject to Reclassification ($)</label>
+                            <input type="number" id="reclassifiedAmount" placeholder="Contractor payments to be reclassified" step="0.01" onchange="calculateInfoReturnRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="employmentTaxSavings">Employment Tax Impact ($)</label>
+                            <input type="number" id="employmentTaxSavings" placeholder="Employment tax adjustment amount" step="0.01" onchange="calculateInfoReturnRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reliefProgram">Worker Classification Relief Program</label>
+                            <select id="reliefProgram">
+                                <option value="section-530">Section 530 Relief</option>
+                                <option value="csp">Classification Settlement Program</option>
+                                <option value="vcp">Voluntary Classification Program</option>
+                                <option value="form-8919">Form 8919 Worker Filing</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="numberOfWorkers">Number of Reclassified Workers</label>
+                            <input type="number" id="numberOfWorkers" placeholder="Workers affected by reclassification" step="1" onchange="calculateInfoReturnRefund()">
+                        </div>
+                    </div>
+
+                    <!-- K-1 Corrections Fields -->
+                    <div id="k1correctionsFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="k1AdjustmentAmount">K-1 Adjustment Amount ($)</label>
+                            <input type="number" id="k1AdjustmentAmount" placeholder="Total K-1 correction amount" step="0.01" onchange="calculateInfoReturnRefund()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="k1CorrectionType">Type of K-1 Correction</label>
+                            <select id="k1CorrectionType">
+                                <option value="income-allocation">Income Allocation Error</option>
+                                <option value="loss-allocation">Loss Allocation Error</option>
+                                <option value="basis-reporting">Basis Reporting Error</option>
+                                <option value="distribution-reporting">Distribution Reporting Error</option>
+                                <option value="credit-allocation">Credit Allocation Error</option>
+                                <option value="character-error">Income Character Error</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="partnerTaxImpact">Partner Tax Impact ($)</label>
+                            <input type="number" id="partnerTaxImpact" placeholder="Estimated tax impact to partners" step="0.01" onchange="calculateInfoReturnRefund()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="infoReturnBusinessPurpose">Business Justification</label>
+                        <textarea id="infoReturnBusinessPurpose" rows="3" placeholder="Describe business justification for adjustment or correction..."></textarea>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="calculateInfoReturnRefund()">Calculate 1099/1065 Refund</button>
+                    <button class="btn btn-secondary" onclick="clearInfoReturnForm()">Clear Form</button>
+                    <button class="btn btn-success" onclick="generateInfoReturnReport()">Generate Information Return Report</button>
+                </div>
+
+                <div class="card">
+                    <h2>Information Return Documentation Checklist</h2>
+                    
+                    <h4>Core Information Return Documentation</h4>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="originalInfoReturns"> Original Information Returns Filed</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="correctedInfoReturns"> Corrected Information Returns (Red Copy)</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="payeeStatements"> Payee Statements (Copy B/C)</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="contractorAgreements"> Contractor/Service Agreements</label>
+                    </div>
+                    
+                    <h4>Payment Documentation</h4>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="paymentRecordsInfo"> Payment Records and Invoices</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="bankRecordsInfo"> Bank Records and Cancelled Checks</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="gl
+
+
+"> General Ledger Entries</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="withholdingRecords"> Backup Withholding Documentation</label>
+                    </div>
+                    
+                    <h4>Partnership-Specific Documentation</h4>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="partnershipAgreement"> Partnership Agreement</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="k1Schedules"> Schedule K-1 Documentation</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="basisCalculations"> Partnership Basis Calculations</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="distributionRecords"> Distribution Records</label>
+                    </div>
+                    
+                    <h4>Compliance and Correction Documentation</h4>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="penaltyNotices"> IRS Penalty Notices</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="abatementRequests"> Penalty Abatement Requests</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="classificationDetermination"> Worker Classification Determination</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="correctionCorrespondence"> IRS Correction Correspondence</label>
+                    </div>
+                    
+                    <div class="warning">
+                        <h4>Information Return Compliance Warning</h4>
+                        <p>Information return corrections and refunds are subject to strict deadlines and penalty provisions. Ensure all corrections are filed timely and include proper explanations. Backup withholding refunds require proof of corrected TIN status.</p>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="validateInfoReturnDocumentation()">Validate Information Return Documentation</button>
+                </div>
+            </div>
+
+            <div id="infoReturnResults" class="results" style="display: none;">
+                <h2>Information Return Refund Analysis</h2>
+                
+                <div class="calculation-grid">
+                    <div class="calc-item">
+                        <h4>Information Return Type</h4>
+                        <div class="amount" id="resultInfoReturnType">-</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Refund/Adjustment Amount</h4>
+                        <div class="amount" id="resultInfoReturnAmount">$0</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Tax Benefit</h4>
+                        <div class="amount" id="resultInfoReturnBenefit">$0</div>
+                    </div>
+                    <div class="calc-item">
+                        <h4>Primary Form Required</h4>
+                        <div class="amount" id="resultInfoReturnForm">-</div>
+                    </div>
+                </div>
+
+                <div id="detailedInfoReturnCalculations">
+                    <h3>Detailed Information Return Analysis</h3>
+                    <div class="calculation-grid">
+                        <div class="calc-item">
+                            <h4>Original Amount</h4>
+                            <div class="amount" id="detailOriginalInfoAmount">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Corrected Amount</h4>
+                            <div class="amount" id="detailCorrectedAmount">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Net Adjustment</h4>
+                            <div class="amount" id="detailNetAdjustment">$0</div>
+                        </div>
+                        <div class="calc-item">
+                            <h4>Treatment Type</h4>
+                            <div class="amount" id="detailTreatmentType">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Information Return Implementation Plan</h3>
+                    <div id="infoReturnActionSteps"></div>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Required Information Return Forms</h3>
+                    <div id="infoReturnRequiredForms"></div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 30px;">
+                <h2>Information Return Legal Framework</h2>
+                
+                <div class="info">
+                    <h4>Form 1099-NEC - Nonemployee Compensation</h4>
+                    <p><strong>Filing Requirement:</strong> Payments of $600 or more to non-employees</p>
+                    <p><strong>Refund Opportunities:</strong> Overpayments, duplicate payments, misclassification corrections</p>
+                    <p><strong>Deadline:</strong> January 31 for both IRS filing and payee statements</p>
+                    <p><strong>Corrections:</strong> File corrected returns using "CORRECTED" checkbox</p>
+                </div>
+
+                <div class="info">
+                    <h4>Backup Withholding - IRC §3406</h4>
+                    <p><strong>Rate:</strong> 24% withholding on reportable payments</p>
+                    <p><strong>Triggers:</strong> Missing TIN, invalid TIN, underreporting, or IRS notice</p>
+                    <p><strong>Refund Process:</strong> Payee claims refund on tax return or files Form 843</p>
+                    <p><strong>Payer Relief:</strong> Stops withholding when TIN validated or issue resolved</p>
+                </div>
+
+                <div class="info">
+                    <h4>Form 1065 - Partnership Return</h4>
+                    <p><strong>Filing Requirement:</strong> All partnerships must file annually</p>
+                    <p><strong>Adjustment Authority:</strong> IRC §6221-§6241 (BBA Rules)</p>
+                    <p><strong>Partner Impact:</strong> Adjustments flow through to partners via Schedule K-1</p>
+                    <p><strong>Refund Mechanism:</strong> Amended returns or administrative adjustment requests</p>
+                </div>
+
+                <div class="info">
+                    <h4>Information Return Penalties - IRC §6721/§6722</h4>
+                    <p><strong>Late Filing (§6721):</strong> $50-$570 per return (2024 amounts)</p>
+                    <p><strong>Failure to Furnish (§6722):</strong> $50-$570 per statement</p>
+                    <p><strong>Abatement:</strong> Reasonable cause, de minimis, or first-time filer relief</p>
+                    <p><strong>Correction Period:</strong> 30-day safe harbor for certain corrections</p>
+                </div>
+
+                <div class="info">
+                    <h4>Worker Classification - IRC §3121(d)</h4>
+                    <p><strong>Common Law Test:</strong> Control, financial, and relationship factors</p>
+                    <p><strong>Section 530 Relief:</strong> Safe harbor for consistent treatment</p>
+                    <p><strong>VCP Program:</strong> Voluntary Classification Settlement Program</p>
+                    <p><strong>Refund Impact:</strong> Employment tax vs. income tax withholding differences</p>
+                </div>
+
+                <div class="info">
+                    <h4>Schedule K-1 - Partner's Share</h4>
+                    <p><strong>Reporting Requirement:</strong> Partner's distributive share of income, deductions, credits</p>
+                    <p><strong>Basis Tracking:</strong> Partner's adjusted basis in partnership interest</p>
+                    <p><strong>Correction Process:</strong> Amended K-1 via corrected partnership return</p>
+                    <p><strong>Partner Filing:</strong> Partners must report K-1 items on individual returns</p>
+                </div>
+
+                <div class="warning">
+                    <h4>Information Return Compliance Requirements</h4>
+                    <p><strong>TIN Matching:</strong> Verify taxpayer identification numbers before filing</p>
+                    <p><strong>Payee Statements:</strong> Must furnish statements to payees by January 31</p>
+                    <p><strong>Electronic Filing:</strong> Required for 250+ returns of same type</p>
+                    <p><strong>Record Retention:</strong> Maintain supporting records for at least 4 years</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="documentation" class="tab-content">
+            <div class="card">
+                <h2>Legal Requirements & IRC Compliance</h2>
+                
+                <div class="info">
+                    <h4>IRC §166 - Bad Debt Deduction Requirements</h4>
+                    <p><strong>Statutory Authority:</strong> "There shall be allowed as a deduction debts which become worthless within the taxable year"</p>
+                    <p><strong>Key Requirements:</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Debt must be wholly or partially worthless</li>
+                        <li>Debt must have been previously included in income or represent cash advanced</li>
+                        <li>Worthlessness must be established during the tax year</li>
+                        <li>Reasonable collection efforts must be demonstrated</li>
+                        <li>Business relationship must be established (not gifts or capital contributions)</li>
+                    </ul>
+                </div>
+
+                <div class="info">
+                    <h4>IRC §172 - Net Operating Loss Provisions</h4>
+                    <p><strong>Carryback Rules:</strong> NOLs may be carried back 2 years to offset prior taxable income</p>
+                    <p><strong>Carryforward Rules:</strong> Unused NOLs may be carried forward 20 years</p>
+                    <p><strong>Election to Forgo Carryback:</strong> Taxpayer may elect to forgo carryback and only carry forward</p>
+                    <p><strong>Form 1139 Processing:</strong> Tentative refund claims processed within 90 days</p>
+                </div>
+
+                <div class="warning">
+                    <h4>Critical Compliance Requirements</h4>
+                    <p><strong>Documentation Standards:</strong> All deductions must be substantiated with adequate records</p>
+                    <p><strong>Business Purpose:</strong> Transaction must have legitimate business purpose</p>
+                    <p><strong>Arm's Length:</strong> Terms must be consistent with arm's length dealing</p>
+                    <p><strong>Contemporaneous Records:</strong> Documentation should be created when events occur</p>
+                </div>
+
+                <div class="form-guidance">
+                    <h3>Required Supporting Documentation</h3>
+                    <ul>
+                        <li><strong>Original Transaction Documents:</strong>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Contracts, invoices, purchase orders</li>
+                                <li>Board resolutions authorizing transaction</li>
+                                <li>Credit applications and terms</li>
+                            </ul>
+                        </li>
+                        <li><strong>Collection Efforts:</strong>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Demand letters and notices</li>
+                                <li>Phone call logs and email communications</li>
+                                <li>Collection agency reports</li>
+                                <li>Legal proceedings documentation</li>
+                            </ul>
+                        </li>
+                        <li><strong>Worthlessness Determination:</strong>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Financial analysis of debtor</li>
+                                <li>Bankruptcy filings or liquidation proceedings</li>
+                                <li>Asset investigations</li>
+                                <li>Management memoranda supporting write-off decision</li>
+                            </ul>
+                        </li>
+                        <li><strong>Accounting Records:</strong>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>General ledger entries</li>
+                                <li>Aged accounts receivable reports</li>
+                                <li>Bad debt reserve calculations</li>
+                                <li>Financial statements showing write-off</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="warning">
+                    <h4>Audit Risk Factors</h4>
+                    <p>Large bad debt deductions may trigger IRS examination. Ensure all documentation is complete and contemporaneous.</p>
+                </div>
+            </div>
+        </div>
+    </div>
