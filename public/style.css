@@ -174,3 +174,12 @@ table.cardlist tr.total td { border-top: 0; }
 .card.ent .avatar { border-radius: 50%; }
 .card.ent .name { font-weight: 600; }
 .card.ent .warn-dot { position: absolute; top: 8px; right: 10px; color: var(--warn); font-size: 16px; }
+
+/* Menu: the workspace picker and collapsible sections */
+#nav label.ws { margin: 0 4px 12px; }
+#nav details.navgrp { margin-top: 6px; }
+#nav details.navgrp > summary { list-style: none; cursor: pointer; font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; padding: 6px 10px; border-radius: 6px; display: flex; justify-content: space-between; }
+#nav details.navgrp > summary::-webkit-details-marker { display: none; }
+#nav details.navgrp > summary::after { content: '▸'; }
+#nav details.navgrp[open] > summary::after { content: '▾'; }
+#nav details.navgrp > summary:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }

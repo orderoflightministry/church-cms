@@ -417,11 +417,13 @@ route('GET', '/api/reports/:type', (b, p, q) => {
       const yr = to.slice(0, 4) + '-' + (store.readSettings().fiscal_year_start || '01-01');
       const from = yr <= to ? yr : `${Number(to.slice(0, 4)) - 1}-${yr.slice(5)}`;
       const people = books.contacts();
-      return { from, to, activities: books.activities({ from, to }), giving: org.givingReport({ from, to }),
+      // With ?entity= the dashboard shows that organization only (the workspace chosen in the menu).
+      const e = o.entity || undefined;
+      return { from, to, activities: books.activities({ from, to, entity: e }), giving: org.givingReport({ from, to }),
         members: people.filter(c => /^member$/i.test(c.membership_status || '')).length, people: people.filter(c => ['member', 'donor'].includes(c.kind)).length,
-        programs: books.programReport({ from, to }).filter(p => p.status === 'active'), lowStock: org.items().filter(i => i.low).map(i => ({ id: i.id, name: i.name, location: i.location, quantity: i.quantity, unit: i.unit })), funds: books.fundBalances({ to }), cash: books.accounts().filter(a => a.role === 'bank').map(a => ({ code: a.code, name: a.name, balance: (books.balances({ to }).get(a.id) || 0) / 100 })),
-        ar: books.aging('invoice', { to }), ap: books.aging('bill', { to }), recent: books.journal().slice(-8).reverse(),
-        compliance: ops.compliance().filter(c => c.active && c.next_due && c.days <= 45).slice(0, 10), waste: ops.wasteSummary({ from, to }), legal: legal.upcoming(14) };
+        programs: books.programReport({ from, to, entity: e }).filter(p => p.status === 'active'), lowStock: org.items().filter(i => i.low).map(i => ({ id: i.id, name: i.name, location: i.location, quantity: i.quantity, unit: i.unit })), funds: books.fundBalances({ to, entity: e }), cash: books.accounts().filter(a => a.role === 'bank').map(a => ({ code: a.code, name: a.name, balance: (books.balances({ to, entity: e }).get(a.id) || 0) / 100 })),
+        ar: books.aging('invoice', { to, entity: e }), ap: books.aging('bill', { to, entity: e }), recent: books.journal().filter(j => !e || j.lines.some(l => (l.entity || 'main') === e)).slice(-8).reverse(),
+        compliance: ops.compliance().filter(c => c.active && c.next_due && c.days <= 45 && (!e || (c.entity || 'main') === e)).slice(0, 10), waste: ops.wasteSummary({ from, to }), legal: legal.upcoming(14) };
     }
   }
   throw new BookError('Unknown report.');

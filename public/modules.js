@@ -150,7 +150,7 @@ async function editBatch(id) {
   modal(`<h1>${id ? 'Edit ' + esc(id) : 'Enter giving'}</h1><form id="gbf"><div class="row">
     <label class="fit">Deposit date<input type="date" name="date" value="${esc(g.date)}" required></label>
     <label>Deposited to<select name="deposit_account">${banks.map(a => `<option value="${esc(a.id)}" ${a.id === g.deposit_account ? 'selected' : ''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</select></label>
-    ${hasEntities() ? `<label>Received by<select name="entity">${entityOptions(g.entity || 'main')}</select></label>` : ''}
+    ${hasEntities() ? `<label>Received by<select name="entity">${entityOptions(g.entity || WS())}</select></label>` : ''}
     <label>Memo<input name="memo" value="${esc(g.memo)}" placeholder="e.g. Sunday 10/5 services"></label></div>
     <table class="lines"><thead><tr><th>Donor</th><th>Envelope</th><th>Fund</th><th>Program</th><th>Method</th><th>Check no.</th><th class="n">Amount</th><th>Deductible</th><th></th></tr></thead>
     <tbody id="gifts">${g.gifts.map(giftRow).join('')}</tbody>
@@ -236,7 +236,7 @@ views.programs = async () => {
 };
 
 function editProgram(id) {
-  const p = S.programs.find(x => x.id === id) || { kind: 'ministry', status: 'active', entity: 'main' };
+  const p = S.programs.find(x => x.id === id) || { kind: 'ministry', status: 'active', entity: WS() };
   modal(`<h1>${id ? esc(p.name) : 'Add ministry, mission, project or enterprise'}</h1><form id="prf">
     <div class="row"><label>Name<input name="name" value="${esc(p.name)}" required></label>
       <label>Type<select name="kind">${Object.entries(PROGRAM_KINDS).map(([k, l]) => `<option value="${k}" ${k === p.kind ? 'selected' : ''}>${l.replace(/s( \(.*)?$/, '')}</option>`).join('')}</select></label>
@@ -280,7 +280,7 @@ let showPastOfficers = false;
 views.officers = async () => {
   const all = await get('/api/officers');
   const rows = all.filter(o => showPastOfficers || o.current);
-  const ents = ['main', ...S.entities.map(e => e.id)].filter(e => e === 'main' || rows.some(o => o.entity === e));
+  const ents = [WS()];
   main(`<h1>Officers and Directors<span class="grow"></span><button onclick="showPastOfficers=!showPastOfficers;render()">${showPastOfficers ? 'Current only' : 'Show past terms'}</button><button onclick="window.print()">Print</button><button onclick="location.hash='#/tasks'">Officer Tasks</button><button class="primary" onclick="editOfficer()">Add</button></h1>
     ${ents.map(e => { const r = rows.filter(o => o.entity === e); return `<h2>${esc(entityName(e))} <button class="small no-print" onclick="rosterToKit('${esc(e)}')">Save roster to corporate kit</button></h2>
       ${r.length ? `<div class="cards people">${r.map(o => `<div class="card profile click ${o.current ? '' : 'void'}" onclick='editOfficer(${JSON.stringify(o.id)})'>
@@ -292,7 +292,7 @@ views.officers = async () => {
       </div>`).join('')}</div>` : '<p class="muted">No one recorded.</p>'}`; }).join('')}`);
 };
 async function editOfficer(id) {
-  const o = id ? (await get('/api/officers')).find(x => x.id === id) : { body: chipList('officer_bodies')[0] || 'Board of Directors', entity: 'main', term_start: S.today };
+  const o = id ? (await get('/api/officers')).find(x => x.id === id) : { body: chipList('officer_bodies')[0] || 'Board of Directors', entity: WS(), term_start: S.today };
   modal(`<h1>${id ? esc(o.title + ': ' + o.display) : 'Add officer, director or leader'}</h1><form id="of">
     <div class="row"><label>Person<select name="person">${personOptions(o.person, 'Not in People (type a name)')}</select></label><label>…or name<input name="name" value="${esc(o.person ? '' : o.name)}"></label></div>
     ${imageField('photo', o.photo, 'Headshot')}

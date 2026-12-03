@@ -31,6 +31,9 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 ### 2.5.1 · 2026-12-02 (enterprise branch)
 
+- Working in: choose the church or one sub-corporation at the top of the menu. The menu, dashboard, journal, invoices, bills, reports, budgets, tax filings, compliance, officers and corporate kit then show that organization only, new records default to it, and the church's own screens (Giving, Events, Messages, Volunteers, Care Log, Sub-Corporations) leave a sub-corporation's menu.
+- The menu's sections (Money, People and work, Cases, Organization) open and close like dropdowns and remember how you left them.
+- Lists of records show as cards; officers as profile cards; Sub-Corporations as logo and name with a warning mark when something is overdue.
 - Corporate Kit: one kit at a time. Choose the church or a sub-corporation from the Kit menu, then a folder from the Folder menu or its card; Add document and Folder menus hold upload, template, import, export and folder actions; a three-step guide shows where you are.
 - The private health association, private membership association and publishing company kits keep their books in a tenth folder named after the entity, such as 10. PWA ACCOUNTS. Kit folders sort by number, so 10 follows 9.
 - Kit structures follow the vault's 003. ENTITIES/31. CORPORATION KITS folder: the sole proprietor kit has all nine LLC folders, the nonprofit kit uses 31. FORMATION to 39. LEXICON, and new kit types Private health association, Private membership association and Publishing company.
