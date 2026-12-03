@@ -138,6 +138,26 @@ window.addEventListener('hashchange', render);
 let mainTarget = null;
 const main = html => { (mainTarget || $('#main')).innerHTML = html; };
 
+// Every list of records shows as cards. A table becomes cards unless it is a printable document or report
+// (.doc), an IRS form or worksheet (kept line for line), a table people type into, or one marked keep-table.
+// Each cell keeps its column name as a small label, and a clickable row stays clickable.
+// Financial statements, reports and the IRS forms stay as tables on their own screens.
+const KEEP_TABLE_VIEWS = new Set(['tax', 'reports', 'statements', 'budgets', 'recon']);
+function cardify(root) {
+  if (KEEP_TABLE_VIEWS.has(location.hash.slice(2).split(/[/?]/)[0])) return;
+  for (const t of root.querySelectorAll('table:not(.cardlist):not(.keep-table)')) {
+    if (t.closest('.doc, #printable, #taxws, .modal-box, .keep-table, .lines') || t.querySelector('input, select, textarea')) continue;
+    const rows = [...t.rows];
+    const head = rows[0] && rows[0].querySelector('th') && !rows[0].querySelector('td') ? rows[0] : null;
+    if (!head || rows.length < 2) continue;
+    const labels = [...head.cells].map(c => c.textContent.trim());
+    for (const r of rows.slice(1)) [...r.cells].forEach((c, i) => { if (labels[i] && c.textContent.trim()) c.dataset.label = labels[i]; });
+    head.classList.add('cardhead');
+    t.classList.add('cardlist');
+  }
+}
+new MutationObserver(() => { const m = document.getElementById('main'); if (m) cardify(m); }).observe(document.getElementById('main') || document.body, { childList: true, subtree: true });
+
 // ---------- dashboard ----------
 views.dashboard = async () => {
   const d = await get('/api/reports/dashboard');

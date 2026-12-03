@@ -144,3 +144,17 @@ a[href^="mailto:"], a[href^="tel:"] { white-space: nowrap; }
 #demo-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 7px 16px; text-align: center; font-size: 13px; font-weight: 600;
   background: color-mix(in srgb, var(--warn) 16%, var(--panel)); color: var(--text); border-top: 2px solid var(--warn); }
 body:has(#demo-bar:not([hidden])) main { padding-bottom: 56px; }
+
+/* Lists of records as cards (see cardify in app.js) */
+table.cardlist { background: none; display: block; }
+table.cardlist > tbody { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+table.cardlist tr.cardhead { display: none; }
+table.cardlist tr { display: flex; flex-direction: column; gap: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+table.cardlist tr.click:hover { border-color: var(--accent); }
+table.cardlist tr.click:hover td { background: none; }
+table.cardlist td { display: block; border: 0; padding: 0; text-align: left !important; white-space: normal !important; }
+table.cardlist td:empty { display: none; }
+table.cardlist td:first-child { font-weight: 600; font-size: 15px; }
+table.cardlist td[data-label]:not(:first-child)::before { content: attr(data-label) ': '; color: var(--muted); font-size: 12px; }
+table.cardlist tr.total, table.cardlist tr.sub { border-color: var(--accent); }
+table.cardlist tr.total td { border-top: 0; }
