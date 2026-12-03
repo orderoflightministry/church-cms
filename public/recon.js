@@ -3,7 +3,8 @@
 
 views.reconcile = async (id) => {
   if (id) return showRecon(id);
-  const list = await get('/api/recon');
+  // Working in a sub-corporation, only its own reconciliations are listed.
+  const list = (await get('/api/recon')).filter(r => WS() === 'main' || r.entity === WS());
   const banks = S.accounts.filter(a => a.role === 'bank' && a.active);
   main(`<h1>Bank Reconciliation<span class="grow"></span><button class="primary" onclick="startRecon()">Reconcile a statement</button></h1>
     <p class="muted">Each month, enter the statement's ending date and balance, import the bank's CSV download, and tick what cleared the bank. When the difference is 0.00 the month is finished. Each reconciliation is saved as a note next to the books.</p>
@@ -14,10 +15,10 @@ views.reconcile = async (id) => {
 };
 
 function startRecon() {
-  const banks = S.accounts.filter(a => a.role === 'bank' && a.active);
+  const banks = banksFor(WS());
   modal(`<h1>Reconcile a statement</h1><form id="rf">
     <div class="row"><label>Bank account<select name="account">${banks.map(a => `<option value="${esc(a.id)}">${esc(a.code)} ${esc(a.name)}</option>`).join('')}</select></label>
-      ${hasEntities() ? `<label>Entity<select name="entity"><option value="">All entities using this account</option>${entityOptions('')}</select></label>` : ''}</div>
+      ${hasEntities() ? `<label>Entity<select name="entity">${WS() === 'main' ? `<option value="">All entities using this account</option>${entityOptions('')}` : viewEntityOptions()}</select></label>` : ''}</div>
     <div class="row"><label>Statement ending date<input type="date" name="statement_date" value="${esc(S.today)}" required></label>
       <label>Statement ending balance<input type="number" step="0.01" name="statement_balance" required></label></div>
     <p class="muted">Both are printed on the bank statement. If each entity has its own bank account under the same account number, choose the entity.</p>

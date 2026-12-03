@@ -345,7 +345,7 @@ function editEntity(id) {
       <label>Folder in the vault<input name="folder" value="${esc(e.folder)}" placeholder="Blank: a new folder in 003. ENTITIES"></label></div>
     <p class="muted" id="ekithelp" style="margin-top:-6px"></p>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="kitchen" ${e.kitchen === true || e.kitchen === 'true' ? 'checked' : ''} style="width:auto"> Runs a kitchen (adds the kitchen's SOPs, Recipes, Inventory Management, Waste Log and Portion Controls folders; permits and food safety cards go in its permits folder)</label>` : '';
-  const f = (k, l, t = 'text') => `<label>${l}<input type="${t}" name="${k}" value="${esc(e[k])}"></label>`;
+  const f = (k, l, t = 'text') => `<label>${l}<input type="${t}" name="${k}" value="${esc(e[k])}"${t === 'number' ? ' step="any"' : ''}></label>`;
   modal(`<h1>${id ? esc(e.name) : 'Add sub-corporation'}</h1><form id="ef">
     ${imageField('logo', e.logo, 'Corporate logo', 'logo')}
     <div class="row">${f('name', 'Short name')}${f('legal_name', 'Legal name')}<label>Type<input name="kind" list="ekinds" value="${esc(e.kind)}"><datalist id="ekinds">${['Nonprofit corporation', 'LLC', 'Single-member LLC', 'For-profit subsidiary', 'Auxiliary', 'School', 'DBA', 'Trust'].map(x => `<option>${x}</option>`).join('')}</datalist></label></div>
@@ -353,6 +353,9 @@ function editEntity(id) {
     <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}</div>
     <div class="row">${f('contact_name', 'Contact person')}${f('phone', 'Phone')}${f('email', 'Email', 'email')}${f('website', 'Website')}</div>
     <p class="muted" style="margin-top:-6px">The logo prints on this corporation's invoices and reports. Without one, the church logo is used.</p>
+    <label>Payment instructions (on its invoices)<textarea name="payment_instructions">${esc(e.payment_instructions || '')}</textarea></label>
+    <div class="row">${f('invoice_footer', 'Invoice footer')}</div>
+    <div class="row">${f('futa_rate', 'FUTA rate % (blank uses Settings)', 'number')}${f('suta_rate', 'State unemployment rate % (blank uses Settings)', 'number')}${f('suta_wage_base', 'State unemployment wage base (blank uses Settings)', 'number')}</div>
     ${kitFields}
     <label>Purpose and notes<textarea name="description">${esc(e.description)}</textarea></label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" ${e.active ? 'checked' : ''} style="width:auto"> Active</label>

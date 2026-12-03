@@ -4,13 +4,13 @@
 let budTab = 'report';
 views.budgets = async () => {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
-  const year = q.get('year') || S.today.slice(0, 4), entity = q.get('entity') || WS();
+  const year = q.get('year') || S.today.slice(0, 4), entity = WS() === 'main' ? q.get('entity') || 'main' : WS();
   const d = await get(`/api/budgets?year=${year}&entity=${encodeURIComponent(entity)}`);
   const go = (y, e) => { location.hash = `#/budgets?year=${y}&entity=${encodeURIComponent(e)}`; };
   window.budGo = go;
   main(`<h1>Budgets and Year-End<span class="grow"></span><button onclick="window.print()">Print</button></h1>
     <div class="panel row no-print"><label class="fit">Fiscal year<select onchange="budGo(this.value, '${esc(entity)}')">${[0, 1, 2, 3].map(i => Number(S.today.slice(0, 4)) + 1 - i).map(y => `<option ${String(y) === year ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
-      ${hasEntities() ? `<label>Entity<select onchange="budGo('${year}', this.value)">${entityOptions(entity)}</select></label>` : ''}
+      ${hasEntities() ? `<label>Entity<select onchange="budGo('${year}', this.value)">${viewEntityOptions(entity)}</select></label>` : ''}
       <div class="muted fit">${esc(d.fiscal.from)} to ${esc(d.fiscal.to)}${d.closed_through ? ` · Books closed through ${esc(d.closed_through)}` : ''}</div></div>
     ${tabs('btabs', [['report', 'Budget vs actual'], ['edit', 'Edit budget'], ['close', 'Year-end close']], budTab)}<div id="bout"></div>`);
   const draw = async k => {

@@ -312,3 +312,90 @@ test('kitchen waste of a tracked item takes its inventory value out of the inven
   org.moveItem(i.id, { qty: 1, reason: 'used', date: '2026-05-03' });
   assert.equal(books.balances({}).get(acct) || 0, 0, 'nothing left on the books once the stock is gone');
 });
+
+test('a starting count is stock already on hand: it goes to Opening Balance Equity, not a cost account', t => {
+  const { books, org, farm } = setup(t);
+  org.saveItem({ name: 'Turnips', location: 'Farm', entity: farm.id, unit: 'lb', unit_cost: 0.85, quantity: 200 });
+  const b = books.balances({ entity: farm.id });
+  assert.equal(b.get('1420'), 17000);
+  assert.equal(b.get('3900'), -17000);
+  assert.equal(b.get('5510') || 0, 0, 'no negative farm expense');
+});
+
+test('budget vs actual for a year that has not started shows the whole year\'s plan', t => {
+  const { budgets } = setup(t);
+  budgets.save({ year: '2099', lines: [{ account: '5100', amount: 1200 }] });
+  const r = budgets.report({ year: '2099', to: '2026-12-03', entity: 'main' });
+  assert.equal(r.from, '2099-01-01'); assert.equal(r.to, '2099-12-31'); assert.equal(r.share, 100);
+});
+
+test('each organization\'s own bank account is offered first', t => {
+  const { books, store } = setup(t);
+  const st = books.saveEntity({ name: 'Saltwater Table' });
+  books.saveAccount({ code: '1030', name: 'Saltwater Table Checking', type: 'asset', role: 'bank' });
+  assert.equal(books.homeBanks()[st.id], '1030');
+  je(books, '2026-01-01', [L('1010', 10, 0), L('4000', 0, 10)]);
+  assert.equal(books.homeBanks().main, '1010');
+  assert.ok(store);
+});
+
+test('an organization\'s own FUTA and state unemployment rates are used for its employees', t => {
+  const { books, ops, store, llc } = setup(t);
+  store.writeSettings({ ...store.readSettings(), payroll_futa_rate: 0, payroll_suta_rate: 0 });
+  books.saveEntity({ ...books.entity(llc.id), futa_rate: 0.6, suta_rate: 1.2, suta_wage_base: 72800 }, llc.id);
+  const church = ops.saveEmployee({ name: 'Pastor Aide', worker_type: 'w2', pay_type: 'salary', pay_frequency: 'monthly', rate: 12000 });
+  const shop = ops.saveEmployee({ name: 'Shop Clerk', worker_type: 'w2', pay_type: 'salary', pay_frequency: 'monthly', rate: 12000, entity: llc.id });
+  const r = ops.saveRun({ pay_date: '2026-01-31', bank_account: '1000', lines: [{ employee: church.id }, { employee: shop.id }] });
+  const byEmp = Object.fromEntries(ops.run(r.id).lines.map(l => [l.employee, l]));
+  assert.equal(byEmp[church.id].futa, 0); assert.equal(byEmp[church.id].suta, 0);
+  assert.equal(byEmp[shop.id].futa, 6); assert.equal(byEmp[shop.id].suta, 12);
+});
+
+test('Schedule C puts the cost of the food and goods sold in Part III and on line 4', t => {
+  const { books, ops, llc } = setup(t);
+  je(books, '2026-03-01', [L('1000', 900, 0, { entity: llc.id }), L('4600', 0, 900, { entity: llc.id })]);
+  je(books, '2026-03-02', [L('5500', 300, 0, { entity: llc.id }), L('1000', 0, 300, { entity: llc.id })]);
+  je(books, '2026-03-03', [L('5300', 20, 0, { entity: llc.id }), L('1000', 0, 20, { entity: llc.id })]);
+  const ws = ops.taxWorksheet('Schedule C', 2026, llc.id);
+  const v = id => Number(ws.lines.find(l => l.id === id).amount) || 0;
+  assert.equal(v('36'), 300); assert.equal(v('42'), 300); assert.equal(v('4'), 300);
+  assert.equal(v('22'), 0); assert.equal(v('18'), 20);
+  assert.equal(v('5'), 600); assert.equal(v('31'), 580);
+  const c = ops.taxWorksheet('1120', 2026, llc.id);
+  assert.equal(Number(c.lines.find(l => l.id === '2').amount), 300);
+});
+
+test('Form 1065 fills page 1, Schedule K and Schedule L from the partnership\'s books', t => {
+  const { books, ops, llc } = setup(t);
+  je(books, '2026-01-02', [L('1000', 5000, 0, { entity: llc.id }), L('3900', 0, 5000, { entity: llc.id })]);
+  je(books, '2026-03-01', [L('1000', 900, 0, { entity: llc.id }), L('4600', 0, 900, { entity: llc.id })]);
+  je(books, '2026-03-02', [L('5500', 300, 0, { entity: llc.id }), L('1000', 0, 300, { entity: llc.id })]);
+  je(books, '2026-03-03', [L('5120', 50, 0, { entity: llc.id }), L('1000', 0, 50, { entity: llc.id })]);
+  je(books, '2026-03-04', [L('1000', 10, 0, { entity: llc.id }), L('4500', 0, 10, { entity: llc.id })]);
+  const ws = ops.taxWorksheet('1065', 2026, llc.id);
+  const v = (id, col) => { const l = ws.lines.find(x => x.id === id); return Number(col ? l.values[col] : l.amount) || 0; };
+  assert.equal(v('1c'), 900); assert.equal(v('2'), 300); assert.equal(v('11'), 50); assert.equal(v('22'), 50); assert.equal(v('23'), 550);
+  assert.equal(v('K-1'), 550); assert.equal(v('K-5'), 10); assert.equal(v('A-1'), 560);
+  assert.equal(v('L-1', 'end'), 5560); assert.equal(v('L-14', 'end'), 5560); assert.equal(v('L-22', 'end'), 5560);
+});
+
+test('each partner\'s Schedule K-1 takes their share of Form 1065', t => {
+  const { books, ops, llc } = setup(t);
+  je(books, '2025-12-31', [L('1000', 4000, 0, { entity: llc.id }), L('3900', 0, 4000, { entity: llc.id })]);
+  je(books, '2026-03-01', [L('1000', 900, 0, { entity: llc.id }), L('4600', 0, 900, { entity: llc.id })]);
+  je(books, '2026-03-02', [L('5500', 300, 0, { entity: llc.id }), L('1000', 0, 300, { entity: llc.id })]);
+  je(books, '2026-03-04', [L('1000', 10, 0, { entity: llc.id }), L('4500', 0, 10, { entity: llc.id })]);
+  const F = 'Schedule K-1 (1065)', base = { form: F, year: 2026, entity: llc.id };
+  ops.setTaxEntry({ ...base, copy: 1, line: 'II-F', text: 'Ana Reyes, 1 Bay St' });
+  ops.setTaxEntry({ ...base, copy: 1, line: 'J-Profit', col: 'end', text: '60' });
+  ops.setTaxEntry({ ...base, copy: 1, line: 'J-Capital', col: 'begin', text: '50' });
+  ops.setTaxEntry({ ...base, copy: 2, line: 'II-F', text: 'Ben Ito' });
+  ops.setTaxEntry({ ...base, copy: 2, line: 'J-Profit', col: 'end', text: '40%' });
+  const a = ops.taxWorksheet(F, 2026, llc.id, 1), b = ops.taxWorksheet(F, 2026, llc.id, 2);
+  const v = (w, id) => Number(w.lines.find(l => l.id === id).amount) || 0;
+  assert.equal(v(a, '1'), 360); assert.equal(v(b, '1'), 240); assert.equal(v(a, '5'), 6); assert.equal(v(b, '5'), 4);
+  assert.equal(v(a, 'L-1'), 2000); assert.equal(v(a, 'L-3'), 366); assert.equal(v(a, 'L-6'), 2366);
+  assert.deepEqual(a.copies.map(c => c.name), ['Ana Reyes', 'Ben Ito']);
+  ops.setTaxEntry({ ...base, copy: 2, line: '1', value: 250 });
+  assert.equal(v(ops.taxWorksheet(F, 2026, llc.id, 2), '1'), 250);
+});
