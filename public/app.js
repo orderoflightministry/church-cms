@@ -45,6 +45,8 @@ function accountOptions(selected, filterTypes) {
     return accts.length ? `<optgroup label="${TYPE_LABEL[t]}">${accts.map(a => `<option value="${esc(a.id)}" ${a.id === String(selected) ? 'selected' : ''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</optgroup>` : '';
   }).join('');
 }
+// Bank and cash accounts, with the organization's own bank account first.
+const banksFor = ent => { const b = S.accounts.filter(a => a.role === 'bank' && a.active), h = (S.homeBanks || {})[ent || WS()]; return h ? [...b.filter(a => a.id === h), ...b.filter(a => a.id !== h)] : b; };
 const fundOptions = sel => S.funds.filter(f => f.active || f.id === sel).map(f => `<option value="${esc(f.id)}" ${f.id === sel ? 'selected' : ''}>${esc(f.name)}</option>`).join('');
 const catOptions = (sel, list = S.settings.categories || []) => `<option value="">—</option>` + list.map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join('');
 const contactOptions = (sel, kinds) => `<option value="">Choose…</option>` + S.contacts.filter(c => !kinds || kinds.includes(c.kind) || c.id === sel).map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
@@ -58,6 +60,9 @@ const programOptions = (sel, blank = '—') => `<option value="">${blank}</optio
   const ps = S.programs.filter(p => p.kind === k && (p.active || p.id === sel));
   return ps.length ? `<optgroup label="${PROGRAM_KINDS[k]}">${ps.map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>` : '';
 }).join('');
+// Choices for which organization's books to look at. Working in a sub-corporation, only its own books can be opened;
+// the church (the parent) can open each one's or all of them together.
+const viewEntityOptions = (sel, all) => WS() === 'main' ? entityOptions(sel, all) : `<option value="${esc(WS())}" selected>${esc(wsName())}</option>`;
 const entityOptions = (sel, all) => { if (!sel && !all) sel = WS(); return (all ? `<option value="">All entities (consolidated)</option>` : '') + `<option value="main" ${sel === 'main' ? 'selected' : ''}>${esc(S.settings.name)}</option>` +
   S.entities.filter(e => e.active || e.id === sel).map(e => `<option value="${esc(e.id)}" ${e.id === sel ? 'selected' : ''}>${esc(e.name)}</option>`).join(''); };
 const PROGRAM_KINDS = { ministry: 'Ministries', mission: 'Missions', project: 'Projects', enterprise: 'Enterprises (kitchen, farm…)', department: 'Departments' };
@@ -410,10 +415,10 @@ async function docDelete(kind, id) {
   await act(() => api('DELETE', `/api/${DOC[kind].path}/${encodeURIComponent(id)}`), 'Deleted'); location.hash = `#/${DOC[kind].path}`;
 }
 function payDoc(kind, id, balance) {
-  const banks = S.accounts.filter(a => a.role === 'bank' && a.active);
+  const banks = banksFor(WS());
   modal(`<h1>Record payment for ${esc(id)}</h1><form id="pay"><div class="row">
     <label>Date<input type="date" name="date" value="${S.today}" required></label><label>Amount<input type="number" step="0.01" name="amount" value="${balance}" required></label>
-    <label>${kind === 'invoice' ? 'Deposit to' : 'Paid from'}<select name="account">${banks.map(a => `<option value="${esc(a.id)}">${esc(a.code)} ${esc(a.name)}</option>`).join('')}<option disabled>──────</option>${accountOptions('', ['asset'])}</select></label></div>
+    <label>${kind === 'invoice' ? 'Deposit to' : 'Paid from'}<select name="account">${banks.map(a => `<option value="${esc(a.id)}">${esc(a.code)} ${esc(a.name)}</option>`).join('')}<option disabled>──────</option>${S.accounts.filter(a => a.type === 'asset' && a.active && a.role !== 'bank').map(a => `<option value="${esc(a.id)}">${esc(a.code)} ${esc(a.name)}</option>`).join('')}</select></label></div>
     <div class="row"><label>Method<select name="method"><option>Check</option><option>Cash</option><option>ACH / bank transfer</option><option>Card</option><option>Online</option><option>Other</option></select></label>
     <label>Reference / check no.<input name="reference"></label></div>
     <div class="actions"><button class="primary">Record payment</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
@@ -507,7 +512,7 @@ views.reports = async (type = 'balance-sheet') => {
       ${fields.includes('from') ? `<label class="fit">From<input type="date" name="from" value="${v.from}"></label>` : ''}
       ${fields.includes('to') ? `<label class="fit">${fields.includes('from') ? 'To' : 'As of'}<input type="date" name="to" value="${v.to}"></label>` : ''}
       ${fields.includes('fund') ? `<label>Fund<select name="fund"><option value="">All funds</option>${fundOptions(v.fund)}</select></label>` : ''}
-      ${fields.includes('entity') && hasEntities() ? `<label>Entity<select name="entity">${entityOptions(v.entity, true)}</select></label>` : ''}
+      ${fields.includes('entity') && hasEntities() ? `<label>Entity<select name="entity">${viewEntityOptions(v.entity, true)}</select></label>` : ''}
       ${fields.includes('program') ? `<label>Program<select name="program">${programOptions(v.program, 'All programs')}</select></label>` : ''}
       <div class="fit"><button class="primary">Run</button></div>
       <div class="fit"><button type="button" onclick="window.print()">Print or PDF</button> <button type="button" onclick="reportCSV()">CSV</button> <button type="button" onclick="reportSave()">Save to Obsidian</button></div>
@@ -567,12 +572,15 @@ function reportCSV() {
 }
 async function reportSave() {
   const title = $('#rtitle').innerText;
-  const md = `# ${title}\n\n${S.settings.legal_name || S.settings.name}\n${$('#rsub').innerText}\n\n` + tableData().map(t => {
+  // The report's own organization: its name heads the note, and the note goes in that organization's books folder.
+  const ent = ($('#rout')?.closest('main, #view, body') || document).querySelector('select[name=entity]')?.value || (WS() === 'main' ? '' : WS());
+  const prof = entityProfile(ent || 'main');
+  const md = `# ${title}\n\n${prof.legal_name || prof.name}\n${$('#rsub').innerText}\n\n` + tableData().map(t => {
     const w = Math.max(...t.map(r => r.length));
     const rows = t.map(r => '| ' + [...r, ...Array(w - r.length).fill('')].map(c => c.replace(/\|/g, '\\|')).join(' | ') + ' |');
     return [rows[0], '|' + Array(w).fill('---').join('|') + '|', ...rows.slice(1)].join('\n');
   }).join('\n\n');
-  const r = await act(() => post('/api/reports/save', { title, markdown: md }));
+  const r = await act(() => post('/api/reports/save', { title, markdown: md, entity: ent }));
   toast(`Saved to your vault: ${r.path}`);
 }
 

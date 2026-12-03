@@ -91,7 +91,7 @@ views.payroll = async () => {
       ${d.employees.map(e => `<tr class="click ${e.active ? '' : 'void'}" onclick='editEmployee(${JSON.stringify(e.id)})'><td>${esc(e.name)}</td><td>${esc(d.types[e.worker_type])}</td><td>${esc(e.title)}</td><td>${money(e.rate)} ${e.pay_type === 'hourly' ? '/ hour' : '/ year'} · ${esc(e.pay_frequency)}</td><td>${mailLink(e.email)}</td><td>${telLink(e.phone)}</td><td>${e.active ? 'Active' : 'Inactive'}</td></tr>`).join('')}</table>`
       : '<p class="muted">No one on payroll yet.</p>';
     else {
-      $('#pout').innerHTML = `<div class="panel row no-print"><label class="fit">Year<select id="py">${yearOptions(yearNow())}</select></label>${hasEntities() ? `<label>Entity<select id="pe">${entityOptions('', true)}</select></label>` : ''}<div class="fit"><button onclick="window.print()">Print</button></div></div><div id="psum"></div>`;
+      $('#pout').innerHTML = `<div class="panel row no-print"><label class="fit">Year<select id="py">${yearOptions(yearNow())}</select></label>${hasEntities() ? `<label>Entity<select id="pe">${viewEntityOptions('', true)}</select></label>` : ''}<div class="fit"><button onclick="window.print()">Print</button></div></div><div id="psum"></div>`;
       const go = async () => {
         const s = await get(`/api/payroll/summary?year=${$('#py').value}&entity=${encodeURIComponent($('#pe')?.value || '')}`);
         $('#psum').innerHTML = k === '941' ? `<table><tr><th>Form 941 line</th>${s.quarters.map(q => `<th class="n">Q${q.quarter}</th>`).join('')}</tr>
@@ -141,7 +141,7 @@ async function editEmployee(id) {
 async function editRun(id) {
   const d = await get('/api/payroll');
   const r = id ? d.runs.find(x => x.id === id) : { pay_date: S.today, lines: d.employees.filter(e => e.active).map(e => ({ employee: e.id })) };
-  const banks = S.accounts.filter(a => a.role === 'bank' && a.active);
+  const banks = banksFor(WS());
   const row = l => { const e = d.employees.find(x => x.id === l.employee) || {}; return `<tr data-emp="${esc(l.employee)}"><td><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" name="pay" checked style="width:auto">${esc(e.name || l.name)}</label><span class="muted" style="font-size:11px">${esc(d.types[e.worker_type] || '')}</span></td>
     <td style="width:80px">${e.pay_type === 'hourly' ? `<input type="number" step="any" name="hours" value="${l.hours || ''}" placeholder="Hours">` : '<span class="muted">salary</span>'}</td>
     <td style="width:110px"><input type="number" step="0.01" name="gross" value="${id ? l.gross : ''}" placeholder="Auto"></td>
@@ -191,7 +191,7 @@ views.tax = async () => {
   taxState.year ||= String(Number(yearNow()) - 1);
   // The entity follows the organization being worked in, so the picker, the worksheet and Fill from the books agree.
   if (!taxState.entity || taxState.ws !== WS()) { taxState.entity = WS(); taxState.ws = WS(); }
-  const pickers = `<label class="fit">Tax year<select id="ty">${yearOptions(taxState.year)}</select></label>${hasEntities() ? `<label>Entity<select id="te">${entityOptions(taxState.entity || WS())}</select></label>` : ''}`;
+  const pickers = `<label class="fit">Tax year<select id="ty">${yearOptions(taxState.year)}</select></label>${hasEntities() ? `<label>Entity<select id="te">${viewEntityOptions(taxState.entity || WS())}</select></label>` : ''}`;
   // The seven filing forms copied from redressright.me/GAAP.html come first, exactly as on her page.
   // The every-line IRS worksheet and the filing records follow underneath.
   main(`<h1>Tax Filings<span class="grow"></span><button onclick="window.print()">Print</button></h1>

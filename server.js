@@ -192,7 +192,7 @@ function state() {
     settings, config: { vault: store.vault, appFolder: store.appFolder, layout: store.layout ? store.layout.name : 'drma' },
     kitTypes: store.layout ? Object.entries(layouts.KITS).filter(([k]) => k !== 'church').map(([k, v]) => ({ id: k, label: v.label, dir: v.dir, folders: v.folders })) : [],
     kitRoots: kit.roots().map(r => ({ entity: r.id || '', label: r.label })), kitchenFolders: kit.kitchenFolders(), kitchenEntity: books.kitchenEntity(),
-    accounts: books.accounts(), funds: books.funds(), contacts: books.contacts(), types: TYPES,
+    accounts: books.accounts(), homeBanks: books.homeBanks(), funds: books.funds(), contacts: books.contacts(), types: TYPES,
     entities: books.entities(), programs: books.programs(),
     logos: fs.readdirSync(logoDir).filter(f => /\.(png|jpe?g|gif|svg|webp)$/i.test(f)),
     kitFolders: kit.folders(), templates: Object.fromEntries(Object.entries(TEMPLATES).map(([k, t]) => [k, { title: t.title, folder: t.folder }])),
@@ -430,7 +430,8 @@ route('GET', '/api/reports/:type', (b, p, q) => {
 });
 route('POST', '/api/reports/save', (b) => {
   const name = `${fileSafe(b.title || 'Report')} ${today()}.md`;
-  const full = path.join(store.p('Reports'), name);
+  // A report is filed with the books of the organization it is for.
+  const full = path.join(store.layout ? store.dirs('Reports', b.entity || 'main')[0] : store.p('Reports'), name);
   fs.mkdirSync(path.dirname(full), { recursive: true });
   fs.writeFileSync(full, `---\ntitle: ${JSON.stringify(b.title || 'Report')}\ndate: ${today()}\ntags:\n  - church-cms/report\n---\n${b.markdown || ''}\n`);
   return { path: store.rel(full) };

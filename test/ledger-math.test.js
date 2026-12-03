@@ -312,3 +312,29 @@ test('kitchen waste of a tracked item takes its inventory value out of the inven
   org.moveItem(i.id, { qty: 1, reason: 'used', date: '2026-05-03' });
   assert.equal(books.balances({}).get(acct) || 0, 0, 'nothing left on the books once the stock is gone');
 });
+
+test('a starting count is stock already on hand: it goes to Opening Balance Equity, not a cost account', t => {
+  const { books, org, farm } = setup(t);
+  org.saveItem({ name: 'Turnips', location: 'Farm', entity: farm.id, unit: 'lb', unit_cost: 0.85, quantity: 200 });
+  const b = books.balances({ entity: farm.id });
+  assert.equal(b.get('1420'), 17000);
+  assert.equal(b.get('3900'), -17000);
+  assert.equal(b.get('5510') || 0, 0, 'no negative farm expense');
+});
+
+test('budget vs actual for a year that has not started shows the whole year\'s plan', t => {
+  const { budgets } = setup(t);
+  budgets.save({ year: '2099', lines: [{ account: '5100', amount: 1200 }] });
+  const r = budgets.report({ year: '2099', to: '2026-12-03', entity: 'main' });
+  assert.equal(r.from, '2099-01-01'); assert.equal(r.to, '2099-12-31'); assert.equal(r.share, 100);
+});
+
+test('each organization\'s own bank account is offered first', t => {
+  const { books, store } = setup(t);
+  const st = books.saveEntity({ name: 'Saltwater Table' });
+  books.saveAccount({ code: '1030', name: 'Saltwater Table Checking', type: 'asset', role: 'bank' });
+  assert.equal(books.homeBanks()[st.id], '1030');
+  je(books, '2026-01-01', [L('1010', 10, 0), L('4000', 0, 10)]);
+  assert.equal(books.homeBanks().main, '1010');
+  assert.ok(store);
+});
