@@ -246,13 +246,13 @@ route('POST', '/api/settings', (b) => {
     'require_fund_balance', 'categories', 'document_categories', 'payment_instructions',
     'batch_prefix', 'next_batch_number', 'statement_text', 'membership_statuses', 'officer_bodies', 'inventory_locations',
     'member_prefix', 'next_member_number', 'waste_expense_account', 'waste_credit_account', 'payroll_ss_rate', 'payroll_medicare_rate', 'payroll_ss_wage_base',
-    'payroll_addl_medicare_threshold', 'payroll_futa_rate', 'payroll_suta_rate', 'form1099_threshold', 'compliance_email',
+    'payroll_addl_medicare_threshold', 'payroll_futa_rate', 'payroll_suta_rate', 'payroll_futa_wage_base', 'payroll_suta_wage_base', 'form1099_threshold', 'compliance_email',
     'wishes_on', 'wishes_channel', 'wishes_hour', 'birthday_message', 'anniversary_message', 'event_reminder_message', 'reminder_channel', 'event_categories',
     'matter_prefix', 'next_matter_number', 'time_prefix', 'next_time_number', 'trust_prefix', 'next_trust_number', 'event_prefix', 'next_event_number',
     'default_hourly_rate', 'fee_account', 'expense_account', 'trust_bank_account', 'trust_liability_account', 'citator_folder', 'citator_fetch_limit', 'instruments_entity', 'instruments_folder',
     'matter_kinds', 'party_roles', 'event_kinds', 'positive_law_titles'];
   for (const k of allowed) if (b[k] !== undefined) s[k] = b[k];
-  for (const k of ['payroll_ss_rate', 'payroll_medicare_rate', 'payroll_ss_wage_base', 'payroll_addl_medicare_threshold', 'payroll_futa_rate', 'payroll_suta_rate', 'form1099_threshold']) if (s[k] !== undefined) s[k] = Math.max(0, Number(s[k]) || 0);
+  for (const k of ['payroll_ss_rate', 'payroll_medicare_rate', 'payroll_ss_wage_base', 'payroll_addl_medicare_threshold', 'payroll_futa_rate', 'payroll_suta_rate', 'payroll_futa_wage_base', 'payroll_suta_wage_base', 'form1099_threshold']) if (s[k] !== undefined) s[k] = Math.max(0, Number(s[k]) || 0);
   for (const k of ['next_invoice_number', 'next_bill_number', 'next_journal_number', 'next_batch_number', 'next_member_number', 'default_terms_days']) s[k] = Math.max(0, parseInt(s[k], 10) || 0) || 1;
   for (const k of ['next_matter_number', 'next_time_number', 'next_trust_number', 'next_event_number']) if (s[k] !== undefined) s[k] = Math.max(0, parseInt(s[k], 10) || 0) || 1;
   if (s.default_hourly_rate !== undefined) s.default_hourly_rate = Math.max(0, Number(s.default_hourly_rate) || 0);
@@ -417,11 +417,13 @@ route('GET', '/api/reports/:type', (b, p, q) => {
       const yr = to.slice(0, 4) + '-' + (store.readSettings().fiscal_year_start || '01-01');
       const from = yr <= to ? yr : `${Number(to.slice(0, 4)) - 1}-${yr.slice(5)}`;
       const people = books.contacts();
-      return { from, to, activities: books.activities({ from, to }), giving: org.givingReport({ from, to }),
+      // With an entity chosen, every figure on the dashboard is that entity's own.
+      const entity = o.entity, mine = x => !entity || (x.entity || 'main') === entity;
+      return { from, to, activities: books.activities({ from, to, entity }), giving: org.givingReport({ from, to, entity }),
         members: people.filter(c => /^member$/i.test(c.membership_status || '')).length, people: people.filter(c => ['member', 'donor'].includes(c.kind)).length,
-        programs: books.programReport({ from, to }).filter(p => p.status === 'active'), lowStock: org.items().filter(i => i.low).map(i => ({ id: i.id, name: i.name, location: i.location, quantity: i.quantity, unit: i.unit })), funds: books.fundBalances({ to }), cash: books.accounts().filter(a => a.role === 'bank').map(a => ({ code: a.code, name: a.name, balance: (books.balances({ to }).get(a.id) || 0) / 100 })),
-        ar: books.aging('invoice', { to }), ap: books.aging('bill', { to }), recent: books.journal().slice(-8).reverse(),
-        compliance: ops.compliance().filter(c => c.active && c.next_due && c.days <= 45).slice(0, 10), waste: ops.wasteSummary({ from, to }), legal: legal.upcoming(14) };
+        programs: books.programReport({ from, to, entity }).filter(p => p.status === 'active'), lowStock: org.items().filter(i => i.low && mine(i)).map(i => ({ id: i.id, name: i.name, location: i.location, quantity: i.quantity, unit: i.unit })), funds: books.fundBalances({ to, entity }), cash: (bal => books.accounts().filter(a => a.role === 'bank').map(a => ({ code: a.code, name: a.name, balance: (bal.get(a.id) || 0) / 100 })))(books.balances({ to, entity })),
+        ar: books.aging('invoice', { to, entity }), ap: books.aging('bill', { to, entity }), recent: books.journal().filter(j => !entity || j.lines.some(l => l.entity === entity)).slice(-8).reverse(),
+        compliance: ops.compliance().filter(c => c.active && c.next_due && c.days <= 45 && mine(c)).slice(0, 10), waste: ops.wasteSummary({ from, to, entity }), legal: legal.upcoming(14) };
     }
   }
   throw new BookError('Unknown report.');
@@ -435,7 +437,7 @@ route('POST', '/api/reports/save', (b) => {
 });
 
 // ---------- kitchen waste log ----------
-route('GET', '/api/waste', (b, p, q) => ({ entries: ops.waste(), summary: ops.wasteSummary({ from: q.get('from') || undefined, to: q.get('to') || undefined }), reasons: WASTE_REASONS }));
+route('GET', '/api/waste', (b, p, q) => ({ entries: ops.waste(), summary: ops.wasteSummary({ from: q.get('from') || undefined, to: q.get('to') || undefined, entity: q.get('entity') || undefined }), reasons: WASTE_REASONS }));
 route('POST', '/api/waste', (b) => ops.saveWaste(b, b.originalId));
 route('POST', '/api/waste/:id/void', (b, p) => ops.voidWaste(decodeURIComponent(p.id)));
 route('DELETE', '/api/waste/:id', (b, p) => { ops.deleteWaste(decodeURIComponent(p.id)); return { ok: true }; });
@@ -585,6 +587,10 @@ route('DELETE', '/api/payroll/runs/:id', (b, p) => { ops.deleteRun(decodeURIComp
 route('GET', '/api/payroll/summary', (b, p, q) => ops.payrollSummary(q.get('year') || today().slice(0, 4), q.get('entity') || undefined));
 
 // ---------- tax filings ----------
+const { Refunds } = require('./lib/refunds');
+const refunds = new Refunds(store, books);
+route('GET', '/api/refunds', (b, p, q) => refunds.get(q.get('year') || String(Number(today().slice(0, 4)) - 1), q.get('entity') || 'main'));
+route('POST', '/api/refunds', (b) => refunds.save(b));
 route('GET', '/api/tax', () => ({ forms: Object.entries(TAX_FORMS).map(([k, f]) => ({ form: k, title: f.title, year: f.year, lines: f.lines.length })), filings: ops.filings() }));
 route('GET', '/api/tax/:form', (b, p, q) => ops.taxWorksheet(decodeURIComponent(p.form), q.get('year') || today().slice(0, 4), q.get('entity') || undefined));
 route('POST', '/api/tax/line', (b) => ops.setTaxLine(b.form, b.account, b.line));
@@ -601,7 +607,7 @@ route('POST', '/api/compliance', (b) => ops.saveCompliance(b, b.originalId));
 route('POST', '/api/compliance/:id/done', (b, p) => ops.completeCompliance(decodeURIComponent(p.id), b.date, b.undo));
 route('DELETE', '/api/compliance/:id', (b, p) => { ops.deleteCompliance(decodeURIComponent(p.id)); return { ok: true }; });
 
-route('GET', '/api/kit', () => ({ folders: kit.folders(), documents: kit.documents() }));
+route('GET', '/api/kit', () => ({ folders: kit.folders(), documents: kit.documents(), roots: kit.roots().map(r => ({ id: r.id, label: r.label, type: r.type || '', folders: (r.kit && r.kit.folders || []).filter(f => !f.includes('/')) })) }));
 route('POST', '/api/kit/folders', (b) => { kit.addFolder(b.name, b.parent); return { folders: kit.folders() }; });
 route('POST', '/api/kit/folders/rename', (b) => { kit.renameFolder(b.folder, b.name); return { folders: kit.folders() }; });
 route('POST', '/api/kit/folders/delete', (b) => { kit.deleteFolder(b.folder); return { folders: kit.folders() }; });

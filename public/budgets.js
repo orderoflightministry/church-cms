@@ -4,7 +4,7 @@
 let budTab = 'report';
 views.budgets = async () => {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
-  const year = q.get('year') || S.today.slice(0, 4), entity = q.get('entity') || 'main';
+  const year = q.get('year') || S.today.slice(0, 4), entity = q.get('entity') || WS();
   const d = await get(`/api/budgets?year=${year}&entity=${encodeURIComponent(entity)}`);
   const go = (y, e) => { location.hash = `#/budgets?year=${y}&entity=${encodeURIComponent(e)}`; };
   window.budGo = go;

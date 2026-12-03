@@ -41,7 +41,7 @@ async function editMatter(id) {
       <label class="fit">Status<select name="status">${['open', 'pending', 'closed'].map(x => `<option ${x === m.status ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
     <div class="row"><label>Client<select name="client">${personOptions(m.client, 'No client')}</select></label>${f('responsible', 'Responsible person')}${f('rate', 'Hourly rate', 'number', 'step="0.01" min="0"')}</div>
     <div class="row">${f('court', 'Court or tribunal')}${f('case_number', 'Case or docket number')}${f('opened', 'Opened', 'date')}${m.status === 'closed' ? f('closed', 'Closed', 'date') : ''}</div>
-    ${hasEntities() ? `<label>Handled by<select name="entity">${entityOptions(m.entity || 'main')}</select></label>` : ''}
+    ${hasEntities() ? `<label>Handled by<select name="entity">${entityOptions(m.entity || WS())}</select></label>` : ''}
     <label>Description<textarea name="description">${esc(m.description)}</textarea></label>
     <h2>Parties</h2><table class="lines"><thead><tr><th>Role</th><th>Person or organization</th><th>Or name</th><th></th></tr></thead><tbody id="mparties">${(m.parties.length ? m.parties : [{}]).map(partyRow).join('')}</tbody></table>
     <button class="small" type="button" onclick="$('#mparties').insertAdjacentHTML('beforeend', partyRow())">Add party</button>

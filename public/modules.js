@@ -150,7 +150,7 @@ async function editBatch(id) {
   modal(`<h1>${id ? 'Edit ' + esc(id) : 'Enter giving'}</h1><form id="gbf"><div class="row">
     <label class="fit">Deposit date<input type="date" name="date" value="${esc(g.date)}" required></label>
     <label>Deposited to<select name="deposit_account">${banks.map(a => `<option value="${esc(a.id)}" ${a.id === g.deposit_account ? 'selected' : ''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</select></label>
-    ${hasEntities() ? `<label>Received by<select name="entity">${entityOptions(g.entity || 'main')}</select></label>` : ''}
+    ${hasEntities() ? `<label>Received by<select name="entity">${entityOptions(g.entity || WS())}</select></label>` : ''}
     <label>Memo<input name="memo" value="${esc(g.memo)}" placeholder="e.g. Sunday 10/5 services"></label></div>
     <table class="lines"><thead><tr><th>Donor</th><th>Envelope</th><th>Fund</th><th>Program</th><th>Method</th><th>Check no.</th><th class="n">Amount</th><th>Deductible</th><th></th></tr></thead>
     <tbody id="gifts">${g.gifts.map(giftRow).join('')}</tbody>
@@ -236,7 +236,7 @@ views.programs = async () => {
 };
 
 function editProgram(id) {
-  const p = S.programs.find(x => x.id === id) || { kind: 'ministry', status: 'active', entity: 'main' };
+  const p = S.programs.find(x => x.id === id) || { kind: 'ministry', status: 'active', entity: WS() };
   modal(`<h1>${id ? esc(p.name) : 'Add ministry, mission, project or enterprise'}</h1><form id="prf">
     <div class="row"><label>Name<input name="name" value="${esc(p.name)}" required></label>
       <label>Type<select name="kind">${Object.entries(PROGRAM_KINDS).map(([k, l]) => `<option value="${k}" ${k === p.kind ? 'selected' : ''}>${l.replace(/s( \(.*)?$/, '')}</option>`).join('')}</select></label>
@@ -280,13 +280,19 @@ let showPastOfficers = false;
 views.officers = async () => {
   const all = await get('/api/officers');
   const rows = all.filter(o => showPastOfficers || o.current);
-  const ents = ['main', ...S.entities.map(e => e.id)].filter(e => e === 'main' || rows.some(o => o.entity === e));
+  const ents = [WS()];
   main(`<h1>Officers and Directors<span class="grow"></span><button onclick="showPastOfficers=!showPastOfficers;render()">${showPastOfficers ? 'Current only' : 'Show past terms'}</button><button onclick="window.print()">Print</button><button onclick="location.hash='#/tasks'">Officer Tasks</button><button class="primary" onclick="editOfficer()">Add</button></h1>
     ${ents.map(e => { const r = rows.filter(o => o.entity === e); return `<h2>${esc(entityName(e))} <button class="small no-print" onclick="rosterToKit('${esc(e)}')">Save roster to corporate kit</button></h2>
-      ${r.length ? `<table><tr><th>Body</th><th>Office</th><th>Name</th><th>Member ID</th><th>Email</th><th>Phone</th><th>Term</th><th>Elected or appointed by</th></tr>${r.map(o => `<tr class="click ${o.current ? '' : 'void'}" onclick='editOfficer(${JSON.stringify(o.id)})'><td>${esc(o.body)}</td><td>${esc(o.title)}</td><td class="who">${avatar(o.photo_shown, o.display, 32)}${o.person ? `<a href="#/person/${encodeURIComponent(o.person)}" onclick="event.stopPropagation()">${esc(o.display)}</a>` : esc(o.display)}</td><td>${esc(o.member_id_shown)}</td><td>${mailLink(o.email_shown)}</td><td>${telLink(o.phone_shown)}</td><td>${esc(o.term_start)} – ${esc(o.term_end || 'present')}</td><td>${esc(o.resolution)}</td></tr>`).join('')}</table>` : '<p class="muted">No one recorded.</p>'}`; }).join('')}`);
+      ${r.length ? `<div class="cards people">${r.map(o => `<div class="card profile click ${o.current ? '' : 'void'}" onclick='editOfficer(${JSON.stringify(o.id)})'>
+        <div class="profile-top">${avatar(o.photo_shown, o.display, 56)}<div><div class="name">${esc(o.title)}</div>
+          <div>${o.person ? `<a href="#/person/${encodeURIComponent(o.person)}" onclick="event.stopPropagation()">${esc(o.display)}</a>` : esc(o.display)}</div></div></div>
+        <div class="muted small">${[o.body, o.member_id_shown].filter(Boolean).map(esc).join(' · ')}</div>
+        ${o.email_shown || o.phone_shown ? `<div class="small" onclick="event.stopPropagation()">${[mailLink(o.email_shown), telLink(o.phone_shown)].filter(Boolean).join(' · ')}</div>` : ''}
+        <div class="muted small">${esc(o.term_start)} to ${esc(o.term_end || 'present')}${o.resolution ? ' · ' + esc(o.resolution) : ''}</div>
+      </div>`).join('')}</div>` : '<p class="muted">No one recorded.</p>'}`; }).join('')}`);
 };
 async function editOfficer(id) {
-  const o = id ? (await get('/api/officers')).find(x => x.id === id) : { body: chipList('officer_bodies')[0] || 'Board of Directors', entity: 'main', term_start: S.today };
+  const o = id ? (await get('/api/officers')).find(x => x.id === id) : { body: chipList('officer_bodies')[0] || 'Board of Directors', entity: WS(), term_start: S.today };
   modal(`<h1>${id ? esc(o.title + ': ' + o.display) : 'Add officer, director or leader'}</h1><form id="of">
     <div class="row"><label>Person<select name="person">${personOptions(o.person, 'Not in People (type a name)')}</select></label><label>…or name<input name="name" value="${esc(o.person ? '' : o.name)}"></label></div>
     ${imageField('photo', o.photo, 'Headshot')}
@@ -307,12 +313,16 @@ async function rosterToKit(entity) { const r = await act(() => post('/api/office
 // ---------- sub-corporations ----------
 views.entities = async () => {
   const yr = S.today.slice(0, 4);
-  const a = await get(`/api/reports/activities?from=${yr}-01-01&to=${S.today}`);
+  // Pressing issues: compliance items past due and bills past their due date, by entity.
+  const [comp, bills] = await Promise.all([get('/api/compliance'), get('/api/bills')]);
+  const issues = id => [
+    ...comp.filter(c => c.active && (c.entity || 'main') === id && c.overdue && c.overdue.length).map(c => `Overdue: ${c.title} (due ${c.overdue[0]})`),
+    ...bills.filter(b => (b.entity || 'main') === id && ['open', 'partial'].includes(b.status) && b.due_date && b.due_date < S.today).map(b => `Bill ${b.id} past due since ${b.due_date}`),
+  ];
+  const card = (id, name, logo, href, title) => { const w = issues(id); return `<a class="card ent" href="${href}" title="${esc(title)}">${avatar(logoPath(logo), name, 56)}<span class="name">${esc(name)}</span>${w.length ? `<span class="warn-dot" title="${esc(w.join('; '))}">&#9888;</span>` : ''}</a>`; };
   main(`<h1>Sub-Corporations<span class="grow"></span><button class="primary" onclick="editEntity()">Add sub-corporation</button></h1>
     <p class="muted">Each sub-corporation (an LLC, auxiliary, school, farm or DBA) keeps its own balanced books inside the same ledger. Choose it on journal lines, giving, invoices and bills, then run any report for one entity or consolidated. Transactions between entities use the Due From (1300) and Due To (2400) accounts. Each one also gets its own corporate kit folder.</p>
-    <table><tr><th>Name</th><th>Legal name</th><th>Type</th><th>EIN</th><th>State</th><th>Email</th><th>Phone</th><th>Parent</th><th class="n">Net ${yr}</th></tr>
-    <tr><td class="who">${avatar(logoPath(S.settings.logo), S.settings.name, 32)}<strong>${esc(S.settings.name)}</strong></td><td>${esc(S.settings.legal_name)}</td><td class="muted">Parent organization</td><td>${esc(S.settings.ein)}</td><td></td><td>${mailLink(S.settings.email)}</td><td>${telLink(S.settings.phone)}</td><td></td><td class="n">${money((a.byEntity.find(x => x.id === 'main') || {}).change)}</td></tr>
-    ${S.entities.map(e => `<tr class="click ${e.active ? '' : 'void'}" onclick="location.hash='#/entity/${encodeURIComponent(e.id)}'"><td class="who">${avatar(logoPath(e.logo), e.name, 32)}${esc(e.name)}</td><td>${esc(e.legal_name)}</td><td>${esc(e.kind)}</td><td>${esc(e.ein)}</td><td>${esc(e.state)}</td><td>${mailLink(e.email)}</td><td>${telLink(e.phone)}</td><td>${esc(entityName(e.parent))}</td><td class="n">${money((a.byEntity.find(x => x.id === e.id) || {}).change)}</td></tr>`).join('')}</table>
+    <div class="cards ents">${card('main', S.settings.name, S.settings.logo, '#/settings', 'Edit in Settings, Organization')}${S.entities.map(e => card(e.id, e.name, e.logo, '#/entity/' + encodeURIComponent(e.id), e.legal_name || e.name)).join('')}</div>
     ${S.entities.length ? `<div class="actions"><a class="btn" href="#/reports/balance-sheet">Balance sheets</a><a class="btn" href="#/reports/activities">Activities by entity</a><a class="btn" href="#/kit/${S.config.layout === 'numbered' ? '' : 'Sub-Corporations'}">Their corporate kits</a></div>` : ''}`);
 };
 // A sub-corporation's own page: its details, its inventory (the farm's stock lives here) and links to its books and kit.
@@ -458,4 +468,5 @@ function itemHistory(id) {
     <div class="actions"><button onclick="closeModal()">Close</button></div>`);
 }
 
-refresh().then(render).catch(e => main(`<div class="panel bad">Could not reach the app server: ${esc(e.message)}</div>`));
+// Start once every script on the page has loaded, so no screen is drawn before its code is there.
+window.addEventListener('DOMContentLoaded', () => refresh().then(render).catch(e => main(`<div class="panel bad">Could not reach the app server: ${esc(e.message)}</div>`)));
