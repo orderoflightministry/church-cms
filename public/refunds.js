@@ -1,28 +1,43 @@
 // ---------- Refund Claims (Tax Filings) ----------
-// Adapted from the TRCF page at redressright.me/TRCF.html. Forms 4466, 1120-X and 1139 are laid out line for line
-// as printed (Rev. December 2025), filled from the books of the organization being worked in. Rules the TRCF page
-// stated that have since changed are given in their current form, with the source, on the Code reference tab.
+// Her TRCF page (public/trcf.html, trcf.js, trcf.css) first, as on redressright.me/TRCF.html. Underneath, Forms 4466,
+// 1120-X and 1139 line for line as printed (Rev. December 2025), filled from the books of the organization worked in.
 let refState = { year: '', entity: '', tab: '4466' };
-const REF_TABS = [['4466', 'Form 4466'], ['1120x', 'Form 1120-X'], ['1139', 'Form 1139'], ['checklist', 'Documentation'], ['reference', 'Code reference']];
+const REF_TABS = [['4466', 'Form 4466'], ['1120x', 'Form 1120-X'], ['1139', 'Form 1139']];
+let trcfHtml = null;
 
 views.refunds = async (tab) => {
-  if (tab) refState.tab = tab;
+  if (tab && REF_TABS.some(([k]) => k === tab)) refState.tab = tab;
   refState.year ||= String(Number(yearNow()) - 1);
   refState.entity = WS();
-  const d = await get(`/api/refunds?year=${refState.year}&entity=${encodeURIComponent(refState.entity)}`);
+  const [d, page] = await Promise.all([get(`/api/refunds?year=${refState.year}&entity=${encodeURIComponent(refState.entity)}`), trcfHtml || fetch('/trcf.html').then(r => r.text())]);
+  trcfHtml = page;
   window.__ref = d;
-  const E = d.entries, prof = entityProfile(refState.entity);
+  const E = d.entries;
   main(`<h1>Tax Filings<span class="grow"></span><button onclick="window.print()">Print</button></h1>
     <div class="tabs no-print"><a href="#/tax">Filing forms</a><a href="#/refunds" class="on">Refund Claims</a></div>
     <div class="panel row no-print"><label class="fit">Tax year<select id="rty">${yearOptions(refState.year)}</select></label>
-      <div class="fit muted" style="align-self:flex-end;margin-bottom:12px">${esc(prof.legal_name || prof.name)}${prof.ein ? ' · EIN ' + esc(prof.ein) : ''}. Figures marked <span class="pill">books</span> come from the ledger for this year; type over any of them.</div>
+      <button style="flex:0 0 auto;align-self:flex-end;margin-bottom:10px" onclick="trcfFillFromBooks()">Fill from the books</button>
       <span class="grow"></span><button class="primary" style="flex:0 0 auto;align-self:flex-end;margin-bottom:10px" onclick="saveRefunds()">Save worksheet</button></div>
-    <div class="tabs no-print">${REF_TABS.map(([k, l]) => `<a href="#/refunds/${k}" class="${refState.tab === k ? 'on' : ''}">${l}</a>`).join('')}</div>
-    <div id="refbody" class="keep-table"></div>`);
+    <div id="trcf" class="keep-table">${page}</div>
+    <details id="refws" ${refState.wsOpen ? 'open' : ''}><summary><h2 style="display:inline">Every IRS line (Forms 4466, 1120-X, 1139)</h2></summary>
+    <div class="tabs no-print" style="margin-top:10px">${REF_TABS.map(([k, l]) => `<a href="javascript:void 0" data-t="${k}" class="${refState.tab === k ? 'on' : ''}">${l}</a>`).join('')}</div>
+    <div id="refbody" class="keep-table"></div></details>`);
   $('#rty').onchange = e => { refState.year = e.target.value; render(); };
+  $('#refws').addEventListener('toggle', () => { refState.wsOpen = $('#refws').open; });
   const draw = () => { $('#refbody').innerHTML = REF_DRAW[refState.tab](d, E); bindRef(d, E, draw); };
+  $('#refws').querySelectorAll('[data-t]').forEach(a => a.onclick = () => { refState.tab = a.dataset.t; $('#refws').querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === a)); draw(); });
   draw();
+  if (typeof trcfInit === 'function') trcfInit();
 };
+
+// Her calculator's fields, filled with the ledger's figures for the year and organization.
+function trcfFillFromBooks() {
+  const d = window.__ref; if (!d) return;
+  const put = (id, v) => { const i = document.getElementById(id); if (i && v !== undefined) { i.value = Math.round(v * 100) / 100; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); } };
+  put('currentYearIncome', d.books.income); put('totalDeductions', d.books.deductions); put('badDebtAmount', d.books.bad_debts); put('estimatedTaxPaid', d.books.estimated_tax);
+  put('priorYear1Income', (d.prior[0] || {}).taxable); put('priorYear2Income', (d.prior[1] || {}).taxable);
+  toast('Filled from the books');
+}
 
 // One amount cell: an input holding the typed figure, or the default from the books (shown as placeholder value).
 const refNum = (E, key, dflt) => { const v = E[key]; return v === undefined || v === '' ? (dflt ?? 0) : Number(v) || 0; };
@@ -38,7 +53,7 @@ async function saveRefunds() {
   const d = window.__ref;
   await act(() => post('/api/refunds', { year: d.year, entity: d.entity, entries: d.entries, checks: d.checks }), 'Saved to Tax Filings in the vault');
 }
-const refHead = (form, title, rev, note) => `<div class="panel"><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><strong style="font-size:18px">Form ${form}</strong><span>${title}</span><span class="muted">(Rev. ${rev})</span></div>${note ? `<p class="muted" style="margin:8px 0 0">${note}</p>` : ''}</div>`;
+const refHead = (form, title, rev) => `<div class="panel"><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><strong style="font-size:18px">Form ${form}</strong><span>${title}</span><span class="muted">(Rev. ${rev})</span></div></div>`;
 
 const REF_DRAW = {
   '4466': (d, E) => {
@@ -48,8 +63,7 @@ const REF_DRAW = {
     const l3 = l1 + l2, l4 = refNum(E, '4466.4', Math.max(0, d.books.taxable) * d.rate), l6 = refNum(E, '4466.5a') + refNum(E, '4466.5b');
     const l7 = l4 - l6, l8 = l3 - l7, ok = l8 >= 0.1 * l7 && l8 >= 500;
     const row = (n, cap, cell) => `<tr><td class="ln">${n}</td><td>${cap}</td><td class="n">${cell}</td></tr>`;
-    return refHead('4466', 'Corporation Application for Quick Refund of Overpayment of Estimated Tax', 'December 2025',
-      'Filed "after the end of the corporation\'s tax year, and no later than the due date for filing the corporation\'s tax return (not including extensions)", and before the return itself. The IRS acts on it within 45 days. (Instructions for Form 4466, 12/2025.)')
+    return refHead('4466', 'Corporation Application for Quick Refund of Overpayment of Estimated Tax', 'December 2025')
       + `<table class="irs"><tr><th></th><th></th><th class="n">Amount</th></tr>
       ${row('1', 'Estimated income tax paid during the tax year', refIn(E, '4466.1', depTotal || d.books.estimated_tax, !depTotal))}
       ${row('2', 'Overpayment of income tax from prior year credited to this year\'s estimated tax', refIn(E, '4466.2'))}
@@ -60,11 +74,10 @@ const REF_DRAW = {
       ${row('6', 'Total. Add lines 5a and 5b', refOut(l6))}
       ${row('7', 'Expected income tax liability for the tax year. Subtract line 6 from line 4', refOut(l7))}
       ${row('8a', '<strong>Overpayment of estimated tax.</strong> Subtract line 7 from line 3. If this amount is at least 10% of line 7 <strong>and</strong> at least $500, the corporation is eligible for a quick refund. Otherwise, do not file this form.', refOut(l8))}
-      <tr><td></td><td colspan="2" class="${ok ? 'good' : 'warn'}">${ok ? 'Eligible: line 8a is at least 10% of line 7 and at least $500.' : 'Not eligible on these figures: line 8a must be at least 10% of line 7 and at least $500.'}</td></tr>
       ${row('b', 'Routing number', refTx(E, '4466.8b'))}${row('c', 'Type: Checking or Savings', refTx(E, '4466.8c', 'Checking'))}${row('d', 'Account number', refTx(E, '4466.8d'))}</table>
       <h2>Record of Estimated Tax Deposits</h2><table class="irs"><tr><th>Date of deposit</th><th class="n">Amount</th></tr>
       ${[0, 1, 2, 3, 4, 5].map(i => `<tr><td>${refTx(E, `4466.dep${i}.date`, 'YYYY-MM-DD')}</td><td class="n">${refIn(E, `4466.dep${i}.amt`)}</td></tr>`).join('')}
-      <tr><td class="muted">Total of deposits (used for line 1 when entered)</td><td class="n">${refOut(depTotal)}</td></tr></table>`;
+      <tr><td class="muted">Total</td><td class="n">${refOut(depTotal)}</td></tr></table>`;
   },
 
   '1120x': (d, E) => {
@@ -80,8 +93,7 @@ const REF_DRAW = {
     const three = (n, cap, r, k, books) => `<tr><td class="ln">${n}</td><td>${cap}</td>
       <td class="n">${k ? refIn(E, `X.${k}.a`, r.a, books) : refOut(r.a)}</td><td class="n">${k ? refIn(E, `X.${k}.b`) : refOut(r.b)}</td><td class="n">${refOut(r.c)}</td></tr>`;
     const one = (n, cap, cell) => `<tr><td class="ln">${n}</td><td colspan="3">${cap}</td><td class="n">${cell}</td></tr>`;
-    return refHead('1120-X', 'Amended U.S. Corporation Income Tax Return', 'December 2025',
-      '"Generally, Form 1120-X must be filed within 3 years after the date the corporation filed its original return or within 2 years after the date the corporation paid the tax (if filing a claim for a refund), whichever is later." A claim based on a carryback is measured from the due date (including extensions) of the return for the year of the loss or credit. (Instructions for Form 1120-X, 12/2025.)')
+    return refHead('1120-X', 'Amended U.S. Corporation Income Tax Return', 'December 2025')
       + `<table class="irs"><tr><th></th><th><strong>Part I</strong> Income and Deductions</th><th class="n">(a) As originally reported or as previously adjusted</th><th class="n">(b) Net change, increase or (decrease), explain in Part II</th><th class="n">(c) Correct amount</th></tr>
       ${three('1', 'Total income', L1, 1, true)}${three('2', 'Total deductions', L2, 2, true)}${three('3', 'Taxable income. Subtract line 2 from line 1', L3)}
       <tr><td class="ln">4</td><td>Total tax</td><td class="n">${refIn(E, 'X.4.a', Math.max(0, L3.a) * d.rate)}</td><td class="n">${refOut(L4.b)}</td><td class="n">${refIn(E, 'X.4.c', Math.max(0, L3.c) * d.rate)}</td></tr>
@@ -103,8 +115,6 @@ const REF_DRAW = {
 
   '1139': (d, E) => {
     const y = Number(d.year), nol = Math.max(0, -d.books.taxable);
-    const span = y <= 2017 ? 'Losses from tax years before 2018 carry back 2 years and forward 20.' : y <= 2020 ? 'Losses arising in tax years beginning in 2018, 2019 or 2020 may be carried back 5 years (IRC §172(b)(1)(D)).'
-      : 'For losses incurred in tax years beginning after December 31, 2020, "only farming losses ... and losses of an insurance company, other than a life insurance company ... can be carried back. The carryback for these losses is 2 years." Other losses carry forward to each later year, limited to 80% of taxable income (IRC §172(a)(2), §172(b)(1)(A); Instructions for Form 1139).';
     // Carryback years, earliest first: 2 for most losses (farming and non-life insurance after 2020), up to 5 for 2018 to 2020 (three shown, as on the form).
     const n = y >= 2018 && y <= 2020 ? 3 : 2;
     const pairs = d.prior.slice(0, n).reverse().map((py, i) => ({ i, year: py.year, tx: py.taxable || 0 }));
@@ -128,12 +138,9 @@ const REF_DRAW = {
       [20, 'General business credit (see instructions)', 'ab'], [21, 'Other credits (see instructions)', 'ab'], [22, 'Total credits. Add lines 20 and 21'], [23, 'Subtract line 22 from line 19'],
       [24, 'Personal holding company tax (Sch. PH (Form 1120))', 'ab'], [25, 'Other taxes (see instructions)', 'ab'], [26, 'Total tax liability. Add lines 23 through 25'],
       [27, 'Enter amount from "After carryback" column on line 26 for each year'], [28, '<strong>Decrease in tax.</strong> Subtract line 27 from line 26']];
-    const total28 = cols.reduce((t, c) => t + Math.max(0, c.B[28]), 0);
     const yn = (k, q) => `<tr><td class="ln">${k}</td><td>${q}</td><td>${refTx(E, '1139.' + k, 'Yes / No')}</td></tr>`;
-    return refHead('1139', 'Corporation Application for Tentative Refund', 'December 2025',
-      '"Generally, the corporation must file Form 1139 within 12 months of the end of the tax year in which an NOL, net capital loss, unused credit, or claim of right adjustment arose." Do not file with the corporation\'s income tax return; file separately. (Instructions for Form 1139.)')
-      + `<div class="panel warn">${esc(span)}</div>
-      <table class="irs"><tr><td class="ln">1</td><td colspan="2">Reason(s) for filing. See instructions, attach computation.</td></tr>
+    return refHead('1139', 'Corporation Application for Tentative Refund', 'December 2025')
+      + `      <table class="irs"><tr><td class="ln">1</td><td colspan="2">Reason(s) for filing. See instructions, attach computation.</td></tr>
       <tr><td class="ln">a</td><td>Net operating loss (NOL)</td><td class="n">${refIn(E, '1139.1a', nol, true)}</td></tr>
       <tr><td class="ln">b</td><td>Net capital loss</td><td class="n">${refIn(E, '1139.1b')}</td></tr><tr><td class="ln">c</td><td>Unused general business credit</td><td class="n">${refIn(E, '1139.1c')}</td></tr><tr><td class="ln">d</td><td>Other</td><td class="n">${refIn(E, '1139.1d')}</td></tr>
       <tr><td class="ln">2</td><td colspan="2">Return for year of loss, unused credit, or overpayment under section 1341(b)(1).</td></tr>
@@ -147,52 +154,11 @@ const REF_DRAW = {
       <table class="irs"><tr><th></th><th></th>${cols.map(c => `<th colspan="2" class="n">${ord(Number(d.year) - Number(c.p.year))} preceding tax year ended ${esc(c.p.year)}</th>`).join('')}</tr>
       <tr><th></th><th></th>${cols.map((c, i) => `<th class="n">(${'ace'[i]}) Before carryback</th><th class="n">(${'bdf'[i]}) After carryback</th>`).join('')}</tr>
       ${LINES.map(([n, cap, inp = '']) => `<tr><td class="ln">${n}</td><td>${cap}</td>${cols.map(c => cell(c, 'a', n, inp.includes('a') && n !== 12 && n !== 14) + cell(c, 'b', n, inp.includes('b') && n !== 11, n === 16 ? c.A[16] : undefined)).join('')}</tr>`).join('')}
-      <tr><td></td><td colspan="${1 + cols.length * 2}" class="muted">Total decrease in tax (line 28, all years): <strong>${money(total28)}</strong>. NOL not absorbed by these years: ${money(Math.max(0, left))}.</td></tr></table>
+</table>
       <table class="irs"><tr><td class="ln">29</td><td>Overpayment of tax due to a claim of right adjustment under section 1341(b)(1) (attach computation)</td><td class="n">${refIn(E, '1139.29')}</td></tr>
       <tr><td class="ln">30</td><td colspan="2">Complete the direct deposit information for any refund from line(s) 28 and/or line 29.</td></tr>
       <tr><td class="ln">a</td><td>Routing number</td><td>${refTx(E, '1139.30a')}</td></tr><tr><td class="ln">b</td><td>Type: Checking or Savings</td><td>${refTx(E, '1139.30b', 'Checking')}</td></tr><tr><td class="ln">c</td><td>Account number</td><td>${refTx(E, '1139.30c')}</td></tr></table>`;
   },
 
-  checklist: (d) => {
-    const L = [['Required Documentation Checklist (bad debt)', ['Arbitration Award or Court Judgment', 'Collection Efforts Documentation (letters, emails, calls)', 'Board Resolution or Management Approval', 'Bad Debt Calculation Workpapers', 'Estimated Tax Payment Confirmations (1120-W, EFTPS)', 'General Ledger showing bad debt entry', 'Written bad debt accounting policy']],
-      ['Form 4466 attachments', ['Copy of estimated tax payment vouchers (Form 1120-W)', 'EFTPS payment confirmations', 'Bad debt calculation worksheet', 'Supporting documentation for bad debt claim']],
-      ['Financial Instrument Documentation Checklist', ['Original Purchase/Investment Documentation', 'Board Resolution Authorizing Investment', 'Current Fair Market Value Appraisal', 'Business Purpose Memorandum', 'Accounting Entries and General Ledger', 'Legal Analysis of Instrument Terms', 'Tax Elections and Compliance Documentation', 'Regulatory Compliance Documentation']],
-      ['Interest Refund Documentation Checklist', ['Original Interest/Loan Agreements', 'Interest Calculation Worksheets', 'Payment Records and Schedules', 'Tax Elections and Method Changes', 'IRC §163(j) Limitation Calculations', 'OID Computation Schedules', 'Market Discount Election Documentation', 'Bond Premium Amortization Election', 'Interest Capitalization Records', 'Applicable Federal Rate Documentation', 'Prior Year Tax Return Copies', 'Interest Carryforward Schedules', 'Comprehensive Audit Defense File']],
-      ['Information Return Documentation Checklist', ['Original Information Returns Filed', 'Corrected Information Returns (Red Copy)', 'Payee Statements (Copy B/C)', 'Contractor/Service Agreements', 'Payment Records and Invoices', 'Bank Records and Cancelled Checks', 'General Ledger Entries', 'Backup Withholding Documentation', 'Partnership Agreement', 'Schedule K-1 Documentation', 'Partnership Basis Calculations', 'Distribution Records', 'IRS Penalty Notices', 'Penalty Abatement Requests', 'Worker Classification Determination', 'IRS Correction Correspondence']]];
-    return `<div class="cards">${L.map(([h, items], gi) => `<div class="card"><span class="name">${esc(h)}</span>${items.map((it, ii) => `<label style="color:var(--text);margin:2px 0"><input type="checkbox" class="refchk" data-k="chk.${gi}.${ii}" ${d.checks[`chk.${gi}.${ii}`] ? 'checked' : ''} style="width:auto;margin-right:6px">${esc(it)}</label>`).join('')}</div>`).join('')}</div>
-      <p class="muted">Ticks are saved with the worksheet. Checklists as on the TRCF page.</p>`;
-  },
-
-  reference: () => `<table class="irs ref"><tr><th>TRCF page</th><th>Status</th><th>Current rule</th><th>Source</th></tr>
-    ${REF_RULES.map(([topic, page, st, rule, src]) => `<tr><td><strong>${esc(topic)}</strong><div class="muted">${esc(page)}</div></td><td><span class="pill ${st === 'Confirmed' ? 'paid' : st === 'Corrected' ? 'partial' : 'draft'}">${st}</span></td><td>${esc(rule)}</td><td>${src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('<br>')}</td></tr>`).join('')}</table>`,
 };
 
-const LII = s => `https://www.law.cornell.edu/uscode/text/26/${s}`;
-const REF_RULES = [
-  ['Corporate tax rate', '2024 schedule of graduated rates, 15% to 39%', 'Corrected', 'A flat 21 percent of taxable income for tax years beginning after 2017. The graduated table applied to years before 2018.', [['IRC §11(b)', LII(11)]]],
-  ['NOL carryback and carryforward', '2 years back, 20 years forward', 'Corrected', 'Losses from tax years beginning after 2020 carry back only if farming losses or non-life insurance company losses (2 years). Other losses carry forward to each later year; the deduction is limited to 80% of taxable income. Losses arising in 2018 to 2020 could be carried back 5 years.', [['IRC §172', LII(172)], ['Instructions for Form 1139', 'https://www.irs.gov/instructions/i1139']]],
-  ['Form 4466 deadline', 'March 15, no extensions', 'Corrected', 'After the end of the tax year and no later than the return\'s due date, not including extensions; before the return is filed. Overpayment must be at least 10% of expected liability and at least $500. Mailed to the Internal Revenue Service Center, Ogden, UT 84201.', [['Instructions for Form 4466 (12/2025)', 'https://www.irs.gov/instructions/i4466']]],
-  ['Form 1120-X time limit', '3 years from original due date', 'Corrected', 'Within 3 years after the original return was filed, or 2 years after the tax was paid, whichever is later. A return filed early is treated as filed on the due date. Carryback claims: 3 years after the due date (including extensions) of the loss year.', [['Instructions for Form 1120-X (12/2025)', 'https://www.irs.gov/instructions/i1120x']]],
-  ['Form 1139 deadline', 'Within 12 months after the end of the NOL year', 'Confirmed', 'Within 12 months of the end of the tax year in which the NOL, net capital loss, unused credit or claim of right adjustment arose.', [['Instructions for Form 1139', 'https://www.irs.gov/instructions/i1139']]],
-  ['Bad debts, IRC §166', 'Deduction for debts that become worthless', 'Confirmed', '"There shall be allowed as a deduction any debt which becomes worthless within the taxable year." Partial worthlessness is allowed at the Secretary\'s discretion. Nonbusiness bad debts are short-term capital losses.', [['IRC §166', LII(166)]]],
-  ['Losses, IRC §165', 'Realized loss recognition on instruments', 'Confirmed', 'Losses sustained and not compensated are deductible; capital losses only as allowed by §§1211 and 1212. A worthless security is treated as sold on the last day of the year.', [['IRC §165', LII(165)]]],
-  ['Mark-to-market, IRC §475', 'Trader election gives ordinary treatment', 'Confirmed', 'Dealers mark securities to market. A trader may elect under §475(f); the election gives ordinary gain or loss and binds later years unless revoked with consent.', [['IRC §475', LII(475)]]],
-  ['Hedging, IRC §1221(a)(7)', 'Business hedges get ordinary treatment', 'Confirmed', 'A hedging transaction is not a capital asset if "clearly identified as such before the close of the day on which it was acquired."', [['IRC §1221', LII(1221)]]],
-  ['Captive insurance, IRC §831', 'Captive investment losses are ordinary deductions', 'Corrected', 'A small insurance company may elect §831(b) (premium ceiling $2,200,000 before inflation adjustment). Micro-captive transactions are listed transactions (Treas. Reg. §1.6011-10) or transactions of interest (§1.6011-11) under rules effective January 14, 2025, with disclosure duties. The page\'s statement on investment losses was not verified.', [['IRC §831', LII(831)], ['Treas. Reg. §1.6011-10', 'https://www.law.cornell.edu/cfr/text/26/1.6011-10'], ['Treas. Reg. §1.6011-11', 'https://www.law.cornell.edu/cfr/text/26/1.6011-11']]],
-  ['ESOP guarantees', 'Guarantee payments are deductible compensation', 'Not verified', 'No support found. IRC §404(k) allows a deduction for certain dividends on employer securities, and §404(a)(9) for contributions applied to repay an ESOP loan. Neither mentions guarantee payments.', [['IRC §404', LII(404)]]],
-  ['Supply chain finance; reorganization instruments', 'Guarantee payments and platform losses are deductible; CVRs, earnouts, breakup fees', 'Not verified', 'Not checked against a Code section.', []],
-  ['Economic substance, IRC §7701(o)', 'Four-part list', 'Confirmed', 'Two-part test: the transaction changes the taxpayer\'s economic position in a meaningful way apart from federal income tax effects, and the taxpayer has a substantial purpose apart from those effects.', [['IRC §7701', LII(7701)]]],
-  ['Acquisitions to avoid tax, IRC §269', 'Anti-abuse rule', 'Confirmed', 'The Secretary may disallow a benefit where the principal purpose of acquiring control (50% of vote or value) is evasion or avoidance of federal income tax.', [['IRC §269', LII(269)]]],
-  ['Business interest, IRC §163(j)', '30% of ATI; small business exception $27 million', 'Corrected', 'Limit of 30% of adjusted taxable income confirmed. The small business test is the gross receipts test of §448(c): $25,000,000 three-year average, adjusted for inflation each year (current figure not verified). ATI is computed without depreciation, amortization or depletion deductions.', [['IRC §163', LII(163)], ['IRC §448', LII(448)]]],
-  ['OID de minimis, IRC §1273', '0.25% times years to maturity', 'Confirmed', 'OID is treated as zero if less than 1/4 of 1 percent of the stated redemption price times the number of complete years to maturity.', [['IRC §1273', LII(1273)]]],
-  ['Bond premium, IRC §171', 'Election to amortize', 'Confirmed', 'Applies only if the taxpayer elects; the election binds later years.', [['IRC §171', LII(171)]]],
-  ['Capitalized interest, IRC §263A(f)', 'Exception: production period 2 years or less and cost under $1 million', 'Corrected', 'Interest is capitalized only for property with a long useful life, an estimated production period over 2 years, or a production period over 1 year and cost over $1,000,000.', [['IRC §263A', LII('263A')]]],
-  ['Imputed interest, IRC §483', 'Deferred payment sales over $3,000', 'Corrected', 'Does not apply if it can be determined at the time of sale that the price cannot exceed $3,000; payments must be due more than 6 months after the sale, some more than 1 year after.', [['IRC §483', LII(483)]]],
-  ['Form 1099-NEC threshold', '$600 or more', 'Corrected', '$2,000 for payments made after December 31, 2025 (Pub. L. 119-21), adjusted for inflation after 2026. Due January 31 to the IRS and the recipient (confirmed).', [['IRC §6041', LII(6041)], ['Instructions for Forms 1099-MISC and 1099-NEC', 'https://www.irs.gov/instructions/i1099mec']]],
-  ['Backup withholding, IRC §3406', '24% rate; refund on Form 843', 'Corrected', 'The statute sets the rate as the fourth lowest rate under §1(c) (24% under current brackets). Form 843 as the refund vehicle was not verified.', [['IRC §3406', LII(3406)], ['About Form 843', 'https://www.irs.gov/forms-pubs/about-form-843']]],
-  ['Information return penalties, IRC §6721/§6722', '$50 to $570 per return (2024)', 'Corrected', 'Statutory base amounts are indexed for inflation. For returns due in 2025 the IRS instructions give $60, $130 and $340 per return, and at least $680 for intentional disregard (read from a summary of the page; 2026 figures not verified).', [['IRC §6721', LII(6721)], ['General Instructions for Certain Information Returns', 'https://www.irs.gov/instructions/i1099gi']]],
-  ['Electronic filing', 'Required for 250+ returns', 'Corrected', 'Required at 10 returns, counting all information returns together, for returns due on or after January 1, 2024.', [['General Instructions for Certain Information Returns', 'https://www.irs.gov/instructions/i1099gi']]],
-  ['Record retention', 'At least 4 years', 'Corrected', 'Keep copies at least 3 years from the due date; 4 years where backup withholding was imposed, and for Form 1099-C.', [['General Instructions for Certain Information Returns', 'https://www.irs.gov/instructions/i1099gi']]],
-  ['Partnership adjustments', 'IRC §§6221-6241; amended returns or AAR', 'Corrected', 'Adjustments are determined at the partnership level (§6221). A paper administrative adjustment request is made on Form 1065-X; an electronic one on Form 1065 with box G(5) checked and Form 8082.', [['IRC §6221', LII(6221)], ['Instructions for Form 1065', 'https://www.irs.gov/instructions/i1065']]],
-  ['Worker classification', 'Section 530 relief; VCSP; Form 8919', 'Confirmed', 'Form 8952 applies for the Voluntary Classification Settlement Program. Form 8919 is for a worker treated as a contractor to report uncollected Social Security and Medicare tax. Section 530 relief not verified.', [['About Form 8952', 'https://www.irs.gov/forms-pubs/about-form-8952'], ['About Form 8919', 'https://www.irs.gov/forms-pubs/about-form-8919']]],
-];
