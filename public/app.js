@@ -128,12 +128,12 @@ function chrome() {
   $('#brand').innerHTML = `<div><div class="app-name"><img class="wordmark" src="/assets/drma-wordmark.png" alt="DRMA" onerror="this.replaceWith('DRMA')"><sup>™</sup></div><div class="org-name">${esc(wsName() || '')}</div></div>${logo ? `<span class="org-logo">${logo}</span>` : ''}`;
   const cur = location.hash.slice(2).split(/[/?]/)[0] || 'dashboard';
   // The menu: a workspace picker, then each section as a dropdown that opens on a click and stays as you left it.
-  const ws = WS(), church = ws === 'main';
+  const ws = WS(), church = ws === 'main' && S.settings.org_type !== 'business';
   let open = {}; try { open = JSON.parse(localStorage.getItem('drma.navopen') || '{}'); } catch {}
   const groups = []; let g = { label: '', items: [] }; groups.push(g);
   for (const [k, l] of NAV) { if (k === 'sep') { g = { label: l, items: [] }; groups.push(g); } else if (church || !CHURCH_ONLY.has(k)) g.items.push([k, k === 'programs' && !church ? 'Projects' : l]); }
   const link = ([k, l]) => `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`;
-  const picker = (S.entities || []).length ? `<label class="ws">Working in<select id="wsel">${[['main', S.settings.name, 'Church'], ...S.entities.filter(e => e.active || e.id === ws).map(e => [e.id, e.name, e.kind || ''])].map(([id, n, t]) => `<option value="${esc(id)}" ${id === ws ? 'selected' : ''}>${esc(n)}${t ? ` (${esc(t)})` : ''}</option>`).join('')}</select></label>` : '';
+  const picker = (S.entities || []).length ? `<label class="ws">Working in<select id="wsel">${[['main', S.settings.name, { business: 'Business', nonprofit: 'Nonprofit' }[S.settings.org_type] || 'Church'], ...S.entities.filter(e => e.active || e.id === ws).map(e => [e.id, e.name, e.kind || ''])].map(([id, n, t]) => `<option value="${esc(id)}" ${id === ws ? 'selected' : ''}>${esc(n)}${t ? ` (${esc(t)})` : ''}</option>`).join('')}</select></label>` : '';
   $('#nav').innerHTML = picker + groups.filter(x => x.items.length).map(x => !x.label ? x.items.map(link).join('') : (() => { const here = x.items.some(([k]) => cur === k || NAV_ALIAS[cur] === k); return `<details class="navgrp" data-g="${esc(x.label)}" ${here || open[x.label] ? 'open' : ''}><summary>${esc(x.label)}</summary>${x.items.map(link).join('')}</details>`; })()).join('');
   $('#nav').querySelectorAll('details.navgrp').forEach(d => d.addEventListener('toggle', () => { open[d.dataset.g] = d.open; try { localStorage.setItem('drma.navopen', JSON.stringify(open)); } catch {} }));
   if ($('#wsel')) $('#wsel').onchange = e => setWorkspace(e.target.value);
@@ -181,17 +181,30 @@ function cardify(root) {
 new MutationObserver(() => { const m = document.getElementById('main'); if (m) cardify(m); }).observe(document.getElementById('main') || document.body, { childList: true, subtree: true });
 
 // ---------- dashboard ----------
+// A new vault: name the organization and say what kind it is before anything else.
+function welcome() {
+  main(`<h1>Welcome to DRMA™</h1>
+  <form id="wf" class="panel" style="max-width:560px">
+    <label>Name of the organization<input name="name" required></label>
+    <label>Legal name (on invoices and reports)<input name="legal_name"></label>
+    <label>What kind of organization is it?<select name="org_type">
+      <option value="church">Church or ministry</option><option value="nonprofit">Nonprofit</option><option value="business">Business (LLC, corporation or sole proprietor)</option></select></label>
+    <div class="actions"><button class="primary">Start</button></div>
+  </form>`);
+  $('#wf').onsubmit = async e => { e.preventDefault(); S = await post('/api/setup', Object.fromEntries(new FormData(e.target))); chrome(); location.hash = '#/dashboard'; views.dashboard(); };
+}
 views.dashboard = async () => {
   const d = await get(`/api/reports/dashboard?entity=${encodeURIComponent(WS())}`);
   const cash = d.cash.reduce((t, a) => t + a.balance, 0);
+  if (WS() === 'main' && S.settings.name === 'Your Organization' && !S.settings.org_type) return welcome();
   main(`<h1>${esc(wsName())}<span class="grow"></span>
-    ${WS() === 'main' ? '<button onclick="editBatch()">Enter giving</button>' : ''}<button onclick="editEntry()">New journal entry</button><button onclick="editDoc('invoice')">New invoice</button><button onclick="editDoc('bill')">New bill</button></h1>
+    ${WS() === 'main' && S.settings.org_type !== 'business' ? '<button onclick="editBatch()">Enter giving</button>' : ''}<button onclick="editEntry()">New journal entry</button><button onclick="editDoc('invoice')">New invoice</button><button onclick="editDoc('bill')">New bill</button></h1>
   <div class="grid">
     <div class="panel stat"><div class="label">Cash and bank</div><div class="value">${money(cash)}</div></div>
     <div class="panel stat"><div class="label">Owed to us (receivables)</div><div class="value">${money(d.ar.total)}</div></div>
     <div class="panel stat"><div class="label">We owe (payables)</div><div class="value">${money(d.ap.total)}</div></div>
-    <div class="panel stat"><div class="label">${WS() === 'main' ? 'Change in net assets' : 'Net income'} since ${esc(d.from)}</div><div class="value ${d.activities.change < 0 ? 'bad' : 'good'}">${money(d.activities.change)}</div></div>
-    ${WS() === 'main' ? `<div class="panel stat"><div class="label">Giving since ${esc(d.from)}</div><div class="value">${money(d.giving.total)}</div></div>
+    <div class="panel stat"><div class="label">${terms(WS()).change} since ${esc(d.from)}</div><div class="value ${d.activities.change < 0 ? 'bad' : 'good'}">${money(d.activities.change)}</div></div>
+    ${WS() === 'main' && S.settings.org_type !== 'business' ? `<div class="panel stat"><div class="label">Giving since ${esc(d.from)}</div><div class="value">${money(d.giving.total)}</div></div>
     <div class="panel stat"><div class="label">Members</div><div class="value">${d.members}</div></div>` : ''}
   </div>
   ${d.compliance.length ? `<div class="panel"><h2 style="margin-top:0">Compliance due soon <a href="#/compliance" style="font-size:13px;font-weight:400">Open the calendar</a></h2><table>${d.compliance.map(c => `<tr><td>${esc(c.title)}</td><td>${esc(c.next_due)}</td><td class="${c.days < 0 ? 'bad' : c.days <= 7 ? 'warn' : 'muted'}">${c.days < 0 ? `${-c.days} days overdue` : c.days === 0 ? 'Today' : `in ${c.days} days`}</td></tr>`).join('')}</table></div>` : ''}
@@ -202,16 +215,16 @@ views.dashboard = async () => {
   ${d.legal && d.legal.events.length ? `<div class="panel"><strong>Coming up in the next two weeks</strong> (${d.legal.openMatters} open matter${d.legal.openMatters === 1 ? '' : 's'}) <a href="#/calendar">Calendar</a>
     <table style="margin-top:8px">${d.legal.events.map(e => `<tr class="click" onclick="location.hash='#/calendar'"><td style="width:110px">${esc(e.date)}</td><td style="width:70px">${esc(e.time)}</td><td>${esc(e.kind)}: ${esc(e.title)}</td><td class="muted">${esc(e.matter)}</td></tr>`).join('')}</table></div>` : ''}
   ${d.lowStock.length ? `<div class="panel warn">Running low: ${d.lowStock.map(i => `${esc(i.name)} (${esc(i.location)}: ${i.quantity} ${esc(i.unit)})`).join(', ')}. <a href="#/inventory">Inventory</a></div>` : ''}
-  ${d.programs.length ? `<h2>${WS() === 'main' ? 'Ministries and projects' : 'Projects'} this year</h2>${RENDER.programs(d.programs)}` : ''}
+  ${d.programs.length ? `<h2>${WS() === 'main' && !isBusiness('main') ? 'Ministries and projects' : 'Projects'} this year</h2>${RENDER.programs(d.programs)}` : ''}
   <div class="grid">
     <div><h2>Funds</h2><table><tr><th>Fund</th><th>Restriction</th><th class="n">Balance</th></tr>
-      ${d.funds.filter(f => WS() === 'main' || f.balance).map(f => `<tr><td>${esc(f.name)}</td><td class="muted">${esc(f.restriction)}</td><td class="n">${money(f.balance)}</td></tr>`).join('')}</table></div>
+      ${d.funds.filter(f => (WS() === 'main' && f.active !== false) || f.balance).map(f => `<tr><td>${esc(f.name)}</td><td class="muted">${esc(f.restriction)}</td><td class="n">${money(f.balance)}</td></tr>`).join('')}</table></div>
     <div><h2>Bank and cash accounts</h2><table><tr><th>Account</th><th class="n">Balance</th></tr>
       ${d.cash.map(a => `<tr><td>${esc(a.code)} ${esc(a.name)}</td><td class="n">${money(a.balance)}</td></tr>`).join('')}</table></div>
   </div>
   <h2>Recent journal entries</h2>
   ${journalTable(d.recent)}
-  ${d.recent.length ? '' : '<p class="muted">No entries yet. Start with an opening balance entry, an offering deposit, or an invoice.</p>'}`);
+  ${d.recent.length ? '' : `<p class="muted">No entries yet. Start with an opening balance entry, ${isBusiness(WS()) ? 'a sale' : 'an offering deposit'}, or an invoice.</p>`}`);
   drawDashPeople().catch(() => {});
   drawDashTasks().catch(() => {});
 };
@@ -364,7 +377,9 @@ async function quickContact(kind) {
 
 function docView(kind, d) {
   const D = DOC[kind], c = S.contacts.find(x => x.id === d.contact) || {};
-  const s = { ...S.settings, ...entityProfile(d.entity) };
+  // A sub-corporation's invoices carry its own payment instructions and footer, never the church's.
+  const ent = d.entity && d.entity !== 'main' ? S.entities.find(x => x.id === d.entity) : null;
+  const s = { ...S.settings, ...entityProfile(d.entity), ...(ent ? { invoice_footer: ent.invoice_footer || '', payment_instructions: ent.payment_instructions || '' } : {}) };
   const logo = logoImg(s.logo);
   return `<div class="doc" id="printable">
     <div class="doc-head"><div>${logo}<div style="margin-top:8px"><strong>${esc(s.legal_name || s.name)}</strong><br>${esc(s.address)}<br>${esc(s.city_state_zip)}
@@ -489,6 +504,25 @@ function editFund(id) {
 }
 
 // ---------- reports ----------
+// The words an organization's statements use. A business (an LLC, corporation, sole proprietorship or publishing
+// company) keeps a Balance Sheet and an Income Statement with equity and net income; a church or other nonprofit a
+// Statement of Financial Position and a Statement of Activities with net assets. All entities together use the church's.
+const BUSINESS_KITS = new Set(['llc', 'corporation', 'sole', 'publishing']);
+function isBusiness(ent) {
+  if (!ent || ent === 'main') return S.settings.org_type === 'business';
+  const e = S.entities.find(x => x.id === ent);
+  if (!e) return false;
+  return e.kit_type ? BUSINESS_KITS.has(e.kit_type) : /\b(LLC|L\.L\.C\.|Inc|Corp|Corporation|Company)\b/i.test(`${e.kind || ''} ${e.legal_name || ''}`);
+}
+function terms(ent) {
+  if (!isBusiness(ent)) return { bs: 'Statement of Financial Position', act: 'Statement of Activities', revenue: 'Revenue and support', equity: 'Net assets',
+    current: 'Change in net assets (current activity)', change: 'Change in net assets', total: 'Total net assets', both: 'Total liabilities and net assets' };
+  const e = S.entities.find(x => x.id === ent) || {};
+  const eq = e.kit_type === 'corporation' || /\b(Inc|Corp|Corporation)\b/i.test(`${e.kind || ''} ${e.legal_name || ''}`) ? "Shareholders' equity" : e.kit_type === 'sole' ? "Owner's equity" : "Members' equity";
+  return { bs: 'Balance Sheet', act: 'Income Statement', revenue: 'Revenue', equity: eq, current: 'Net income (current period)', change: 'Net income',
+    total: `Total ${eq.toLowerCase()}`, both: `Total liabilities and ${eq.toLowerCase()}` };
+}
+let reportEnt = '';
 const REPORTS = {
   'balance-sheet': ['Statement of Financial Position', ['to', 'fund', 'entity']],
   activities: ['Statement of Activities', ['from', 'to', 'fund', 'entity', 'program']],
@@ -501,12 +535,15 @@ const REPORTS = {
   'ap-aging': ['Payables Aging', ['to', 'entity']],
 };
 views.reports = async (type = 'balance-sheet') => {
-  const [title, fields] = REPORTS[type] || REPORTS['balance-sheet'];
+  const fields = (REPORTS[type] || REPORTS['balance-sheet'])[1];
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
   const yr = S.today.slice(0, 4);
   const v = { from: q.get('from') || `${yr}-01-01`, to: q.get('to') || S.today, fund: q.get('fund') || '', entity: q.has('entity') ? q.get('entity') : WS(), program: q.get('program') || '', account: q.get('account') || (S.accounts.find(a => a.role === 'bank') || {}).id || '' };
+  reportEnt = v.entity;
+  const W = terms(v.entity), biz = isBusiness(v.entity), name = (k, t) => k === 'balance-sheet' ? W.bs : k === 'activities' ? W.act : biz && k === 'programs' ? 'Projects: Budget vs Actual' : t;
+  const title = name(type, (REPORTS[type] || REPORTS['balance-sheet'])[0]);
   main(`<h1 class="no-print">Reports</h1>
-    <div class="tabs no-print">${Object.entries(REPORTS).map(([k, [t]]) => `<a href="#/reports/${k}" class="${k === type ? 'on' : ''}">${t}</a>`).join('')}</div>
+    <div class="tabs no-print">${Object.entries(REPORTS).filter(([k]) => !(biz && k === 'giving') || k === type).map(([k, [t]]) => `<a href="#/reports/${k}" class="${k === type ? 'on' : ''}">${name(k, t)}</a>`).join('')}</div>
     <form class="panel row no-print" id="rf">
       ${fields.includes('account') ? `<label>Account<select name="account">${accountOptions(v.account)}</select></label>` : ''}
       ${fields.includes('from') ? `<label class="fit">From<input type="date" name="from" value="${v.from}"></label>` : ''}
@@ -526,19 +563,20 @@ views.reports = async (type = 'balance-sheet') => {
   const head = `<div class="doc-head"><div><div class="doc-title" id="rtitle">${title}</div><div>${esc(prof.legal_name || prof.name)}</div><div class="muted" id="rsub">${esc(sub)}</div></div>${logoImg(prof.logo)}</div>`;
   $('#rout').innerHTML = head + (RENDER[type] || (() => ''))(r);
 };
-const sectionRows = sec => sec.groups.map(g => `<tr class="sub"><td colspan="2">${esc(g.name)}</td></tr>${g.rows.map(r => `<tr><td class="indent">${esc(r.code)} ${esc(r.name)}</td><td class="n">${money(r.amount)}</td></tr>`).join('')}<tr><td class="indent muted">Total ${esc(g.name)}</td><td class="n">${money(g.total)}</td></tr>`).join('');
+const grpName = n => isBusiness(reportEnt) && n === 'Net Assets' ? 'Equity' : n;
+const sectionRows = sec => sec.groups.map(g => `<tr class="sub"><td colspan="2">${esc(grpName(g.name))}</td></tr>${g.rows.map(r => `<tr><td class="indent">${esc(r.code)} ${esc(r.name)}</td><td class="n">${money(r.amount)}</td></tr>`).join('')}<tr><td class="indent muted">Total ${esc(grpName(g.name))}</td><td class="n">${money(g.total)}</td></tr>`).join('');
 const RENDER = {
   'balance-sheet': r => `<table><tr><th>Assets</th><th class="n">Amount</th></tr>${sectionRows(r.assets)}<tr class="total"><td>Total assets</td><td class="n">${money(r.assets.total)}</td></tr>
     <tr><th>Liabilities</th><th></th></tr>${sectionRows(r.liabilities)}<tr class="total"><td>Total liabilities</td><td class="n">${money(r.liabilities.total)}</td></tr>
-    <tr><th>Net assets</th><th></th></tr>${sectionRows(r.equity)}<tr><td class="indent">Change in net assets (current activity)</td><td class="n">${money(r.changeInNetAssets)}</td></tr>
-    <tr class="total"><td>Total net assets</td><td class="n">${money(r.totalNetAssets)}</td></tr>
-    <tr class="total"><td>Total liabilities and net assets</td><td class="n">${money(r.totalLiabilitiesAndNetAssets)}</td></tr></table>
-    ${r.balanced ? '' : '<p class="bad">Assets do not equal liabilities plus net assets. Check the trial balance.</p>'}`,
-  activities: r => `<table><tr><th>Revenue and support</th><th class="n">Amount</th></tr>${sectionRows(r.revenue)}<tr class="total"><td>Total revenue</td><td class="n">${money(r.revenue.total)}</td></tr>
+    <tr><th>${terms(reportEnt).equity}</th><th></th></tr>${sectionRows(r.equity)}<tr><td class="indent">${terms(reportEnt).current}</td><td class="n">${money(r.changeInNetAssets)}</td></tr>
+    <tr class="total"><td>${terms(reportEnt).total}</td><td class="n">${money(r.totalNetAssets)}</td></tr>
+    <tr class="total"><td>${terms(reportEnt).both}</td><td class="n">${money(r.totalLiabilitiesAndNetAssets)}</td></tr></table>
+    ${r.balanced ? '' : `<p class="bad">Assets do not equal liabilities plus ${terms(reportEnt).equity.toLowerCase()}. Check the trial balance.</p>`}`,
+  activities: r => `<table><tr><th>${terms(reportEnt).revenue}</th><th class="n">Amount</th></tr>${sectionRows(r.revenue)}<tr class="total"><td>Total revenue</td><td class="n">${money(r.revenue.total)}</td></tr>
     <tr><th>Expenses</th><th></th></tr>${sectionRows(r.expense)}<tr class="total"><td>Total expenses</td><td class="n">${money(r.expense.total)}</td></tr>
-    <tr class="total"><td>Change in net assets</td><td class="n">${money(r.change)}</td></tr></table>
+    <tr class="total"><td>${terms(reportEnt).change}</td><td class="n">${money(r.change)}</td></tr></table>
     ${byTable('By program', r.byProgram)}${hasEntities() ? byTable('By entity', r.byEntity) : ''}
-    ${r.byFund.length ? `<h2>By fund</h2><table><tr><th>Fund</th><th class="n">Revenue</th><th class="n">Expenses</th><th class="n">Change</th></tr>${r.byFund.map(f => `<tr><td>${esc(f.name)}</td><td class="n">${money(f.revenue)}</td><td class="n">${money(f.expense)}</td><td class="n">${money(f.change)}</td></tr>`).join('')}</table>` : ''}`,
+    ${r.byFund.length ? `<h2>By fund</h2><table><tr><th>Fund</th><th class="n">Revenue</th><th class="n">Expenses</th><th class="n">${isBusiness(reportEnt) ? 'Net income' : 'Change'}</th></tr>${r.byFund.map(f => `<tr><td>${esc(f.name)}</td><td class="n">${money(f.revenue)}</td><td class="n">${money(f.expense)}</td><td class="n">${money(f.change)}</td></tr>`).join('')}</table>` : ''}`,
   'trial-balance': r => `<table><tr><th>Account</th><th class="n">Debit</th><th class="n">Credit</th></tr>${r.rows.map(x => `<tr><td>${esc(x.code)} ${esc(x.name)}</td><td class="n">${x.debit ? money(x.debit) : ''}</td><td class="n">${x.credit ? money(x.credit) : ''}</td></tr>`).join('')}
     <tr class="total"><td>Total</td><td class="n">${money(r.totalDebit)}</td><td class="n">${money(r.totalCredit)}</td></tr></table>`,
   funds: r => `<table><tr><th>Fund</th><th>Restriction</th><th class="n">Cash</th><th class="n">Fund balance</th></tr>${r.map(f => `<tr><td>${esc(f.name)}</td><td>${esc(f.restriction)}</td><td class="n">${money(f.cash)}</td><td class="n">${money(f.balance)}</td></tr>`).join('')}
@@ -549,11 +587,11 @@ const RENDER = {
     <tr class="total"><td colspan="6">Closing balance</td><td class="n">${money(r.closing)}</td></tr></table>`,
   'ar-aging': r => agingTable(r), 'ap-aging': r => agingTable(r),
 };
-const byTable = (title, rows) => rows && rows.length ? `<h2>${title}</h2><table><tr><th>Name</th><th class="n">Revenue</th><th class="n">Expenses</th><th class="n">Change</th></tr>${rows.map(f => `<tr><td>${esc(f.name)}</td><td class="n">${money(f.revenue)}</td><td class="n">${money(f.expense)}</td><td class="n">${money(f.change)}</td></tr>`).join('')}</table>` : '';
+const byTable = (title, rows) => rows && rows.length ? `<h2>${title}</h2><table><tr><th>Name</th><th class="n">Revenue</th><th class="n">Expenses</th><th class="n">${isBusiness(reportEnt) ? 'Net income' : 'Change'}</th></tr>${rows.map(f => `<tr><td>${esc(f.name)}</td><td class="n">${money(f.revenue)}</td><td class="n">${money(f.expense)}</td><td class="n">${money(f.change)}</td></tr>`).join('')}</table>` : '';
 RENDER.programs = r => `<table><tr><th>Name</th><th>Type</th><th class="n">Revenue</th><th class="n">Expenses</th><th class="n">Net</th><th class="n">Budget</th><th class="n">Used</th><th class="n">Remaining</th></tr>
   ${r.map(p => `<tr><td><a href="#/program/${encodeURIComponent(p.id)}">${esc(p.name)}</a></td><td class="muted">${esc(p.kind)}</td><td class="n">${money(p.revenue)}</td><td class="n">${money(p.expense)}</td><td class="n">${money(p.change)}</td>
     <td class="n">${p.budget ? money(p.budget) : ''}</td><td class="n ${p.used > 100 ? 'bad' : ''}">${p.used === null ? '' : p.used + '%'}</td><td class="n">${p.remaining === null ? '' : money(p.remaining)}</td></tr>`).join('')}
-  <tr class="total"><td colspan="2">Total</td><td class="n">${money(r.reduce((t, p) => t + p.revenue, 0))}</td><td class="n">${money(r.reduce((t, p) => t + p.expense, 0))}</td><td class="n">${money(r.reduce((t, p) => t + p.change, 0))}</td><td class="n">${money(r.reduce((t, p) => t + p.budget, 0))}</td><td></td><td></td></tr></table>`;
+  <tr class="total"><td>Total</td><td></td><td class="n">${money(r.reduce((t, p) => t + p.revenue, 0))}</td><td class="n">${money(r.reduce((t, p) => t + p.expense, 0))}</td><td class="n">${money(r.reduce((t, p) => t + p.change, 0))}</td><td class="n">${money(r.reduce((t, p) => t + p.budget, 0))}</td><td></td><td></td></tr></table>`;
 RENDER.giving = r => `<p>${r.count} gifts totaling <strong>${money(r.total)}</strong>.</p>
   ${[['By donor', r.donors, true], ['By fund', r.funds, true], ['By program', r.programs, true], ['By month', r.months, false]].map(([t, rows, c]) => `<h2>${t}</h2><table><tr><th>Name</th>${c ? '<th class="n">Gifts</th>' : ''}<th class="n">Total</th></tr>${rows.map(x => `<tr><td>${esc(x.name)}</td>${c ? `<td class="n">${x.count}</td>` : ''}<td class="n">${money(x.total)}</td></tr>`).join('')}</table>`).join('')}`;
 const agingTable = r => `<table><tr><th>No.</th><th>Contact</th><th>Due</th><th class="n">Days late</th>${r.buckets.map(b => `<th class="n">${b}</th>`).join('')}</tr>
@@ -739,7 +777,8 @@ views.settings = async () => {
   main(`<h1>Settings</h1>
   <form id="sf">
   <div class="panel"><h2 style="margin-top:0">Organization</h2>
-    <div class="row">${f('name', 'Display name')}${f('legal_name', 'Legal name (on invoices and reports)')}${f('ein', 'EIN')}</div>
+    <div class="row">${f('name', 'Display name')}${f('legal_name', 'Legal name (on invoices and reports)')}${f('ein', 'EIN')}
+      <label>Kind of organization<select name="org_type">${[['church', 'Church or ministry'], ['nonprofit', 'Nonprofit'], ['business', 'Business (LLC, corporation or sole proprietor)']].map(([v, l]) => `<option value="${v}" ${(s.org_type || 'church') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
     <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}</div>
     <div class="row">${f('phone', 'Phone')}${f('email', 'Email')}${f('website', 'Website')}</div></div>
   <div class="panel"><h2 style="margin-top:0">Logos and color</h2>

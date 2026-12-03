@@ -239,9 +239,35 @@ const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' 
 const enterprise = new Enterprise(store, books, { org, kit });
 registerEnterpriseRoutes(route, enterprise);
 route('GET', '/api/state', () => state());
+// First run: name the organization and say what kind it is. A business keeps the church's accounts, programs and
+// filings only where they already have activity; the rest are set inactive and can be turned back on.
+route('POST', '/api/setup', (b) => {
+  const type = ['church', 'nonprofit', 'business'].includes(b.org_type) ? b.org_type : 'church';
+  const name = String(b.name || '').trim();
+  if (!name) throw new BookError('Enter the name of the organization.');
+  const s = store.readSettings();
+  s.name = name; s.legal_name = String(b.legal_name || '').trim() || (!s.legal_name || s.legal_name === 'Your Organization, Inc.' ? name : s.legal_name); s.org_type = type;
+  if (type !== 'church' && s.invoice_footer === 'Thank you for your support of our ministry.') s.invoice_footer = '';
+  store.writeSettings(s);
+  if (type === 'business') {
+    for (const id of ['4000', '4010', '4100', '4200', '5000', '5035', '5200', '5210', '5220', '5400']) {
+      const a = books.account(id);
+      if (a && a.active && !books.accountUsed(id)) store.save('Accounts', { ...a, active: false }, a._file ? path.basename(a._file) : `${id}.md`);
+    }
+    const used = new Set(books.journal().flatMap(j => j.lines.map(l => l.program)));
+    for (const p of books.programs()) if (p.entity === 'main' && p.active && !used.has(p.id) && ['worship', 'children', 'youth', 'outreach', 'missions', 'building-project'].includes(p.id))
+      store.save('Programs', { ...p, status: 'closed' }, path.basename(p._file));
+    const usedFunds = new Set(books.journal().flatMap(j => j.lines.map(l => l.fund)));
+    for (const f of books.funds()) if (f.active && f.restriction === 'restricted' && !usedFunds.has(f.id) && ['building', 'missions', 'benevolence'].includes(f.id))
+      store.save('Funds', { ...f, active: false }, path.basename(f._file));
+    for (const c of store.list('Compliance')) if (c.active !== false && (c.entity || 'main') === 'main' && /^(Clergy housing|Year-end giving statements|Form 990 \/ 990-EZ|Property tax exemption)/.test(c.title))
+      store.save('Compliance', { ...c, active: false }, path.basename(c._file));
+  }
+  return state();
+});
 route('POST', '/api/settings', (b) => {
   const s = store.readSettings();
-  const allowed = ['name', 'legal_name', 'ein', 'address', 'city_state_zip', 'phone', 'email', 'website', 'logo', 'accent_color', 'currency_symbol', 'fiscal_year_start',
+  const allowed = ['org_type', 'name', 'legal_name', 'ein', 'address', 'city_state_zip', 'phone', 'email', 'website', 'logo', 'accent_color', 'currency_symbol', 'fiscal_year_start',
     'invoice_prefix', 'bill_prefix', 'journal_prefix', 'next_invoice_number', 'next_bill_number', 'next_journal_number', 'default_terms_days', 'invoice_footer',
     'require_fund_balance', 'categories', 'document_categories', 'payment_instructions',
     'batch_prefix', 'next_batch_number', 'statement_text', 'membership_statuses', 'officer_bodies', 'inventory_locations',

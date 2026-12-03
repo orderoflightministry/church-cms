@@ -338,3 +338,29 @@ test('each organization\'s own bank account is offered first', t => {
   assert.equal(books.homeBanks().main, '1010');
   assert.ok(store);
 });
+
+test('an organization\'s own FUTA and state unemployment rates are used for its employees', t => {
+  const { books, ops, store, llc } = setup(t);
+  store.writeSettings({ ...store.readSettings(), payroll_futa_rate: 0, payroll_suta_rate: 0 });
+  books.saveEntity({ ...books.entity(llc.id), futa_rate: 0.6, suta_rate: 1.2, suta_wage_base: 72800 }, llc.id);
+  const church = ops.saveEmployee({ name: 'Pastor Aide', worker_type: 'w2', pay_type: 'salary', pay_frequency: 'monthly', rate: 12000 });
+  const shop = ops.saveEmployee({ name: 'Shop Clerk', worker_type: 'w2', pay_type: 'salary', pay_frequency: 'monthly', rate: 12000, entity: llc.id });
+  const r = ops.saveRun({ pay_date: '2026-01-31', bank_account: '1000', lines: [{ employee: church.id }, { employee: shop.id }] });
+  const byEmp = Object.fromEntries(ops.run(r.id).lines.map(l => [l.employee, l]));
+  assert.equal(byEmp[church.id].futa, 0); assert.equal(byEmp[church.id].suta, 0);
+  assert.equal(byEmp[shop.id].futa, 6); assert.equal(byEmp[shop.id].suta, 12);
+});
+
+test('Schedule C puts the cost of the food and goods sold in Part III and on line 4', t => {
+  const { books, ops, llc } = setup(t);
+  je(books, '2026-03-01', [L('1000', 900, 0, { entity: llc.id }), L('4600', 0, 900, { entity: llc.id })]);
+  je(books, '2026-03-02', [L('5500', 300, 0, { entity: llc.id }), L('1000', 0, 300, { entity: llc.id })]);
+  je(books, '2026-03-03', [L('5300', 20, 0, { entity: llc.id }), L('1000', 0, 20, { entity: llc.id })]);
+  const ws = ops.taxWorksheet('Schedule C', 2026, llc.id);
+  const v = id => Number(ws.lines.find(l => l.id === id).amount) || 0;
+  assert.equal(v('36'), 300); assert.equal(v('42'), 300); assert.equal(v('4'), 300);
+  assert.equal(v('22'), 0); assert.equal(v('18'), 20);
+  assert.equal(v('5'), 600); assert.equal(v('31'), 580);
+  const c = ops.taxWorksheet('1120', 2026, llc.id);
+  assert.equal(Number(c.lines.find(l => l.id === '2').amount), 300);
+});
