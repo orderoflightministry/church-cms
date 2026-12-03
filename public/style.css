@@ -167,3 +167,10 @@ table.cardlist tr.total td { border-top: 0; }
 .card.profile .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .card.profile .small { font-size: 12px; }
 .card.void { opacity: .55; }
+
+/* Sub-Corporations: logo and name, with a warning mark only when something is overdue */
+.cards.ents { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.card.ent { flex-direction: row; align-items: center; gap: 12px; position: relative; }
+.card.ent .avatar { border-radius: 50%; }
+.card.ent .name { font-weight: 600; }
+.card.ent .warn-dot { position: absolute; top: 8px; right: 10px; color: var(--warn); font-size: 16px; }

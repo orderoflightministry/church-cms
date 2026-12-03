@@ -313,12 +313,16 @@ async function rosterToKit(entity) { const r = await act(() => post('/api/office
 // ---------- sub-corporations ----------
 views.entities = async () => {
   const yr = S.today.slice(0, 4);
-  const a = await get(`/api/reports/activities?from=${yr}-01-01&to=${S.today}`);
+  // Pressing issues: compliance items past due and bills past their due date, by entity.
+  const [comp, bills] = await Promise.all([get('/api/compliance'), get('/api/bills')]);
+  const issues = id => [
+    ...comp.filter(c => c.active && (c.entity || 'main') === id && c.overdue && c.overdue.length).map(c => `Overdue: ${c.title} (due ${c.overdue[0]})`),
+    ...bills.filter(b => (b.entity || 'main') === id && ['open', 'partial'].includes(b.status) && b.due_date && b.due_date < S.today).map(b => `Bill ${b.id} past due since ${b.due_date}`),
+  ];
+  const card = (id, name, logo, href, title) => { const w = issues(id); return `<a class="card ent" href="${href}" title="${esc(title)}">${avatar(logoPath(logo), name, 56)}<span class="name">${esc(name)}</span>${w.length ? `<span class="warn-dot" title="${esc(w.join('; '))}">&#9888;</span>` : ''}</a>`; };
   main(`<h1>Sub-Corporations<span class="grow"></span><button class="primary" onclick="editEntity()">Add sub-corporation</button></h1>
     <p class="muted">Each sub-corporation (an LLC, auxiliary, school, farm or DBA) keeps its own balanced books inside the same ledger. Choose it on journal lines, giving, invoices and bills, then run any report for one entity or consolidated. Transactions between entities use the Due From (1300) and Due To (2400) accounts. Each one also gets its own corporate kit folder.</p>
-    <table><tr><th>Name</th><th>Legal name</th><th>Type</th><th>EIN</th><th>State</th><th>Email</th><th>Phone</th><th>Parent</th><th class="n">Net ${yr}</th></tr>
-    <tr class="click" title="Edit in Settings, Organization" onclick="location.hash='#/settings'"><td class="who">${avatar(logoPath(S.settings.logo), S.settings.name, 32)}<strong>${esc(S.settings.name)}</strong></td><td>${esc(S.settings.legal_name)}</td><td class="muted">Parent organization</td><td>${esc(S.settings.ein)}</td><td></td><td>${mailLink(S.settings.email)}</td><td>${telLink(S.settings.phone)}</td><td></td><td class="n">${money((a.byEntity.find(x => x.id === 'main') || {}).change)}</td></tr>
-    ${S.entities.map(e => `<tr class="click ${e.active ? '' : 'void'}" onclick="location.hash='#/entity/${encodeURIComponent(e.id)}'"><td class="who">${avatar(logoPath(e.logo), e.name, 32)}${esc(e.name)}</td><td>${esc(e.legal_name)}</td><td>${esc(e.kind)}</td><td>${esc(e.ein)}</td><td>${esc(e.state)}</td><td>${mailLink(e.email)}</td><td>${telLink(e.phone)}</td><td>${esc(entityName(e.parent))}</td><td class="n">${money((a.byEntity.find(x => x.id === e.id) || {}).change)}</td></tr>`).join('')}</table>
+    <div class="cards ents">${card('main', S.settings.name, S.settings.logo, '#/settings', 'Edit in Settings, Organization')}${S.entities.map(e => card(e.id, e.name, e.logo, '#/entity/' + encodeURIComponent(e.id), e.legal_name || e.name)).join('')}</div>
     ${S.entities.length ? `<div class="actions"><a class="btn" href="#/reports/balance-sheet">Balance sheets</a><a class="btn" href="#/reports/activities">Activities by entity</a><a class="btn" href="#/kit/${S.config.layout === 'numbered' ? '' : 'Sub-Corporations'}">Their corporate kits</a></div>` : ''}`);
 };
 // A sub-corporation's own page: its details, its inventory (the farm's stock lives here) and links to its books and kit.
