@@ -364,3 +364,17 @@ test('Schedule C puts the cost of the food and goods sold in Part III and on lin
   const c = ops.taxWorksheet('1120', 2026, llc.id);
   assert.equal(Number(c.lines.find(l => l.id === '2').amount), 300);
 });
+
+test('Form 1065 fills page 1, Schedule K and Schedule L from the partnership\'s books', t => {
+  const { books, ops, llc } = setup(t);
+  je(books, '2026-01-02', [L('1000', 5000, 0, { entity: llc.id }), L('3900', 0, 5000, { entity: llc.id })]);
+  je(books, '2026-03-01', [L('1000', 900, 0, { entity: llc.id }), L('4600', 0, 900, { entity: llc.id })]);
+  je(books, '2026-03-02', [L('5500', 300, 0, { entity: llc.id }), L('1000', 0, 300, { entity: llc.id })]);
+  je(books, '2026-03-03', [L('5120', 50, 0, { entity: llc.id }), L('1000', 0, 50, { entity: llc.id })]);
+  je(books, '2026-03-04', [L('1000', 10, 0, { entity: llc.id }), L('4500', 0, 10, { entity: llc.id })]);
+  const ws = ops.taxWorksheet('1065', 2026, llc.id);
+  const v = (id, col) => { const l = ws.lines.find(x => x.id === id); return Number(col ? l.values[col] : l.amount) || 0; };
+  assert.equal(v('1c'), 900); assert.equal(v('2'), 300); assert.equal(v('11'), 50); assert.equal(v('22'), 50); assert.equal(v('23'), 550);
+  assert.equal(v('K-1'), 550); assert.equal(v('K-5'), 10); assert.equal(v('A-1'), 560);
+  assert.equal(v('L-1', 'end'), 5560); assert.equal(v('L-14', 'end'), 5560); assert.equal(v('L-22', 'end'), 5560);
+});
