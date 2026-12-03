@@ -189,6 +189,8 @@ let taxState = { form: '990', year: '', entity: '', hideEmpty: false };
 views.tax = async () => {
   const [d, gaapHtml] = await Promise.all([get('/api/tax'), fetch('/gaap-filings.html').then(r => r.text())]);
   taxState.year ||= String(Number(yearNow()) - 1);
+  // The entity follows the organization being worked in, so the picker, the worksheet and Fill from the books agree.
+  if (!taxState.entity || taxState.ws !== WS()) { taxState.entity = WS(); taxState.ws = WS(); }
   const pickers = `<label class="fit">Tax year<select id="ty">${yearOptions(taxState.year)}</select></label>${hasEntities() ? `<label>Entity<select id="te">${entityOptions(taxState.entity || WS())}</select></label>` : ''}`;
   // The seven filing forms copied from redressright.me/GAAP.html come first, exactly as on her page.
   // The every-line IRS worksheet and the filing records follow underneath.
