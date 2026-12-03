@@ -31,6 +31,7 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 ### 2.5.1 · 2026-12-02 (enterprise branch)
 
+- Kitchen: the entity that runs the kitchen gets 10. KITCHEN with 101. RECIPES through 110. EQUIPMENT AND MAINTENANCE (approved 2 December 2026). The waste log, kitchen inventory, recipe, SOP and portion screens and templates open in their numbered folders.
 - Tax Filings, Refund Claims: the TRCF page from redressright.me/TRCF.html in full, as on her site (calculator, form guidance, tax rates, legal requirements, interest refunds, 1099/1065 refunds, financial instruments), with Fill from the books. Her page's main script ends with a stray "});" that stops it loading in a browser, so on her site the Interest, 1099/1065 and Financial Instruments calculators do nothing; here that line is left out and every calculator works. Underneath, Forms 4466, 1120-X and 1139 line for line as printed (Rev. December 2025), filled from the books, saved to the entity's Tax Filings/Refund Claims folder.
 - The app starts after every script has loaded, so the first screen never opens half-drawn.
 - Working in: choose the church or one sub-corporation at the top of the menu. The menu, dashboard, journal, invoices, bills, reports, budgets, tax filings, compliance, officers and corporate kit then show that organization only, new records default to it, and the church's own screens (Giving, Events, Messages, Volunteers, Care Log, Sub-Corporations) leave a sub-corporation's menu.
