@@ -86,6 +86,11 @@ details.menu > summary { list-style: none; } details.menu > summary::-webkit-det
 .cards .card { display: flex; flex-direction: column; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; color: var(--text); }
 .cards .card:hover { border-color: var(--accent); }
 .cards .card .name { font-weight: 600; }
+.cards.docs { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.cards .doc-card { gap: 6px; } .cards .doc-card a.name { color: var(--accent); }
+.cards .doc-card .small { font-size: 11px; word-break: break-word; }
+.cards .doc-card .meta { font-size: 12px; color: var(--muted); }
+.cards .doc-card .acts { margin-top: auto; padding-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
 .logos { display: flex; gap: 12px; flex-wrap: wrap; }
 .logos .logo { border: 2px solid var(--line); border-radius: 8px; padding: 8px; text-align: center; width: 140px; }
 .logos .logo.on { border-color: var(--accent); }

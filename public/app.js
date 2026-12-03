@@ -592,10 +592,14 @@ views.kit = async (folder) => {
   const draw = () => {
     const q = $('#kq').value.toLowerCase();
     const rows = docs.filter(d => !q || JSON.stringify([d.title, d.name, d.category, d.tags, d.description]).toLowerCase().includes(q));
-    $('#klist').innerHTML = rows.length ? `<table><tr><th>Title</th><th>Folder</th><th>Category</th><th>Date</th><th>Tags</th><th class="n">Size</th><th></th></tr>
-      ${rows.map(d => `<tr><td><a href="${vaultUrl(d.path)}" target="_blank">${esc(d.title)}</a><div class="muted" style="font-size:11px">${esc(d.name)}</div></td><td class="muted">${esc(root ? short(d.folder) || root.label : d.folder)}</td><td>${esc(d.category)}</td><td>${esc(d.date)}</td>
-        <td>${d.tags.map(esc).join(', ')}</td><td class="n">${(d.size / 1024).toFixed(0)} KB</td>
-        <td class="right" style="white-space:nowrap"><a class="btn small" href="${vaultUrl(d.path)}?download">Download</a> <button class="small" onclick='kitEdit(${JSON.stringify(d).replace(/'/g, '&#39;')})'>Edit</button> <button class="small danger" onclick='kitDelete(${JSON.stringify(d.path).replace(/'/g, '&#39;')})'>Delete</button></td></tr>`).join('')}</table>`
+    // Documents show as cards, like the folders: title, file, where it is, and its actions.
+    $('#klist').innerHTML = rows.length ? `<div class="cards docs">${rows.map(d => `<div class="card doc-card">
+        <a class="name" href="${vaultUrl(d.path)}" target="_blank">${esc(d.title)}</a>
+        <span class="muted small">${esc(d.name)}</span>
+        ${here && d.folder === here ? '' : `<span class="muted small">${esc(root ? short(d.folder) || root.label : d.folder)}</span>`}
+        <span class="meta">${[d.category, d.date, d.tags.join(', ')].filter(Boolean).map(esc).join(' · ')}${d.category || d.date || d.tags.length ? ' · ' : ''}${(d.size / 1024).toFixed(0)} KB</span>
+        <span class="acts"><a class="btn small" href="${vaultUrl(d.path)}?download">Download</a> <button class="small" onclick='kitEdit(${JSON.stringify(d).replace(/'/g, '&#39;')})'>Edit</button> <button class="small danger" onclick='kitDelete(${JSON.stringify(d.path).replace(/'/g, '&#39;')})'>Delete</button></span>
+      </div>`).join('')}</div>`
       : `<div class="panel muted">No documents ${here ? 'in this folder' : 'in this kit'} yet. Use Add document to upload files, import a .zip, or create one from a template.</div>`;
   };
   $('#kq').addEventListener('input', draw); draw();
