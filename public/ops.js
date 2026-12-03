@@ -193,6 +193,7 @@ views.tax = async () => {
   // The seven filing forms copied from redressright.me/GAAP.html come first, exactly as on her page.
   // The every-line IRS worksheet and the filing records follow underneath.
   main(`<h1>Tax Filings<span class="grow"></span><button onclick="window.print()">Print</button></h1>
+    <div class="tabs no-print"><a href="#/tax" class="on">Filing forms</a><a href="#/refunds">Refund Claims</a></div>
     <div class="panel row no-print">${pickers}<button style="flex:0 0 auto;align-self:flex-end;margin-bottom:10px" onclick="gaapFillFromBooks()">Fill from the books</button>
       <span class="muted" style="align-self:flex-end;margin-bottom:14px;font-size:12px">Choose a form below, then fill it with the ledger's figures for this year${hasEntities() ? ' and entity' : ''}.</span></div>
     ${gaapHtml}

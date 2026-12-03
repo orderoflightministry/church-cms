@@ -31,6 +31,8 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 ### 2.5.1 · 2026-12-02 (enterprise branch)
 
+- Tax Filings, Refund Claims (from the TRCF page at redressright.me/TRCF.html): Forms 4466, 1120-X and 1139 line for line as printed (Rev. December 2025), filled from the books of the organization being worked in, with eligibility and deadlines from the IRS instructions; the TRCF documentation checklists; and a Code reference tab giving each TRCF rule as confirmed, corrected or not verified, with its source. Worksheets save to the entity's Tax Filings/Refund Claims folder.
+- The app starts after every script has loaded, so the first screen never opens half-drawn.
 - Working in: choose the church or one sub-corporation at the top of the menu. The menu, dashboard, journal, invoices, bills, reports, budgets, tax filings, compliance, officers and corporate kit then show that organization only, new records default to it, and the church's own screens (Giving, Events, Messages, Volunteers, Care Log, Sub-Corporations) leave a sub-corporation's menu.
 - The menu's sections (Money, People and work, Cases, Organization) open and close like dropdowns and remember how you left them.
 - Lists of records show as cards; officers as profile cards; Sub-Corporations as logo and name with a warning mark when something is overdue.

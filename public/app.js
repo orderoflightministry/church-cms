@@ -116,7 +116,7 @@ const NAV = [
   ['sep', 'Organization'], ['enterprise', 'Enterprise Administration'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['data', 'Import and Export'], ['audit', 'Audit Log'], ['settings', 'Settings'],
 ];
-const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events', matter: 'matters' };
+const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events', matter: 'matters', refunds: 'tax' };
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
   const logo = logoImg(wsLogo());
@@ -159,7 +159,7 @@ const main = html => { (mainTarget || $('#main')).innerHTML = html; };
 // (.doc), an IRS form or worksheet (kept line for line), a table people type into, or one marked keep-table.
 // Each cell keeps its column name as a small label, and a clickable row stays clickable.
 // Financial statements, reports and the IRS forms stay as tables on their own screens.
-const KEEP_TABLE_VIEWS = new Set(['tax', 'reports', 'statements', 'budgets', 'recon']);
+const KEEP_TABLE_VIEWS = new Set(['tax', 'refunds', 'reports', 'statements', 'budgets', 'recon']);
 function cardify(root) {
   if (KEEP_TABLE_VIEWS.has(location.hash.slice(2).split(/[/?]/)[0])) return;
   for (const t of root.querySelectorAll('table:not(.cardlist):not(.keep-table)')) {

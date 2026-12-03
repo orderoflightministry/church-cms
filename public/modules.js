@@ -468,4 +468,5 @@ function itemHistory(id) {
     <div class="actions"><button onclick="closeModal()">Close</button></div>`);
 }
 
-refresh().then(render).catch(e => main(`<div class="panel bad">Could not reach the app server: ${esc(e.message)}</div>`));
+// Start once every script on the page has loaded, so no screen is drawn before its code is there.
+window.addEventListener('DOMContentLoaded', () => refresh().then(render).catch(e => main(`<div class="panel bad">Could not reach the app server: ${esc(e.message)}</div>`)));

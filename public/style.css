@@ -183,3 +183,13 @@ table.cardlist tr.total td { border-top: 0; }
 #nav details.navgrp > summary::after { content: '▸'; }
 #nav details.navgrp[open] > summary::after { content: '▾'; }
 #nav details.navgrp > summary:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+/* Refund Claims: IRS form lines */
+table.irs { margin-bottom: 16px; }
+table.irs td.ln { width: 34px; font-weight: 700; color: var(--muted); }
+table.irs td.shade { background: color-mix(in srgb, var(--muted) 22%, transparent); }
+table.irs input.refin { max-width: 150px; text-align: right; display: inline-block; }
+table.irs td:not(.n) input.refin { text-align: left; max-width: 260px; }
+table.irs .pill { margin-left: 4px; font-size: 10px; }
+.refout { font-variant-numeric: tabular-nums; font-weight: 600; }
+table.irs.ref td { font-size: 13px; }
