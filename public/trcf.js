@@ -4,6 +4,7 @@
 //    script from loading in a browser (a syntax error), so on her page only the smaller second script runs and the
 //    Interest, 1099/1065 and Financial Instruments calculators do nothing. Here the two calls run in trcfInit()
 //    each time the page is shown, and the "});" is left out, so every calculator works.
+//  - Drawn in DRMA's look (trcf.css) instead of her site's colours and fonts; her layout is kept.
 //  - Her tab switching looks for .tab and .tab-content inside her page only (#trcf), not the whole DRMA window.
 //  - Her site's navigation header and the E2ZERO script are not included; they are her website's, not the calculator's.
 //  - "Fill from the books" (DRMA only) copies ledger figures into her fields.

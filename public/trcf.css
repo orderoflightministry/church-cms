@@ -1,319 +1,55 @@
-/* Styles of redressright.me/TRCF.html, scoped to #trcf so they apply to her page only. */
-/* DRMA's own element styles (labels, inputs, buttons, tables, headings) are undone inside her page, so it looks as on her site. */
-#trcf :where(label) { display: revert; font-size: revert; color: revert; margin: 0; }
-#trcf :where(input, select, textarea) { font: revert; padding: revert; border: revert; border-radius: revert; background: revert; color: revert; width: revert; margin: 0; min-height: revert; }
-#trcf :where(button) { font: revert; border: revert; background: revert; color: revert; padding: revert; border-radius: revert; cursor: pointer; display: revert; }
-#trcf :where(table) { width: revert; border-collapse: revert; background: revert; }
-#trcf :where(th, td) { text-align: revert; padding: revert; border-bottom: revert; vertical-align: revert; font-size: revert; color: revert; font-weight: revert; }
-#trcf :where(h1, h2, h3, h4) { font-size: revert; margin: 0; display: revert; }
-#trcf :where(a) { color: revert; }
-#trcf, #trcf * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-#trcf {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            color: #333;
-            line-height: 1.6;
-        }
-#trcf .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-#trcf .header {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-#trcf .header h1 {
-            color: #2c3e50;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            background: linear-gradient(45deg, #3498db, #8e44ad);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-align: center;
-        }
-#trcf .header p {
-            text-align: center;
-            color: #7f8c8d;
-            font-size: 1.1em;
-        }
-#trcf .main-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
-        }
-#trcf .card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-#trcf .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
-        }
-#trcf .card h2 {
-            color: #2c3e50;
-            font-size: 1.8em;
-            margin-bottom: 20px;
-            border-bottom: 3px solid #3498db;
-            padding-bottom: 10px;
-        }
-#trcf .form-group {
-            margin-bottom: 20px;
-        }
-#trcf .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #34495e;
-            font-weight: 600;
-        }
-#trcf .form-group input, #trcf .form-group select, #trcf .form-group textarea {
-            width: 100%;
-            padding: 15px;
-            border: 2px solid #ecf0f1;
-            border-radius: 10px;
-            font-size: 1em;
-            transition: border-color 0.3s ease, box-shadow 0.3s ease;
-            background: rgba(255, 255, 255, 0.9);
-        }
-#trcf .form-group input:focus, #trcf .form-group select:focus, #trcf .form-group textarea:focus {
-            outline: none;
-            border-color: #3498db;
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
-        }
-#trcf .btn {
-            padding: 15px 30px;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.1em;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin: 5px;
-        }
-#trcf .btn-primary {
-            background: linear-gradient(45deg, #3498db, #2980b9);
-            color: white;
-        }
-#trcf .btn-primary:hover {
-            background: linear-gradient(45deg, #2980b9, #1f4e79);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
-        }
-#trcf .btn-secondary {
-            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
-            color: white;
-        }
-#trcf .btn-secondary:hover {
-            background: linear-gradient(45deg, #7f8c8d, #5d6d6e);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(149, 165, 166, 0.3);
-        }
-#trcf .btn-success {
-            background: linear-gradient(45deg, #27ae60, #1e8449);
-            color: white;
-        }
-#trcf .btn-success:hover {
-            background: linear-gradient(45deg, #1e8449, #186a3b);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(39, 174, 96, 0.3);
-        }
-#trcf .route-selector {
-            display: flex;
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-#trcf .route-option {
-            flex: 1;
-            padding: 20px;
-            border: 3px solid #ecf0f1;
-            border-radius: 15px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            background: rgba(255, 255, 255, 0.9);
-        }
-#trcf .route-option.selected {
-            border-color: #3498db;
-            background: rgba(52, 152, 219, 0.1);
-        }
-#trcf .route-option h3 {
-            color: #2c3e50;
-            margin-bottom: 10px;
-        }
-#trcf .results {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 30px;
-            margin-top: 30px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-#trcf .results h2 {
-            color: #27ae60;
-            font-size: 2em;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-#trcf .calculation-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-#trcf .calc-item {
-            background: rgba(52, 152, 219, 0.1);
-            padding: 20px;
-            border-radius: 15px;
-            border-left: 5px solid #3498db;
-        }
-#trcf .calc-item h4 {
-            color: #2c3e50;
-            margin-bottom: 10px;
-        }
-#trcf .calc-item .amount {
-            font-size: 1.5em;
-            font-weight: bold;
-            color: #27ae60;
-        }
-#trcf .form-guidance {
-            background: rgba(241, 196, 15, 0.1);
-            border-left: 5px solid #f1c40f;
-            padding: 20px;
-            border-radius: 15px;
-            margin-top: 20px;
-        }
-#trcf .form-guidance h3 {
-            color: #f39c12;
-            margin-bottom: 15px;
-        }
-#trcf .form-guidance ul {
-            list-style: none;
-            padding-left: 0;
-        }
-#trcf .form-guidance li {
-            margin-bottom: 10px;
-            padding-left: 20px;
-            position: relative;
-        }
-#trcf .form-guidance li:before {
-            content: '→';
-            position: absolute;
-            left: 0;
-            color: #f39c12;
-            font-weight: bold;
-        }
-#trcf .tabs {
-            display: flex;
-            border-bottom: 2px solid #ecf0f1;
-            margin-bottom: 20px;
-        }
-#trcf .tab {
-            padding: 15px 25px;
-            cursor: pointer;
-            border: none;
-            background: none;
-            font-size: 1.1em;
-            font-weight: 600;
-            color: #7f8c8d;
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s ease;
-        }
-#trcf .tab.active {
-            color: #3498db;
-            border-bottom-color: #3498db;
-        }
-#trcf .tab-content {
-            display: none;
-        }
-#trcf .tab-content.active {
-            display: block;
-        }
-#trcf .tax-rate-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-#trcf .tax-rate-table th, #trcf .tax-rate-table td {
-            border: 1px solid #ecf0f1;
-            padding: 12px;
-            text-align: left;
-        }
-#trcf .tax-rate-table th {
-            background: linear-gradient(45deg, #3498db, #2980b9);
-            color: white;
-            font-weight: 600;
-        }
-#trcf .tax-rate-table tr:nth-child(even) {
-            background: rgba(52, 152, 219, 0.05);
-        }
-#trcf .warning {
-            background: rgba(231, 76, 60, 0.1);
-            border-left: 5px solid #e74c3c;
-            padding: 15px;
-            border-radius: 10px;
-            margin: 15px 0;
-        }
-#trcf .warning h4 {
-            color: #e74c3c;
-            margin-bottom: 10px;
-        }
-#trcf .info {
-            background: rgba(52, 152, 219, 0.1);
-            border-left: 5px solid #3498db;
-            padding: 15px;
-            border-radius: 10px;
-            margin: 15px 0;
-        }
-#trcf .info h4 {
-            color: #3498db;
-            margin-bottom: 10px;
-        }
-@media (max-width: 768px) {
-#trcf .main-content {
-                grid-template-columns: 1fr;
-            }
-#trcf .route-selector {
-                flex-direction: column;
-            }
-#trcf .calculation-grid {
-                grid-template-columns: 1fr;
-            }
+/* The TRCF page (public/trcf.html) drawn in DRMA's own look: its sections are panels, its tabs and buttons are
+   DRMA's, and its layout (two columns, result grids) is kept as on redressright.me/TRCF.html. */
+#trcf .container { padding: 0; }
+#trcf .header { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+#trcf .header h1 { margin: 0 0 4px; }
+#trcf .header p { color: var(--muted); margin: 0; }
 
-        
+#trcf .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+#trcf .tab { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
+#trcf .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+#trcf .tab-content { display: none; }
+#trcf .tab-content.active { display: block; }
+
+#trcf .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+#trcf .card, #trcf .results { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+#trcf .card h2, #trcf .results h2 { margin-top: 0; }
+#trcf h3 { font-size: 14px; margin: 14px 0 8px; }
+#trcf h4 { font-size: 13px; margin: 0 0 6px; }
+#trcf ul, #trcf ol { margin: 6px 0 6px 18px; padding: 0; }
+#trcf li { margin-bottom: 4px; }
+#trcf p { margin: 6px 0; }
+
+#trcf .form-group { margin-bottom: 10px; }
+#trcf input[type="checkbox"] { width: auto; margin-right: 6px; vertical-align: middle; }
+#trcf .form-group:has(input[type="checkbox"]) label { display: inline; font-size: 13px; color: var(--text); }
+
+#trcf .route-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+#trcf .route-option { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; cursor: pointer; background: var(--panel); }
+#trcf .route-option h3 { margin: 0 0 4px; }
+#trcf .route-option p, #trcf .route-option small { color: var(--muted); margin: 0; }
+#trcf .route-option.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+
+#trcf .btn { margin: 4px 6px 4px 0; }
+#trcf .btn-primary, #trcf .btn-success { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+#trcf .calculation-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+#trcf .calc-item { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+#trcf .calc-item h4 { color: var(--muted); font-weight: 600; }
+#trcf .amount { font-size: 20px; font-weight: 700; color: var(--good); font-variant-numeric: tabular-nums; }
+
+#trcf .info, #trcf .warning, #trcf .form-guidance { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin: 10px 0; }
+#trcf .info { border-left: 3px solid var(--accent); }
+#trcf .warning { border-left: 3px solid var(--warn); }
+#trcf .warning h4 { color: var(--warn); }
+#trcf .form-guidance h4, #trcf .form-guidance h3 { color: var(--accent); }
+
+#trcf .tax-rate-table { margin-top: 10px; }
+
+@media (max-width: 760px) {
+  #trcf .main-content, #trcf .route-selector { grid-template-columns: 1fr; }
 }
 @media print {
-#trcf {
-                background: white;
-                color: black;
-            }
-#trcf .card, #trcf .results {
-                background: white;
-                box-shadow: none;
-                border: 1px solid #ccc;
-            }
-#trcf .btn {
-                display: none;
-            }
-
-        
+  #trcf .btn, #trcf .tabs { display: none; }
+  #trcf .tab-content { display: block; }
 }
-
-    
