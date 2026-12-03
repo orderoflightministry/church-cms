@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/legal.test.js test/citator.test.js test/enterprise.test.js test/demo.test.js",
+    "test": "node --test test/legal.test.js test/citator.test.js test/enterprise.test.js test/demo.test.js test/ledger-math.test.js",
     "demo": "node demo.js"
   },
   "engines": {

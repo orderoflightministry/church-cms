@@ -5,7 +5,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sym = () => S?.settings.currency_symbol || '$';
 const num = n => Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const money = n => (Number(n) < 0 ? '-' : '') + sym() + num(Math.abs(Number(n || 0)));
+const money = n => { const v = Math.round(Number(n || 0) * 100) / 100; return (v < 0 ? '-' : '') + sym() + num(Math.abs(v)); };
 const pill = s => `<span class="pill ${esc(s)}">${esc(s)}</span>`;
 const TYPE_LABEL = { asset: 'Assets', liability: 'Liabilities', equity: 'Net Assets / Equity', revenue: 'Revenue', expense: 'Expenses' };
 const ROLE_LABEL = { '': 'None', bank: 'Bank or cash', receivable: 'Accounts receivable (invoices)', payable: 'Accounts payable (bills)', trust: 'Client trust bank account', trust_liability: 'Client trust funds held (liability)' };
@@ -681,6 +681,7 @@ views.settings = async () => {
   <div class="panel"><h2 style="margin-top:0">Payroll rates</h2>
     <div class="row">${f('payroll_ss_rate', 'Social Security rate %', 'number')}${f('payroll_ss_wage_base', 'Social Security wage base', 'number')}${f('payroll_medicare_rate', 'Medicare rate %', 'number')}${f('payroll_addl_medicare_threshold', 'Additional Medicare threshold', 'number')}</div>
     <div class="row">${f('payroll_futa_rate', 'FUTA rate % (churches are usually exempt: 0)', 'number')}${f('payroll_suta_rate', 'State unemployment rate %', 'number')}${f('form1099_threshold', '1099-NEC reporting threshold', 'number')}</div>
+    <div class="row">${(s.payroll_futa_wage_base = s.payroll_futa_wage_base || 7000, f('payroll_futa_wage_base', 'FUTA wage base', 'number'))}${f('payroll_suta_wage_base', 'State unemployment wage base (0 = none)', 'number')}</div>
     <p class="muted">Check these each January against the IRS and your state. Federal and state income tax withholding is entered per employee from their W-4.</p></div>
   <div class="panel"><h2 style="margin-top:0">Case management</h2>
     <div class="row">${f('matter_prefix', 'Matter prefix')}${f('next_matter_number', 'Next matter number', 'number')}${f('time_prefix', 'Time entry prefix')}${f('next_time_number', 'Next time entry number', 'number')}</div>
