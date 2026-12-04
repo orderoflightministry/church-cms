@@ -208,3 +208,8 @@ table.irs.ref td { font-size: 13px; }
 .guide blockquote { margin: 6px 0; padding: 4px 12px; border-left: 3px solid var(--line); color: var(--muted); }
 .lexlist { columns: 2; column-gap: 32px; list-style: none; padding-left: 0; }
 .lexlist li { break-inside: avoid; }
+
+.guide .footnotes { border-top: 1px solid var(--line, #ddd); margin-top: 24px; padding-top: 8px; font-size: 13px; }
+.guide .footnotes p { margin: 4px 0; }
+.fnref { font-size: 11px; margin-left: 2px; }
+.fnref a { text-decoration: none; }

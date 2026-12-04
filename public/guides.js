@@ -26,8 +26,9 @@ function guideHtml(md) {
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<em>$2</em>')
     .replace(/\[\[([^\]|]+?)(?:\|([^\]]+))?\]\]/g, (m, target, label) => wikiLink(target, label))
-    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-  const out = []; let list = null, sub = null, table = null, para = [];
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[\^(\w+)\]/g, (m, k) => footRef(k));
+  const out = [], notes = []; let list = null, sub = null, table = null, para = [];
   const flushPara = () => { if (para.length) out.push(`<p>${inline(para.join(' '))}</p>`); para = []; };
   const closeSub = () => { if (sub) { list.items[list.items.length - 1] += `<ul>${sub.map(i => `<li>${i}</li>`).join('')}</ul>`; sub = null; } };
   const closeList = () => { closeSub(); if (list) out.push(`<${list.tag}>${list.items.map(i => `<li>${i}</li>`).join('')}</${list.tag}>`); list = null; };
@@ -39,6 +40,7 @@ function guideHtml(md) {
     if (/^>\s?/.test(line)) { line = line.replace(/^>\s?/, '').replace(/^\[!(\w+)\][+-]?\s*/, ''); if (!line.trim()) { flushPara(); continue; } closeList(); closeTable(); out.push(`<blockquote>${inline(line)}</blockquote>`); continue; }
     let m;
     if (!line.trim()) { flushPara(); continue; }
+    if ((m = line.match(/^\[\^(\w+)\]:\s+(.+)$/))) { closeAll(); notes.push(`<p class="footnote" id="fn-${esc(m[1])}"><sup>${esc(m[1])}</sup> ${inline(m[2])}</p>`); continue; }
     if ((m = line.match(/^(#{1,6}) (.+)$/))) {
       closeAll();
       const a = m[2].match(/^Activity (\d+\.\d+) /);
@@ -59,8 +61,11 @@ function guideHtml(md) {
     } else { closeList(); closeTable(); para.push(line.trim()); }
   }
   closeAll();
+  if (notes.length) out.push(`<div class="footnotes">${notes.join('')}</div>`);
   return out.join('');
 }
+// A footnote mark that scrolls to its note (the page's own # links are the app's routes).
+const footRef = k => `<sup class="fnref"><a href="javascript:void(0)" onclick="document.getElementById('fn-${k}').scrollIntoView()">${k}</a></sup>`;
 
 const guideCache = {};
 const guideText = async n => guideCache[n] ??= await fetch(`/guides/${n}.md`).then(r => { if (!r.ok) throw new Error('Guide not found.'); return r.text(); });
@@ -69,8 +74,9 @@ views.guides = async (n) => {
   const tabs = `<div class="tabs no-print">${[['', 'All guides'], ...GUIDES.map(g => [g[0], `${g[0]}. ${g[1]}`])].map(([k, l]) => `<a href="#/guides${k ? '/' + k : ''}" class="${(n || '') === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>`;
   const md = await guideText(n || 'index');
   try { await loadLexicon(); } catch {}
+  const top = md.match(/^# .*?((?:\[\^\w+\])*)\r?\n/);
   const body = md.replace(/^# .*\n/, '');
-  main(`<h1>${esc(n ? guideTitle(n) : 'Guides')}<span class="grow"></span><button onclick="window.print()">Print</button></h1>
+  main(`<h1>${esc(n ? guideTitle(n) : 'Guides')}${top ? top[1].replace(/\[\^(\w+)\]/g, (m, k) => footRef(k)) : ''}<span class="grow"></span><button onclick="window.print()">Print</button></h1>
     ${tabs}<div class="panel guide">${guideHtml(body)}</div>`);
   const want = (location.hash.split('?')[1] || '').match(/activity=([\d.]+)/);
   if (want) { const el = document.getElementById(activityId(want[1])); if (el) el.scrollIntoView(); }
