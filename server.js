@@ -125,10 +125,23 @@ const EXPORTS = {
   calendar: () => toCSV(['id', 'date', 'time', 'end_time', 'kind', 'title', 'matter', 'location', 'done', 'notes'], legal.events()),
 };
 
+// Column names other systems use for the same thing, so their own downloads import as they are
+// (a Slack member list has fullname, displayname and username, and its member ID in userid).
+const pick = (r, ...keys) => { for (const k of keys) if (String(r[k] ?? '').trim()) return String(r[k]).trim(); return ''; };
+const personName = r => pick(r, 'name', 'fullname', 'full_name', 'real_name', 'displayname', 'display_name', 'username');
+const chatId = r => pick(r, 'chat_id', 'slack_id', 'slack_member_id', 'userid', 'user_id');
+const NAME_COLUMNS = ['name', 'fullname', 'full_name', 'real_name', 'displayname', 'display_name', 'username'];
+// Bots and deactivated accounts in a Slack list are not people.
+const notAPerson = r => /^(bot|deactivated|deleted|app)$/i.test(String(r.status || r.account_type || '').trim());
+
 function importCSV(kind, text) {
-  const rows = parseCSV(text);
+  let rows = parseCSV(text);
   if (!rows.length) throw new BookError('The file has no rows.');
-  const errors = []; let ok = 0;
+  const errors = [], skipped = []; let ok = 0;
+  if (kind === 'contacts' || kind === 'officers') {
+    if (!NAME_COLUMNS.some(c => c in rows[0])) throw new BookError('The file needs a column with each person\'s name: name, fullname, displayname or username.');
+    rows = rows.filter((r, i) => { if (notAPerson(r)) { skipped.push(`Row ${i + 2}: ${personName(r) || '(no name)'} (${r.status || r.account_type})`); return false; } return true; });
+  }
   const each = (fn) => rows.forEach((r, i) => { try { fn(r); ok++; } catch (e) { errors.push(`Row ${i + 2}: ${e.message}`); } });
   if (kind === 'accounts') each(r => {
     const ex = books.account(r.code);
@@ -139,10 +152,29 @@ function importCSV(kind, text) {
     books.saveFund({ name: r.name, restriction: (r.restriction || '').toLowerCase(), description: r.description, active: !/^(false|no|0)$/i.test(r.active || '') }, ex?.id);
   });
   else if (kind === 'contacts') each(r => {
-    const ex = books.contacts().find(c => c.name.toLowerCase() === (r.name || '').toLowerCase());
+    const name = personName(r);
+    const ex = books.contacts().find(c => c.name.toLowerCase() === name.toLowerCase());
     const progs = books.programs();
     const programs = r.programs ? r.programs.split(/[;,]/).map(x => x.trim()).filter(Boolean).map(x => progs.find(p => p.id === x || p.name.toLowerCase() === x.toLowerCase())?.id).filter(Boolean) : undefined;
-    books.saveContact({ ...r, kind: (r.kind || 'member').toLowerCase(), programs }, ex?.id);
+    // A Slack "status" (Member, Owner) is an account status, not a membership status.
+    const { status, userid, ...rest } = r;
+    books.saveContact({ ...rest, name, kind: (r.kind || 'member').toLowerCase(), programs }, ex?.id);
+  });
+  else if (kind === 'officers') each(r => {
+    const name = personName(r), email = pick(r, 'email', 'email_address'), chat = chatId(r);
+    const title = pick(r, 'title', 'office', 'position');
+    if (!title) throw new BookError(`${name || 'This row'} has no office. Add a "title" column with the office held (for example Secretary).`);
+    const ents = books.entities();
+    const ev = pick(r, 'entity');
+    const entity = !ev || /^main$/i.test(ev) ? 'main' : (ents.find(e => e.id === ev || [e.name, e.legal_name].some(n => String(n || '').toLowerCase() === ev.toLowerCase()))?.id);
+    if (!entity) throw new BookError(`Unknown entity "${ev}". Use the name of a sub-corporation, or leave it blank for the main organization.`);
+    // The same officer imported twice is updated, not doubled: matched by chat ID, then email, then office and name.
+    const all = org.officers();
+    const ex = (chat && all.find(o => o.chat_id === chat)) || (email && all.find(o => String(o.email).toLowerCase() === email.toLowerCase() && o.title.toLowerCase() === title.toLowerCase()))
+      || all.find(o => o.title.toLowerCase() === title.toLowerCase() && String(o.name).toLowerCase() === name.toLowerCase());
+    org.saveOfficer({ name, title, email, chat_id: chat, phone: pick(r, 'phone', 'mobile'), body: pick(r, 'body') || ex?.body || 'Officers', entity,
+      term_start: pick(r, 'term_start', 'start') || ex?.term_start || '', term_end: pick(r, 'term_end', 'end') || ex?.term_end || '',
+      resolution: pick(r, 'resolution') || ex?.resolution || '', notes: pick(r, 'notes') || ex?.notes || '' }, ex?.id);
   });
   else if (kind === 'programs') each(r => {
     const ex = books.programs().find(p => p.name.toLowerCase() === (r.name || '').toLowerCase());
@@ -180,7 +212,7 @@ function importCSV(kind, text) {
       } catch (e) { errors.push(`Entry "${k}" (row ${g[0]._row}): ${e.message}`); }
     }
   } else throw new BookError('Unknown import type.');
-  return { imported: ok, errors };
+  return { imported: ok, errors, skipped };
 }
 
 // ---------- state ----------
