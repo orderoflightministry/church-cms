@@ -41,8 +41,8 @@ DRMA™ · Ordo Lux Publishing
 | 1.21 | Import a .zip into the corporate kit | [[1. Governance]] |
 | 1.22 | Create a document from a template | [[1. Governance]] |
 | 1.23 | Describe a document | [[1. Governance]] |
-| 1.24 | Delete a document from the corporate kit | [[1. Governance]] |
-| 1.25 | Add a folder to the corporate kit | [[1. Governance]] |
+| 1.24 | Find, download or delete a document in the corporate kit | [[1. Governance]] |
+| 1.25 | Add, rename or delete a folder in the corporate kit | [[1. Governance]] |
 | 1.26 | Export the corporate kit | [[1. Governance]] |
 | 1.27 | Add a compliance reminder | [[1. Governance]] |
 | 1.28 | Mark a reminder done | [[1. Governance]] |
@@ -74,7 +74,7 @@ DRMA™ · Ordo Lux Publishing
 | 3.3 | Review past officers | [[3. Officers]] |
 | 3.4 | Import officers from Slack | [[3. Officers]] |
 | 3.5 | Update officers from a new Slack export | [[3. Officers]] |
-| 3.6 | Save the roster to the corporate kit | [[3. Officers]] |
+| 3.6 | Save or print the roster | [[3. Officers]] |
 | 3.7 | Give an officer a task | [[3. Officers]] |
 | 3.8 | Add an update to a task | [[3. Officers]] |
 | 3.9 | Change or delete a task | [[3. Officers]] |
