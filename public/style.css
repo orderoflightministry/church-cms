@@ -205,3 +205,6 @@ table.irs.ref td { font-size: 13px; }
 .guide table { margin: 8px 0 14px; }
 .guide h5 { font-size: 14px; margin: 16px 0 4px; }
 .guide h6 { font-size: 13px; margin: 12px 0 4px; }
+.guide blockquote { margin: 6px 0; padding: 4px 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.lexlist { columns: 2; column-gap: 32px; list-style: none; padding-left: 0; }
+.lexlist li { break-inside: avoid; }

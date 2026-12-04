@@ -123,7 +123,7 @@ const NAV = [
   ['sep', '6. Accounts and Records'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['budgets', 'Budgets and Year-End'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'], ['programs', 'Ministries and Projects'], ['time', 'Time and Billing'], ['trust', 'Client Trust Ledger'],
   ['sep', '7. Publications'], ['reports', 'Reports'],
   ['sep', '8. Forms'], ['tax', 'Tax Filings'],
-  ['sep', '9. Lexicon'], ['guides', 'Guides'], ['citator', 'Citator'],
+  ['sep', '9. Lexicon'], ['lexicon', 'Lexicon'], ['guides', 'Guides'], ['citator', 'Citator'],
   ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
 ];
 const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events', matter: 'matters', refunds: 'tax' };

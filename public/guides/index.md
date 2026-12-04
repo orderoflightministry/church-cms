@@ -79,6 +79,15 @@ DRMA™ · Ordo Lux Publishing
 | 4.20 | Add a docket entry | [[4. Registers]] |
 | 4.21 | Add a date to a matter | [[4. Registers]] |
 | 4.22 | Review the audit log | [[4. Registers]] |
+| 5.1 | Seal an instrument | [[5. Marks]] |
+| 5.2 | Retire a lost or compromised seal | [[5. Marks]] |
+| 5.3 | Endorse an instrument for deposit | [[5. Marks]] |
+| 5.4 | Endorse an instrument to a named person | [[5. Marks]] |
+| 5.5 | Endorse an instrument in blank | [[5. Marks]] |
+| 5.6 | Endorse an instrument without recourse | [[5. Marks]] |
+| 5.7 | Authorize another officer to endorse | [[5. Marks]] |
+| 5.8 | Record a banker's acceptance acquired | [[5. Marks]] |
+| 5.9 | Record a banker's acceptance paid at maturity | [[5. Marks]] |
 | 6.1 | Add an account | [[6. Accounts and Records]] |
 | 6.2 | Retire an account | [[6. Accounts and Records]] |
 | 6.3 | Record an opening bank balance | [[6. Accounts and Records]] |
@@ -107,20 +116,20 @@ DRMA™ · Ordo Lux Publishing
 | 6.26 | Tick what cleared | [[6. Accounts and Records]] |
 | 6.27 | Finish the month | [[6. Accounts and Records]] |
 | 6.28 | Reopen the latest month | [[6. Accounts and Records]] |
-| 6.27 | Enter a giving batch | [[6. Accounts and Records]] |
-| 6.28 | Print the deposit report | [[6. Accounts and Records]] |
-| 6.29 | Record a pledge | [[6. Accounts and Records]] |
-| 6.30 | Prepare giving statements | [[6. Accounts and Records]] |
-| 6.31 | Add a receipt | [[6. Accounts and Records]] |
-| 6.32 | Add a ministry or project | [[6. Accounts and Records]] |
-| 6.33 | Review a ministry or project | [[6. Accounts and Records]] |
-| 6.34 | Record time | [[6. Accounts and Records]] |
-| 6.35 | Record an expense on a matter | [[6. Accounts and Records]] |
-| 6.36 | Bill a matter | [[6. Accounts and Records]] |
-| 6.37 | Deposit to trust | [[6. Accounts and Records]] |
-| 6.38 | Pay out of trust | [[6. Accounts and Records]] |
-| 6.39 | Transfer earned fees to operating | [[6. Accounts and Records]] |
-| 6.40 | Reconcile the trust account | [[6. Accounts and Records]] |
+| 6.29 | Enter a giving batch | [[6. Accounts and Records]] |
+| 6.30 | Print the deposit report | [[6. Accounts and Records]] |
+| 6.31 | Record a pledge | [[6. Accounts and Records]] |
+| 6.32 | Prepare giving statements | [[6. Accounts and Records]] |
+| 6.33 | Add a receipt | [[6. Accounts and Records]] |
+| 6.34 | Add a ministry or project | [[6. Accounts and Records]] |
+| 6.35 | Review a ministry or project | [[6. Accounts and Records]] |
+| 6.36 | Record time | [[6. Accounts and Records]] |
+| 6.37 | Record an expense on a matter | [[6. Accounts and Records]] |
+| 6.38 | Bill a matter | [[6. Accounts and Records]] |
+| 6.39 | Deposit to trust | [[6. Accounts and Records]] |
+| 6.40 | Pay out of trust | [[6. Accounts and Records]] |
+| 6.41 | Transfer earned fees to operating | [[6. Accounts and Records]] |
+| 6.42 | Reconcile the trust account | [[6. Accounts and Records]] |
 | 7.1 | Run the trial balance | [[7. Publications]] |
 | 7.2 | Run the Statement of Financial Position or Balance Sheet | [[7. Publications]] |
 | 7.3 | Run the Statement of Activities or Income Statement | [[7. Publications]] |
@@ -137,3 +146,4 @@ DRMA™ · Ordo Lux Publishing
 | 8.7 | Prepare a refund claim | [[8. Forms]] |
 | 9.1 | Open a guide | [[9. Lexicon]] |
 | 9.2 | Check the citations in a text | [[9. Lexicon]] |
+| 9.3 | Look up a term | [[9. Lexicon]] |

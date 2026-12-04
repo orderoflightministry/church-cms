@@ -13,9 +13,9 @@ const GUIDE_FOR = {
   officers: ['3', '3.1'], tasks: ['3', '3.5'],
   people: ['4', '4.1'], person: ['4', '4.1'], contacts: ['4', '4.1'], data: ['4', '4.3'], inventory: ['4', '4.5'], item: ['4', '4.5'], waste: ['4', '4.10'], volunteers: ['4', '4.11'], care: ['4', '4.16'], matters: ['4', '4.19'], audit: ['4', '4.22'],
   accounts: ['6', '6.1'], funds: ['6', '6.6'], journal: ['6', '6.5'], bills: ['6', '6.7'], bill: ['6', '6.7'], invoices: ['6', '6.11'], invoice: ['6', '6.11'],
-  payroll: ['6', '6.15'], payrun: ['6', '6.16'], budgets: ['6', '6.19'], reconcile: ['6', '6.23'], giving: ['6', '6.27'], receipts: ['6', '6.31'], programs: ['6', '6.32'], time: ['6', '6.34'], trust: ['6', '6.40'],
-  matter: ['4', '4.19'], statements: ['6', '6.30'], program: ['6', '6.33'],
-  reports: ['7', '7.1'], tax: ['8', '8.1'], refunds: ['8', '8.7'], citator: ['9', '9.2'],
+  payroll: ['6', '6.15'], payrun: ['6', '6.16'], budgets: ['6', '6.19'], reconcile: ['6', '6.23'], giving: ['6', '6.29'], receipts: ['6', '6.33'], programs: ['6', '6.34'], time: ['6', '6.36'], trust: ['6', '6.39'],
+  matter: ['4', '4.19'], statements: ['6', '6.32'], program: ['6', '6.35'],
+  reports: ['7', '7.1'], tax: ['8', '8.1'], refunds: ['8', '8.7'], citator: ['9', '9.2'], lexicon: ['9', '9.3'],
 };
 const guideTitle = n => { const g = GUIDES.find(x => x[0] === n); return g ? `${g[0]}. ${g[1]}` : ''; };
 const activityId = num => 'activity-' + String(num).replace(/\./g, '-');
@@ -24,16 +24,19 @@ const activityId = num => 'activity-' + String(num).replace(/\./g, '-');
 function guideHtml(md) {
   const inline = s => esc(s)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[\[((\d)\. [^\]]*)\]\]/g, (m, t, n) => `<a href="#/guides/${n}">${t}</a>`)
-    .replace(/\[\[([^\]]+)\]\]/g, '$1');
+    .replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<em>$2</em>')
+    .replace(/\[\[([^\]|]+?)(?:\|([^\]]+))?\]\]/g, (m, target, label) => wikiLink(target, label))
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   const out = []; let list = null, sub = null, table = null, para = [];
   const flushPara = () => { if (para.length) out.push(`<p>${inline(para.join(' '))}</p>`); para = []; };
   const closeSub = () => { if (sub) { list.items[list.items.length - 1] += `<ul>${sub.map(i => `<li>${i}</li>`).join('')}</ul>`; sub = null; } };
   const closeList = () => { closeSub(); if (list) out.push(`<${list.tag}>${list.items.map(i => `<li>${i}</li>`).join('')}</${list.tag}>`); list = null; };
   const closeTable = () => { if (table) out.push(`<table class="keep-table"><tr>${table[0].map(c => `<th>${inline(c)}</th>`).join('')}</tr>${table.slice(1).map(r => `<tr>${r.map(c => `<td>${/^\d+\.\d+$/.test(c) ? `<a href="#/guides/${c.split('.')[0]}?activity=${c}">${c}</a>` : inline(c)}</td>`).join('')}</tr>`).join('')}</table>`); table = null; };
   const closeAll = () => { flushPara(); closeList(); closeTable(); };
+  md = md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
   for (const raw of md.split(/\r?\n/)) {
-    const line = raw.replace(/\s+$/, '');
+    let line = raw.replace(/\s+$/, '');
+    if (/^>\s?/.test(line)) { line = line.replace(/^>\s?/, '').replace(/^\[!(\w+)\][+-]?\s*/, ''); if (!line.trim()) { flushPara(); continue; } closeList(); closeTable(); out.push(`<blockquote>${inline(line)}</blockquote>`); continue; }
     let m;
     if (!line.trim()) { flushPara(); continue; }
     if ((m = line.match(/^(#{1,6}) (.+)$/))) {
@@ -65,6 +68,7 @@ const guideText = async n => guideCache[n] ??= await fetch(`/guides/${n}.md`).th
 views.guides = async (n) => {
   const tabs = `<div class="tabs no-print">${[['', 'All guides'], ...GUIDES.map(g => [g[0], `${g[0]}. ${g[1]}`])].map(([k, l]) => `<a href="#/guides${k ? '/' + k : ''}" class="${(n || '') === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>`;
   const md = await guideText(n || 'index');
+  try { await loadLexicon(); } catch {}
   const body = md.replace(/^# .*\n/, '');
   main(`<h1>${esc(n ? guideTitle(n) : 'Guides')}<span class="grow"></span><button onclick="window.print()">Print</button></h1>
     ${tabs}<div class="panel guide">${guideHtml(body)}</div>`);
@@ -79,3 +83,48 @@ function addGuideButton(view) {
   if (!g || !h1 || h1.querySelector('.guide-link')) return;
   h1.insertAdjacentHTML('beforeend', `<a class="btn guide-link no-print" href="#/guides/${g[0]}${g[1] ? '?activity=' + g[1] : ''}" title="${esc(guideTitle(g[0]))}">Guide</a>`);
 }
+
+// ---------- Lexicon ----------
+// The definitions in the vault's 000. ARCHIVE/900. LEXICON, read as they are kept there.
+let lexIndex = null;
+async function loadLexicon(force) {
+  if (lexIndex && !force) return lexIndex;
+  const d = await get('/api/lexicon');
+  const by = new Map();
+  for (const e of d.entries) { by.set(e.name.toLowerCase(), e); if (!by.has(e.term.toLowerCase())) by.set(e.term.toLowerCase(), e); }
+  lexIndex = { ...d, by };
+  return lexIndex;
+}
+const lexHref = e => `#/lexicon?path=${encodeURIComponent(e.path)}`;
+// [[Target|Label]]: a section guide, a Lexicon entry, or the label alone. Target and label arrive escaped.
+function wikiLink(target, label) {
+  const plain = target.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/#.*$/, '').trim();
+  const shown = label || esc(plain);
+  const g = target.match(/^(\d)\. /);
+  if (g) return `<a href="#/guides/${g[1]}">${shown}</a>`;
+  const raw = plain.toLowerCase();
+  const e = lexIndex && (lexIndex.by.get(raw) || lexIndex.by.get('def, ' + raw));
+  return e ? `<a href="${lexHref(e)}">${shown}</a>` : shown;
+}
+
+views.lexicon = async () => {
+  const d = await loadLexicon(true);
+  const want = new URLSearchParams(location.hash.split('?')[1] || '').get('path');
+  if (want) {
+    const e = await get(`/api/lexicon/entry?path=${encodeURIComponent(want)}`);
+    main(`<h1><a href="#/lexicon">Lexicon</a> / ${esc(e.name.replace(/^DEF, /i, ''))}<span class="grow"></span><button onclick="window.print()">Print</button></h1>
+      <div class="panel guide">${guideHtml(e.text)}</div>`);
+    return;
+  }
+  const groups = [...new Set(d.entries.map(e => e.group))];
+  main(`<h1>Lexicon<span class="grow"></span><button onclick="window.print()">Print</button></h1>
+    <div class="panel row no-print"><label>Search<input id="lq"></label><label>Folder<select id="lg"><option value="">All</option>${groups.map(g => `<option value="${esc(g)}">${esc(g || d.folder)}</option>`).join('')}</select></label></div>
+    <div id="lout"></div>`);
+  const draw = () => {
+    const q = $('#lq').value.toLowerCase(), g = $('#lg').value;
+    const rows = d.entries.filter(e => (!g || e.group === g) && (!q || e.term.toLowerCase().includes(q)));
+    $('#lout').innerHTML = rows.length ? `<div class="panel guide"><ul class="lexlist">${rows.map(e => `<li><a href="${lexHref(e)}">${esc(e.term)}</a>${e.group ? ` <span class="muted">${esc(e.group)}</span>` : ''}</li>`).join('')}</ul></div>`
+      : `<p class="muted">${d.entries.length ? 'No entries match.' : `No entries in ${esc(d.folder)}.`}</p>`;
+  };
+  $('#lq').addEventListener('input', draw); $('#lg').addEventListener('change', draw); draw();
+};

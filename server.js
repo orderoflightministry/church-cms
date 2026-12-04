@@ -25,6 +25,7 @@ const { Org } = require('./lib/org');
 const { Ops, TAX_FORMS, WASTE_REASONS, WORKER_TYPES, PERIODS } = require('./lib/ops');
 const { Legal } = require('./lib/legal');
 const { Citator } = require('./lib/citator');
+const { Lexicon } = require('./lib/lexicon');
 const { Enterprise, registerEnterpriseRoutes } = require('./lib/enterprise');
 
 // DRMA_DEMO=1 (npm run demo) uses its own settings file and the demonstration vault, never the live ones.
@@ -67,6 +68,7 @@ const tasks = new Tasks(store, books, org, msgConfig);
 try { const posted = org.postOpeningInventory(); if (posted.length) console.log(`Put ${posted.length} inventory item(s) on the books.`); } catch (e) { console.error('Could not post opening inventory:', e.message); }
 const legal = new Legal(store, books);
 const citator = new Citator(store, () => config.courtlistener_token);
+const lexicon = new Lexicon(store);
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.pdf': 'application/pdf', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
@@ -263,6 +265,8 @@ const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' 
 const enterprise = new Enterprise(store, books, { org, kit });
 registerEnterpriseRoutes(route, enterprise);
 route('GET', '/api/state', () => state());
+route('GET', '/api/lexicon', () => lexicon.list());
+route('GET', '/api/lexicon/entry', (b, p, q) => lexicon.read(q.get('path')));
 // First run: name the organization and say what kind it is. A business keeps the church's accounts, programs and
 // filings only where they already have activity; the rest are set inactive and can be turned back on.
 route('POST', '/api/setup', (b) => {
