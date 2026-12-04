@@ -3,35 +3,33 @@
 // Shares helpers and state (S) with app.js.
 
 const GUIDES = [
-  ['01', 'Setting Up Your Organization', ['dashboard', 'settings']],
-  ['02', 'Sub-Corporations and Working In', ['entities', 'entity']],
-  ['03', 'Chart of Accounts and Journal', ['accounts', 'journal', 'funds']],
-  ['04', 'People', ['people', 'person', 'contacts', 'data']],
-  ['05', 'Bills', ['bills', 'bill']],
-  ['06', 'Invoices', ['invoices', 'invoice']],
-  ['07', 'Inventory, Farm and Kitchen', ['inventory', 'item', 'waste']],
-  ['08', 'Payroll', ['payroll', 'payrun']],
-  ['09', 'Budgets and Year-End', ['budgets']],
-  ['10', 'Bank Reconciliation', ['reconcile']],
-  ['11', 'Reports', ['reports']],
-  ['12', 'Tax Filings', ['tax']],
-  ['13', 'Officers and Directors', ['officers', 'tasks']],
+  ['1', 'Governance'], ['2', 'Communications'], ['3', 'Officers'], ['4', 'Registers'], ['5', 'Marks'],
+  ['6', 'Accounts and Records'], ['7', 'Publications'], ['8', 'Forms'], ['9', 'Lexicon'],
 ];
-const guideFor = view => GUIDES.find(g => g[2].includes(view));
-const guideTitle = n => { const g = GUIDES.find(x => x[0] === n); return g ? `Guide ${g[0]}, ${g[1]}` : ''; };
+// The guide each screen opens, and the activity it opens at.
+const GUIDE_FOR = {
+  dashboard: ['1', '1.1'], settings: ['1', '1.2'], entities: ['1', '1.6'], entity: ['1', '1.6'], enterprise: ['1'], kit: ['1'], compliance: ['1'],
+  messages: ['2'], events: ['2'], calendar: ['2'],
+  officers: ['3', '3.1'], tasks: ['3', '3.5'],
+  people: ['4', '4.1'], person: ['4', '4.1'], contacts: ['4', '4.1'], data: ['4', '4.3'], inventory: ['4', '4.5'], item: ['4', '4.5'], waste: ['4', '4.10'], volunteers: ['4'], care: ['4'], matters: ['4'], audit: ['4'],
+  accounts: ['6', '6.1'], funds: ['6', '6.6'], journal: ['6', '6.5'], bills: ['6', '6.7'], bill: ['6', '6.7'], invoices: ['6', '6.11'], invoice: ['6', '6.11'],
+  payroll: ['6', '6.15'], payrun: ['6', '6.16'], budgets: ['6', '6.19'], reconcile: ['6', '6.23'], giving: ['6'], receipts: ['6'], programs: ['6'], time: ['6'], trust: ['6'],
+  reports: ['7', '7.1'], tax: ['8', '8.1'], refunds: ['8'], citator: ['9'],
+};
+const guideTitle = n => { const g = GUIDES.find(x => x[0] === n); return g ? `${g[0]}. ${g[1]}` : ''; };
 const activityId = num => 'activity-' + String(num).replace(/\./g, '-');
 
 // The guides' Markdown: headings, numbered and bulleted lists (one level of nesting), bold, tables and [[links]].
 function guideHtml(md) {
   const inline = s => esc(s)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[\[(Guide (\d+),[^\]]*)\]\]/g, (m, t, n) => `<a href="#/guides/${n}">${t}</a>`)
+    .replace(/\[\[((\d)\. [^\]]*)\]\]/g, (m, t, n) => `<a href="#/guides/${n}">${t}</a>`)
     .replace(/\[\[([^\]]+)\]\]/g, '$1');
   const out = []; let list = null, sub = null, table = null, para = [];
   const flushPara = () => { if (para.length) out.push(`<p>${inline(para.join(' '))}</p>`); para = []; };
   const closeSub = () => { if (sub) { list.items[list.items.length - 1] += `<ul>${sub.map(i => `<li>${i}</li>`).join('')}</ul>`; sub = null; } };
   const closeList = () => { closeSub(); if (list) out.push(`<${list.tag}>${list.items.map(i => `<li>${i}</li>`).join('')}</${list.tag}>`); list = null; };
-  const closeTable = () => { if (table) out.push(`<table class="keep-table"><tr>${table[0].map(c => `<th>${inline(c)}</th>`).join('')}</tr>${table.slice(1).map(r => `<tr>${r.map(c => `<td>${/^\d+\.\d+$/.test(c) ? `<a href="#/guides/${c.split('.')[0].padStart(2, '0')}?activity=${c}">${c}</a>` : inline(c)}</td>`).join('')}</tr>`).join('')}</table>`); table = null; };
+  const closeTable = () => { if (table) out.push(`<table class="keep-table"><tr>${table[0].map(c => `<th>${inline(c)}</th>`).join('')}</tr>${table.slice(1).map(r => `<tr>${r.map(c => `<td>${/^\d+\.\d+$/.test(c) ? `<a href="#/guides/${c.split('.')[0]}?activity=${c}">${c}</a>` : inline(c)}</td>`).join('')}</tr>`).join('')}</table>`); table = null; };
   const closeAll = () => { flushPara(); closeList(); closeTable(); };
   for (const raw of md.split(/\r?\n/)) {
     const line = raw.replace(/\s+$/, '');
@@ -63,7 +61,7 @@ const guideCache = {};
 const guideText = async n => guideCache[n] ??= await fetch(`/guides/${n}.md`).then(r => { if (!r.ok) throw new Error('Guide not found.'); return r.text(); });
 
 views.guides = async (n) => {
-  const tabs = `<div class="tabs no-print">${[['', 'All guides'], ...GUIDES.map(g => [g[0], `${g[0]} ${g[1]}`])].map(([k, l]) => `<a href="#/guides${k ? '/' + k : ''}" class="${(n || '') === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>`;
+  const tabs = `<div class="tabs no-print">${[['', 'All guides'], ...GUIDES.map(g => [g[0], `${g[0]}. ${g[1]}`])].map(([k, l]) => `<a href="#/guides${k ? '/' + k : ''}" class="${(n || '') === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>`;
   const md = await guideText(n || 'index');
   const body = md.replace(/^# .*\n/, '');
   main(`<h1>${esc(n ? guideTitle(n) : 'Guides')}<span class="grow"></span><button onclick="window.print()">Print</button></h1>
@@ -74,8 +72,8 @@ views.guides = async (n) => {
 
 // Each screen with a guide gets a Guide button beside its title.
 function addGuideButton(view) {
-  const g = guideFor(view);
+  const g = GUIDE_FOR[view];
   const h1 = document.querySelector('#main h1');
   if (!g || !h1 || h1.querySelector('.guide-link')) return;
-  h1.insertAdjacentHTML('beforeend', `<a class="btn guide-link no-print" href="#/guides/${g[0]}" title="${esc(guideTitle(g[0]))}">Guide</a>`);
+  h1.insertAdjacentHTML('beforeend', `<a class="btn guide-link no-print" href="#/guides/${g[0]}${g[1] ? '?activity=' + g[1] : ''}" title="${esc(guideTitle(g[0]))}">Guide</a>`);
 }
