@@ -203,3 +203,5 @@ table.irs.ref td { font-size: 13px; }
 .guide li { margin: 3px 0; }
 .guide p { margin: 8px 0; }
 .guide table { margin: 8px 0 14px; }
+.guide h5 { font-size: 14px; margin: 16px 0 4px; }
+.guide h6 { font-size: 13px; margin: 12px 0 4px; }

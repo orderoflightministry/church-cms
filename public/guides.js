@@ -14,7 +14,7 @@ const GUIDE_FOR = {
   people: ['4', '4.1'], person: ['4', '4.1'], contacts: ['4', '4.1'], data: ['4', '4.3'], inventory: ['4', '4.5'], item: ['4', '4.5'], waste: ['4', '4.10'], volunteers: ['4'], care: ['4'], matters: ['4'], audit: ['4'],
   accounts: ['6', '6.1'], funds: ['6', '6.6'], journal: ['6', '6.5'], bills: ['6', '6.7'], bill: ['6', '6.7'], invoices: ['6', '6.11'], invoice: ['6', '6.11'],
   payroll: ['6', '6.15'], payrun: ['6', '6.16'], budgets: ['6', '6.19'], reconcile: ['6', '6.23'], giving: ['6'], receipts: ['6'], programs: ['6'], time: ['6'], trust: ['6'],
-  reports: ['7', '7.1'], tax: ['8', '8.1'], refunds: ['8'], citator: ['9', '9.2'],
+  reports: ['7', '7.1'], tax: ['8', '8.1'], refunds: ['8', '8.7'], citator: ['9', '9.2'],
 };
 const guideTitle = n => { const g = GUIDES.find(x => x[0] === n); return g ? `${g[0]}. ${g[1]}` : ''; };
 const activityId = num => 'activity-' + String(num).replace(/\./g, '-');
@@ -35,10 +35,11 @@ function guideHtml(md) {
     const line = raw.replace(/\s+$/, '');
     let m;
     if (!line.trim()) { flushPara(); continue; }
-    if ((m = line.match(/^(#{1,3}) (.+)$/))) {
+    if ((m = line.match(/^(#{1,6}) (.+)$/))) {
       closeAll();
       const a = m[2].match(/^Activity (\d+\.\d+) /);
-      out.push(`<h${m[1].length + 1}${a ? ` id="${activityId(a[1])}"` : ''}>${inline(m[2])}</h${m[1].length + 1}>`);
+      const h = Math.min(m[1].length + 1, 6);
+      out.push(`<h${h}${a ? ` id="${activityId(a[1])}"` : ''}>${inline(m[2])}</h${h}>`);
     } else if (line.startsWith('|')) {
       flushPara(); closeList();
       const cells = line.split('|').slice(1, -1).map(c => c.trim());
