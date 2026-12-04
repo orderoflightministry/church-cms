@@ -28,6 +28,17 @@ DRMA™ · Ordo Lux Publishing
 | 1.8 | Set a sub-corporation's own unemployment rates | [[1. Governance]] |
 | 1.9 | Set a sub-corporation's own invoice wording | [[1. Governance]] |
 | 1.10 | Work in one organization | [[1. Governance]] |
+| 2.1 | Set up email | [[2. Communications]] |
+| 2.2 | Set up text messages | [[2. Communications]] |
+| 2.3 | Set up the officers' chat | [[2. Communications]] |
+| 2.4 | Send a message | [[2. Communications]] |
+| 2.5 | Set birthday and anniversary wishes | [[2. Communications]] |
+| 2.6 | Add an event | [[2. Communications]] |
+| 2.7 | Sign people up for an event | [[2. Communications]] |
+| 2.8 | Check people in | [[2. Communications]] |
+| 2.9 | Message everyone registered | [[2. Communications]] |
+| 2.10 | Add a date to the calendar | [[2. Communications]] |
+| 2.11 | Put the calendar in your own calendar program | [[2. Communications]] |
 | 3.1 | Add an officer or director | [[3. Officers]] |
 | 3.2 | Import officers from Slack | [[3. Officers]] |
 | 3.3 | Update officers from a new Slack export | [[3. Officers]] |
@@ -84,3 +95,5 @@ DRMA™ · Ordo Lux Publishing
 | 8.4 | Prepare Schedule K-1 for each partner | [[8. Forms]] |
 | 8.5 | Prepare Schedule C for a sole proprietorship | [[8. Forms]] |
 | 8.6 | Save a return to filing records | [[8. Forms]] |
+| 9.1 | Open a guide | [[9. Lexicon]] |
+| 9.2 | Check the citations in a text | [[9. Lexicon]] |

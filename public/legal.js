@@ -62,7 +62,7 @@ views.matter = async id => {
   const line = (l, v) => v ? `<div><span class="muted">${l}:</span> ${v}</div>` : '';
   main(`<h1><a href="#/matters">Matters</a> / ${esc(m.id)} ${pill(m.status)}<span class="grow"></span>
       <button onclick="editMatter('${esc(m.id)}')">Edit</button><button onclick="editTime(null,'${esc(m.id)}')">Add time</button><button onclick="editTime(null,'${esc(m.id)}','expense')">Add expense</button>
-      <button onclick="billMatter('${esc(m.id)}')">Bill unbilled</button><button onclick="trustForm('${esc(m.id)}','deposit')">Trust deposit</button><button onclick="editEvent(null,'${esc(m.id)}')">Add date</button></h1>
+      <button onclick="billMatter('${esc(m.id)}')">Bill unbilled</button><button onclick="trustForm('${esc(m.id)}','deposit')">Trust deposit</button><button onclick="editCaseDate(null,'${esc(m.id)}')">Add date</button></h1>
     <h2 style="margin-top:0">${esc(m.title)}</h2>
     <div class="grid"><div class="panel">${line('Kind', esc(m.kind))}${line('Client', m.client ? `<a href="#/person/${encodeURIComponent(m.client)}">${esc(contactName(m.client))}</a>` : '')}
       ${line('Court or tribunal', esc(m.court))}${line('Case no.', esc(m.case_number))}${line('Responsible', esc(m.responsible))}${line('Rate', m.rate ? money(m.rate) + ' an hour' : '')}
@@ -96,7 +96,7 @@ views.matter = async id => {
           return `<tr class="${x.status === 'void' ? 'void' : ''}"><td>${esc(x.date)}</td><td>${esc(x.id)}</td><td>${esc(x.kind)}</td><td>${esc(x.payee ? contactName(x.payee) : x.invoice)}</td><td>${esc(x.memo)}</td><td>${pill(x.status)}</td>
             <td class="n">${x.kind === 'deposit' ? '' : '-'}${money(x.amount)}</td><td class="n">${money(run / 100)}</td><td class="no-print">${x.status !== 'void' ? `<button class="small danger" onclick="voidTrust('${esc(x.id)}', '${esc(x.kind)}')">Void</button>` : ''}</td></tr>`;
         }).join('')}</table>` : '<p class="muted">No money held in trust for this matter.</p>');
-    } else out.innerHTML = `<div class="actions no-print" style="margin:0 0 10px"><button onclick="editEvent(null,'${esc(m.id)}')">Add date</button></div>${eventTable(d.events)}`;
+    } else out.innerHTML = `<div class="actions no-print" style="margin:0 0 10px"><button onclick="editCaseDate(null,'${esc(m.id)}')">Add date</button></div>${eventTable(d.events)}`;
   };
   onTabs('mptabs', draw); draw(matterPageTab);
 };
@@ -187,12 +187,12 @@ views.trust = async () => {
 function eventTable(rows) {
   if (!rows.length) return '<p class="muted">Nothing on the calendar.</p>';
   return `<table><tr><th>Date</th><th>Time</th><th>Kind</th><th>Title</th><th>Matter</th><th>Location</th><th>Done</th></tr>
-    ${rows.map(e => `<tr class="click ${e.done ? 'void' : ''}" onclick="editEvent('${esc(e.id)}')"><td>${esc(e.date)}</td><td>${esc(e.time)}${e.end_time ? '–' + esc(e.end_time) : ''}</td><td>${esc(e.kind)}</td><td>${esc(e.title)}</td>
+    ${rows.map(e => `<tr class="click ${e.done ? 'void' : ''}" onclick="editCaseDate('${esc(e.id)}')"><td>${esc(e.date)}</td><td>${esc(e.time)}${e.end_time ? '–' + esc(e.end_time) : ''}</td><td>${esc(e.kind)}</td><td>${esc(e.title)}</td>
       <td>${esc(matterName(e.matter))}</td><td>${esc(e.location)}</td><td>${e.done ? '✓' : ''}</td></tr>`).join('')}</table>`;
 }
 views.calendar = async () => {
   const end = new Date(S.today + 'T00:00:00Z'); end.setUTCDate(end.getUTCDate() + 90);
-  main(`<h1>Calendar<span class="grow"></span><a class="btn" href="/export/calendar.ics" title="Add to Outlook, Google, Apple or Thunderbird calendar">Download .ics</a><button class="primary" onclick="editEvent()">New date</button></h1>
+  main(`<h1>Calendar<span class="grow"></span><a class="btn" href="/export/calendar.ics" title="Add to Outlook, Google, Apple or Thunderbird calendar">Download .ics</a><button class="primary" onclick="editCaseDate()">New date</button></h1>
     <div class="panel row no-print"><label class="fit">From<input type="date" id="cf" value="${S.today}"></label><label class="fit">To<input type="date" id="ct" value="${end.toISOString().slice(0, 10)}"></label>
       <label>Matter<select id="cm">${matterOptions('', 'All matters')}</select></label><label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="cd" style="width:auto"> Show done</label></div><div id="clist"></div>`);
   const draw = async () => {
@@ -202,7 +202,7 @@ views.calendar = async () => {
   };
   ['#cf', '#ct', '#cm', '#cd'].forEach(s => $(s).addEventListener('change', draw)); draw();
 };
-async function editEvent(id, matterId) {
+async function editCaseDate(id, matterId) {
   const e = id ? (await get('/api/calendar')).find(x => x.id === id) : { date: S.today, kind: 'Hearing', matter: matterId || '' };
   if (!e) return toast('Event not found', true);
   modal(`<h1>${id ? 'Edit date' : 'New date'}</h1><form id="evf">
