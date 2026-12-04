@@ -111,7 +111,8 @@ const WS = () => { let w = 'main'; try { w = localStorage.getItem('drma.workspac
 const wsName = () => WS() === 'main' ? S.settings.name : (S.entities.find(e => e.id === WS()) || {}).name;
 const wsLogo = () => WS() === 'main' ? S.settings.logo : (S.entities.find(e => e.id === WS()) || {}).logo;
 function setWorkspace(id) { try { localStorage.setItem('drma.workspace', id); } catch {} location.hash = '#/dashboard'; render(); }
-// Screens for the church's own work, left out of a sub-corporation's menu.
+// Screens for the church's own work, left out of a sub-corporation's menu. Messages stays in a business's own menu,
+// because the officers' email and chat accounts that Officer Tasks sends through are set up there.
 const CHURCH_ONLY = new Set(['giving', 'events', 'messages', 'volunteers', 'care', 'entities']);
 const NAV = [
   ['dashboard', 'Dashboard'],
@@ -131,7 +132,7 @@ function chrome() {
   const ws = WS(), church = ws === 'main' && S.settings.org_type !== 'business';
   let open = {}; try { open = JSON.parse(localStorage.getItem('drma.navopen') || '{}'); } catch {}
   const groups = []; let g = { label: '', items: [] }; groups.push(g);
-  for (const [k, l] of NAV) { if (k === 'sep') { g = { label: l, items: [] }; groups.push(g); } else if (church || !CHURCH_ONLY.has(k)) g.items.push([k, k === 'programs' && !church ? 'Projects' : l]); }
+  for (const [k, l] of NAV) { if (k === 'sep') { g = { label: l, items: [] }; groups.push(g); } else if (church || !CHURCH_ONLY.has(k) || (k === 'messages' && ws === 'main')) g.items.push([k, k === 'programs' && !church ? 'Projects' : l]); }
   const link = ([k, l]) => `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`;
   const picker = (S.entities || []).length ? `<label class="ws">Working in<select id="wsel">${[['main', S.settings.name, { business: 'Business', nonprofit: 'Nonprofit' }[S.settings.org_type] || 'Church'], ...S.entities.filter(e => e.active || e.id === ws).map(e => [e.id, e.name, e.kind || ''])].map(([id, n, t]) => `<option value="${esc(id)}" ${id === ws ? 'selected' : ''}>${esc(n)}${t ? ` (${esc(t)})` : ''}</option>`).join('')}</select></label>` : '';
   $('#nav').innerHTML = picker + groups.filter(x => x.items.length).map(x => !x.label ? x.items.map(link).join('') : (() => { const here = x.items.some(([k]) => cur === k || NAV_ALIAS[cur] === k); return `<details class="navgrp" data-g="${esc(x.label)}" ${here || open[x.label] ? 'open' : ''}><summary>${esc(x.label)}</summary>${x.items.map(link).join('')}</details>`; })()).join('');
