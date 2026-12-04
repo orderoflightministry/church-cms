@@ -28,6 +28,19 @@ DRMA™ · Ordo Lux Publishing
 | 1.8 | Set a sub-corporation's own unemployment rates | [[1. Governance]] |
 | 1.9 | Set a sub-corporation's own invoice wording | [[1. Governance]] |
 | 1.10 | Work in one organization | [[1. Governance]] |
+| 1.11 | Set up the volume folders | [[1. Governance]] |
+| 1.12 | Keep a record on a form | [[1. Governance]] |
+| 1.13 | Prepare a document from a record | [[1. Governance]] |
+| 1.14 | Revise a record | [[1. Governance]] |
+| 1.15 | File documents in the corporate kit | [[1. Governance]] |
+| 1.16 | Import a .zip into the corporate kit | [[1. Governance]] |
+| 1.17 | Create a document from a template | [[1. Governance]] |
+| 1.18 | Describe a document | [[1. Governance]] |
+| 1.19 | Add a folder to the corporate kit | [[1. Governance]] |
+| 1.20 | Export the corporate kit | [[1. Governance]] |
+| 1.21 | Add a compliance reminder | [[1. Governance]] |
+| 1.22 | Mark a reminder done | [[1. Governance]] |
+| 1.23 | Put the reminders in your calendar | [[1. Governance]] |
 | 2.1 | Set up email | [[2. Communications]] |
 | 2.2 | Set up text messages | [[2. Communications]] |
 | 2.3 | Set up the officers' chat | [[2. Communications]] |
@@ -54,6 +67,18 @@ DRMA™ · Ordo Lux Publishing
 | 4.8 | Take a physical count | [[4. Registers]] |
 | 4.9 | Send farm produce to the kitchen | [[4. Registers]] |
 | 4.10 | Record kitchen waste | [[4. Registers]] |
+| 4.11 | Add a volunteer shift | [[4. Registers]] |
+| 4.12 | Sign volunteers up | [[4. Registers]] |
+| 4.13 | Record who served | [[4. Registers]] |
+| 4.14 | Record a volunteer's clearances | [[4. Registers]] |
+| 4.15 | Review volunteer hours | [[4. Registers]] |
+| 4.16 | Add a care entry | [[4. Registers]] |
+| 4.17 | Complete a follow-up | [[4. Registers]] |
+| 4.18 | Bring in prayer requests from the members app | [[4. Registers]] |
+| 4.19 | Open a matter | [[4. Registers]] |
+| 4.20 | Add a docket entry | [[4. Registers]] |
+| 4.21 | Add a date to a matter | [[4. Registers]] |
+| 4.22 | Review the audit log | [[4. Registers]] |
 | 6.1 | Add an account | [[6. Accounts and Records]] |
 | 6.2 | Retire an account | [[6. Accounts and Records]] |
 | 6.3 | Record an opening bank balance | [[6. Accounts and Records]] |
@@ -82,6 +107,20 @@ DRMA™ · Ordo Lux Publishing
 | 6.26 | Tick what cleared | [[6. Accounts and Records]] |
 | 6.27 | Finish the month | [[6. Accounts and Records]] |
 | 6.28 | Reopen the latest month | [[6. Accounts and Records]] |
+| 6.27 | Enter a giving batch | [[6. Accounts and Records]] |
+| 6.28 | Print the deposit report | [[6. Accounts and Records]] |
+| 6.29 | Record a pledge | [[6. Accounts and Records]] |
+| 6.30 | Prepare giving statements | [[6. Accounts and Records]] |
+| 6.31 | Add a receipt | [[6. Accounts and Records]] |
+| 6.32 | Add a ministry or project | [[6. Accounts and Records]] |
+| 6.33 | Review a ministry or project | [[6. Accounts and Records]] |
+| 6.34 | Record time | [[6. Accounts and Records]] |
+| 6.35 | Record an expense on a matter | [[6. Accounts and Records]] |
+| 6.36 | Bill a matter | [[6. Accounts and Records]] |
+| 6.37 | Deposit to trust | [[6. Accounts and Records]] |
+| 6.38 | Pay out of trust | [[6. Accounts and Records]] |
+| 6.39 | Transfer earned fees to operating | [[6. Accounts and Records]] |
+| 6.40 | Reconcile the trust account | [[6. Accounts and Records]] |
 | 7.1 | Run the trial balance | [[7. Publications]] |
 | 7.2 | Run the Statement of Financial Position or Balance Sheet | [[7. Publications]] |
 | 7.3 | Run the Statement of Activities or Income Statement | [[7. Publications]] |
@@ -95,5 +134,6 @@ DRMA™ · Ordo Lux Publishing
 | 8.4 | Prepare Schedule K-1 for each partner | [[8. Forms]] |
 | 8.5 | Prepare Schedule C for a sole proprietorship | [[8. Forms]] |
 | 8.6 | Save a return to filing records | [[8. Forms]] |
+| 8.7 | Prepare a refund claim | [[8. Forms]] |
 | 9.1 | Open a guide | [[9. Lexicon]] |
 | 9.2 | Check the citations in a text | [[9. Lexicon]] |

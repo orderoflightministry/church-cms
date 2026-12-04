@@ -8,12 +8,13 @@ const GUIDES = [
 ];
 // The guide each screen opens, and the activity it opens at.
 const GUIDE_FOR = {
-  dashboard: ['1', '1.1'], settings: ['1', '1.2'], entities: ['1', '1.6'], entity: ['1', '1.6'], enterprise: ['1'], kit: ['1'], compliance: ['1'],
+  dashboard: ['1', '1.1'], settings: ['1', '1.2'], entities: ['1', '1.6'], entity: ['1', '1.6'], enterprise: ['1', '1.12'], kit: ['1', '1.15'], compliance: ['1', '1.21'],
   messages: ['2', '2.4'], events: ['2', '2.6'], event: ['2', '2.7'], calendar: ['2', '2.10'],
   officers: ['3', '3.1'], tasks: ['3', '3.5'],
-  people: ['4', '4.1'], person: ['4', '4.1'], contacts: ['4', '4.1'], data: ['4', '4.3'], inventory: ['4', '4.5'], item: ['4', '4.5'], waste: ['4', '4.10'], volunteers: ['4'], care: ['4'], matters: ['4'], audit: ['4'],
+  people: ['4', '4.1'], person: ['4', '4.1'], contacts: ['4', '4.1'], data: ['4', '4.3'], inventory: ['4', '4.5'], item: ['4', '4.5'], waste: ['4', '4.10'], volunteers: ['4', '4.11'], care: ['4', '4.16'], matters: ['4', '4.19'], audit: ['4', '4.22'],
   accounts: ['6', '6.1'], funds: ['6', '6.6'], journal: ['6', '6.5'], bills: ['6', '6.7'], bill: ['6', '6.7'], invoices: ['6', '6.11'], invoice: ['6', '6.11'],
-  payroll: ['6', '6.15'], payrun: ['6', '6.16'], budgets: ['6', '6.19'], reconcile: ['6', '6.23'], giving: ['6'], receipts: ['6'], programs: ['6'], time: ['6'], trust: ['6'],
+  payroll: ['6', '6.15'], payrun: ['6', '6.16'], budgets: ['6', '6.19'], reconcile: ['6', '6.23'], giving: ['6', '6.27'], receipts: ['6', '6.31'], programs: ['6', '6.32'], time: ['6', '6.34'], trust: ['6', '6.40'],
+  matter: ['4', '4.19'], statements: ['6', '6.30'], program: ['6', '6.33'],
   reports: ['7', '7.1'], tax: ['8', '8.1'], refunds: ['8', '8.7'], citator: ['9', '9.2'],
 };
 const guideTitle = n => { const g = GUIDES.find(x => x[0] === n); return g ? `${g[0]}. ${g[1]}` : ''; };
