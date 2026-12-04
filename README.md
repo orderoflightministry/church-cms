@@ -23,6 +23,8 @@ Until you choose a vault, the app uses a `Demo Vault` folder next to `server.js`
 
 ## What's in it
 
+**Guides** (Guides): step-by-step instruction guides for each area, one numbered business activity at a time, with a Guide button on each screen that opens its own guide.
+
 **Accounting (double-entry, accrual basis)**
 - Journal entries with any number of lines. Debits must equal credits before an entry saves. Optionally require each fund to balance too (Settings).
 - Every line carries an account, a fund and an optional category (ministry or department).
