@@ -7,13 +7,13 @@ From: [[REG, PROPERTY]]
 A log (a running record) of waste.
 
 ## Meaning in law
-"Every item thrown away by foodservice workers should be recorded on either a paper logbook or with an automated food waste tracking system." (U.S. Environmental Protection Agency, "Food Waste Logbook").
+"A food waste log template is used by kitchen managers to document food waste at points of discard." (Mitti, Library, "Food Waste Log").
 
 ## Meaning as used in the Corpus
 The term does not appear in the Libers.
 
 ## Source
-- U.S. Environmental Protection Agency, "Food Waste Logbook", https://archive.epa.gov/wastes/conserve/pubs/web/pdf/food-waste-log.pdf (read 2026-12-04).
+- Mitti, Library, "Food Waste Log", https://mitti.com/library/hospitality/food-waste-log (read 2026-12-04).
 
 ## Status
 Draft. Opening definition and literal meaning are Claude's composition; the meaning in law quotes the source above. Pending the Registrar's approval (Canon 4004).

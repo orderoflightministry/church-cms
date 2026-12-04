@@ -7,13 +7,13 @@ From: [[REG, ANNUAL REPORTS]]
 Net assets held under a donor's restriction.
 
 ## Meaning in law
-The statement of financial position's "net assets section breaks out net assets with donor restrictions and net assets without donor restrictions" (AccountingTools, "Financial statements of nonprofits").
+"For not-for-profit organizations, the portion of net assets of a not-for-profit entity that is subject to donor-imposed restrictions." (Becker, Accounting Terms, "Net Assets With Donor Restrictions").
 
 ## Meaning as used in the Corpus
 The term does not appear in the Libers.
 
 ## Source
-- AccountingTools, "Financial statements of nonprofits", https://www.accountingtools.com/articles/financial-statements-of-nonprofits.html (read 2026-12-04).
+- Becker, Accounting Terms, "Net Assets With Donor Restrictions Definition", https://becker.com/accounting-terms/net-assets-with-donor-restrictions (read 2026-12-04).
 
 ## Status
 Draft. Opening definition and literal meaning are Claude's composition; the meaning in law quotes the source above. Pending the Registrar's approval (Canon 4004).

@@ -7,13 +7,13 @@ From: [[REG, ANNUAL REPORTS]]
 Net assets free of any donor's restriction.
 
 ## Meaning in law
-Net assets are classified into two categories: "net assets without donor restrictions and net assets with donor restrictions" (AccountingTools, "Nonprofit Accounting Explained").
+"For not-for-profit organizations, the portion of net assets of a not-for-profit entity that is not subject to donor-imposed restrictions." (Becker, Accounting Terms, "Net Assets Without Donor Restrictions").
 
 ## Meaning as used in the Corpus
 The term does not appear in the Libers.
 
 ## Source
-- AccountingTools, "Nonprofit Accounting Explained", https://www.accountingtools.com/articles/nonprofit-accounting.html (read 2026-12-04).
+- Becker, Accounting Terms, "Net Assets Without Donor Restrictions Definition", https://www.becker.com/accounting-terms/net-assets-without-donor-restrictions (read 2026-12-04).
 
 ## Status
 Draft. Opening definition and literal meaning are Claude's composition; the meaning in law quotes the source above. Pending the Registrar's approval (Canon 4004).
