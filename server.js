@@ -125,8 +125,14 @@ const EXPORTS = {
   calendar: () => toCSV(['id', 'date', 'time', 'end_time', 'kind', 'title', 'matter', 'location', 'done', 'notes'], legal.events()),
 };
 
+// Column names other programs use for the same thing (Slack's member export, spreadsheets), so their files import as they are.
+const pick = (r, ...keys) => { for (const k of keys) { const v = r[k] ?? r[k.replace(/_/g, ' ')] ?? r[k.replace(/_/g, '-')]; if (v !== undefined && String(v).trim() !== '') return String(v).trim(); } return ''; };
+const personName = r => pick(r, 'name', 'fullname', 'full_name', 'displayname', 'display_name') || [pick(r, 'first_name', 'firstname'), pick(r, 'last_name', 'lastname')].filter(Boolean).join(' ') || pick(r, 'username');
+// Slack's export lists bots and deactivated people too; they are not people to import.
+const notAPerson = r => /^(bot|deactivated)/i.test(pick(r, 'status')) || /@slack-bots\.com$/i.test(pick(r, 'email'));
+
 function importCSV(kind, text) {
-  const rows = parseCSV(text);
+  const rows = parseCSV(text).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [String(k).trim().toLowerCase(), v])));
   if (!rows.length) throw new BookError('The file has no rows.');
   const errors = []; let ok = 0;
   const each = (fn) => rows.forEach((r, i) => { try { fn(r); ok++; } catch (e) { errors.push(`Row ${i + 2}: ${e.message}`); } });
@@ -139,10 +145,28 @@ function importCSV(kind, text) {
     books.saveFund({ name: r.name, restriction: (r.restriction || '').toLowerCase(), description: r.description, active: !/^(false|no|0)$/i.test(r.active || '') }, ex?.id);
   });
   else if (kind === 'contacts') each(r => {
-    const ex = books.contacts().find(c => c.name.toLowerCase() === (r.name || '').toLowerCase());
+    if (notAPerson(r)) { ok--; return; }
+    r = { ...r, name: personName(r) };
+    if (!r.name) throw new BookError('No name: add a name column (or fullname, display name or username).');
+    const ex = books.contacts().find(c => c.name.toLowerCase() === r.name.toLowerCase() || (r.email && c.email && c.email.toLowerCase() === r.email.toLowerCase()));
     const progs = books.programs();
     const programs = r.programs ? r.programs.split(/[;,]/).map(x => x.trim()).filter(Boolean).map(x => progs.find(p => p.id === x || p.name.toLowerCase() === x.toLowerCase())?.id).filter(Boolean) : undefined;
     books.saveContact({ ...r, kind: (r.kind || 'member').toLowerCase(), programs }, ex?.id);
+  });
+  else if (kind === 'officers') each(r => {
+    // One officer per row. Slack's member export works as it is: the Slack name is the office, with its
+    // mailbox and member ID. An existing officer with the same Slack ID or email is updated, not duplicated.
+    if (notAPerson(r)) { ok--; return; }
+    const title = pick(r, 'title', 'office', 'position') || pick(r, 'username');
+    const name = pick(r, 'name', 'fullname', 'full_name', 'displayname', 'display_name') || title;
+    const email = pick(r, 'email'), chat = pick(r, 'slack_member_id', 'chat_id', 'member_id_slack', 'userid', 'user_id');
+    if (!title) throw new BookError('No office: add a title column.');
+    const all = org.officers();
+    const ex = all.find(o => (chat && o.chat_id === chat) || (email && String(o.email || '').toLowerCase() === email.toLowerCase()));
+    const entity = pick(r, 'entity');
+    org.saveOfficer({ ...(ex || {}), name, title, email, chat_id: chat || ex?.chat_id || '', body: pick(r, 'body') || ex?.body || 'Officers',
+      entity: entity ? (books.entities().find(e => e.id === entity || e.name.toLowerCase() === entity.toLowerCase())?.id || 'main') : ex?.entity || 'main',
+      term_start: pick(r, 'term_start') || ex?.term_start || '', term_end: pick(r, 'term_end') || ex?.term_end || '', phone: pick(r, 'phone') || ex?.phone || '', person: ex?.person || '' }, ex?.id);
   });
   else if (kind === 'programs') each(r => {
     const ex = books.programs().find(p => p.name.toLowerCase() === (r.name || '').toLowerCase());

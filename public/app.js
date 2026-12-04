@@ -731,6 +731,7 @@ const SAMPLES = {
   funds: 'name,restriction,description,active\nYouth Camp Fund,restricted,Gifts for summer camp,true\n',
   contacts: 'name,kind,membership_status,household,email,phone,address,member_since,baptism_date,birthday,envelope,roles,programs,notes\nMary Johnson,member,Member,Johnson,mary@example.com,555-0100,1 Elm St,2015-05-01,2015-06-14,1970-03-02,101,Usher,Kitchen; Children\'s Ministry,\nCity Water Co,vendor,,,billing@citywater.example,,,,,,,,,\n',
   gifts: 'batch,date,deposit_account,donor,envelope,fund,program,amount,method,check_no,deductible,memo\nB1,2026-01-04,1000,Mary Johnson,101,General Fund,,100.00,Check,1234,true,\nB1,2026-01-04,1000,,,General Fund,,42.50,Cash,,true,Loose offering\n',
+  officers: 'title,name,email,slack_member_id,body,entity,term_start,term_end,phone\nSecretary,Mary Johnson,records@example.org,U0123ABCD,Board of Directors,,2026-01-01,,\n',
   programs: 'name,kind,status,budget,start,end,description\nVacation Bible School,ministry,active,2500,2026-06-01,2026-08-31,Summer program\n',
   journal: 'entry,date,memo,reference,account,fund,category,line_memo,debit,credit\n1,2026-01-04,Sunday offering,,1000,General Fund,Worship,,1250.00,\n1,2026-01-04,Sunday offering,,4000,General Fund,Worship,,,1250.00\n',
 };
@@ -741,7 +742,7 @@ views.data = async () => {
       ${[['contacts', 'People'], ['gifts', 'Gifts'], ['programs', 'Ministries and projects'], ['officers', 'Officers'], ['inventory', 'Inventory'], ['entities', 'Sub-corporations'], ['accounts', 'Accounts'], ['funds', 'Funds'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['events', 'Events'], ['event_registrations', 'Event sign-ups'], ['officer_tasks', 'Officer tasks']].map(([k, l]) => `<a class="btn" style="margin:0 6px 6px 0" href="/export/${k}.csv">${l}</a>`).join('')}
       <p class="muted">Reports have their own CSV, print and Save to Obsidian buttons.</p></div>
     <div class="panel"><h2 style="margin-top:0">Import from CSV</h2>
-      <form id="imp"><div class="row"><label>What<select name="kind" id="ikind"><option value="accounts">Chart of accounts</option><option value="funds">Funds</option><option value="contacts">People (members, donors, vendors)</option><option value="gifts">Gifts (from another church system)</option><option value="programs">Ministries and projects</option><option value="journal">Journal entries</option></select></label>
+      <form id="imp"><div class="row"><label>What<select name="kind" id="ikind"><option value="accounts">Chart of accounts</option><option value="funds">Funds</option><option value="contacts">People (members, donors, vendors)</option><option value="officers">Officers and directors (or Slack's member list)</option><option value="gifts">Gifts (from another church system)</option><option value="programs">Ministries and projects</option><option value="journal">Journal entries</option></select></label>
       <label>File<input type="file" accept=".csv,text/csv" name="file" required></label></div>
       <div class="actions"><button class="primary">Import</button><button type="button" onclick="sampleCSV()">Download sample file</button></div></form>
       <div id="impout"></div></div>
