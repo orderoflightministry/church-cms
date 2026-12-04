@@ -119,7 +119,7 @@ const NAV = [
   ['sep', 'People and work'], ['people', 'People'], ['events', 'Events Calendar'], ['messages', 'Messages'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'], ['tasks', 'Officer Tasks'],
   ['sep', 'Cases'], ['matters', 'Matters'], ['calendar', 'Calendar'], ['time', 'Time and Billing'], ['trust', 'Client Trust Ledger'], ['citator', 'Citator'],
   ['sep', 'Organization'], ['enterprise', 'Enterprise Administration'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
-  ['sep', ''], ['data', 'Import and Export'], ['audit', 'Audit Log'], ['settings', 'Settings'],
+  ['sep', ''], ['guides', 'Guides'], ['data', 'Import and Export'], ['audit', 'Audit Log'], ['settings', 'Settings'],
 ];
 const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events', matter: 'matters', refunds: 'tax' };
 function chrome() {
@@ -153,7 +153,7 @@ async function render() {
   const [name, ...args] = (location.hash.slice(2).split('?')[0] || 'dashboard').split('/').map(decodeURIComponent);
   chrome();
   const view = views[name] || views.dashboard;
-  try { await view(...args); } catch (e) { $('#main').innerHTML = `<div class="panel bad">${esc(e.message)}</div>`; }
+  try { await view(...args); addGuideButton(views[name] ? name : 'dashboard'); } catch (e) { $('#main').innerHTML = `<div class="panel bad">${esc(e.message)}</div>`; }
 }
 window.addEventListener('hashchange', render);
 // A screen can be drawn inside another one (the kitchen tools inside the Corporate Kit) by pointing mainTarget at a container.

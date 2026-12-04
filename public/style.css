@@ -193,3 +193,11 @@ table.irs td:not(.n) input.refin { text-align: left; max-width: 260px; }
 table.irs .pill { margin-left: 4px; font-size: 10px; }
 .refout { font-variant-numeric: tabular-nums; font-weight: 600; }
 table.irs.ref td { font-size: 13px; }
+/* Guides */
+.guide { max-width: 860px; line-height: 1.55; }
+.guide h2 { font-size: 17px; margin: 26px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.guide h2:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.guide ol, .guide ul { padding-left: 22px; margin: 6px 0 10px; }
+.guide li { margin: 3px 0; }
+.guide p { margin: 8px 0; }
+.guide table { margin: 8px 0 14px; }
