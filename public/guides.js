@@ -1,4 +1,4 @@
-// DRMA™ instruction guides: one guide per area, each made of numbered business activities.
+// Instruction guides: one guide per area, each made of numbered business activities.
 // The guides are Markdown files in public/guides; each screen links to its own guide.
 // Shares helpers and state (S) with app.js.
 
@@ -18,14 +18,14 @@ const GUIDES = [
   ['13', 'Officers and Directors', ['officers', 'tasks']],
 ];
 const guideFor = view => GUIDES.find(g => g[2].includes(view));
-const guideTitle = n => { const g = GUIDES.find(x => x[0] === n); return g ? `DRMA™ Guide ${g[0]}, ${g[1]}` : ''; };
+const guideTitle = n => { const g = GUIDES.find(x => x[0] === n); return g ? `Guide ${g[0]}, ${g[1]}` : ''; };
 const activityId = num => 'activity-' + String(num).replace(/\./g, '-');
 
 // The guides' Markdown: headings, numbered and bulleted lists (one level of nesting), bold, tables and [[links]].
 function guideHtml(md) {
   const inline = s => esc(s)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[\[(DRMA™ Guide (\d+),[^\]]*)\]\]/g, (m, t, n) => `<a href="#/guides/${n}">${t}</a>`)
+    .replace(/\[\[(Guide (\d+),[^\]]*)\]\]/g, (m, t, n) => `<a href="#/guides/${n}">${t}</a>`)
     .replace(/\[\[([^\]]+)\]\]/g, '$1');
   const out = []; let list = null, sub = null, table = null, para = [];
   const flushPara = () => { if (para.length) out.push(`<p>${inline(para.join(' '))}</p>`); para = []; };
