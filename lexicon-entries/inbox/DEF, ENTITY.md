@@ -10,7 +10,7 @@ A being (from Late Latin *entitas*, from *esse*, to be).
 "Entity refers to an organization like a business or governmental unit that has a legal identity apart from its members." (USLegal, Legal Definitions, "Entity").
 
 ## Meaning as used in the Corpus
-"§1. The Treasurer is also an independent private banker and broker, providing private banking services to the Ministry and its affiliated entities." (Canon 5056)
+"Where an instrument is executed by officers of the Order in their official capacities, the instrument binds the Order if the officers had authority to execute it. The presence or absence of a seal does not affect the entity's liability if the officers had actual or apparent authority." (Canon 5026)
 
 ## Source
 - USLegal, Legal Definitions, "Entity", https://definitions.uslegal.com/e/entity (read 2026-12-04).
