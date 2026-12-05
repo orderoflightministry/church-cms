@@ -10,12 +10,12 @@ const GUIDES = [
 const GUIDE_FOR = {
   dashboard: ['1', '1.1'], settings: ['1', '1.2'], entities: ['1', '1.10'], entity: ['1', '1.10'], enterprise: ['1', '1.16'], kit: ['1', '1.20'],
   compliance: ['1', '1.27'], messages: ['2', '2.6'], events: ['2', '2.10'], event: ['2', '2.11'], calendar: ['2', '2.19'], officers: ['3', '3.1'],
-  tasks: ['3', '3.7'], people: ['4', '4.1'], person: ['4', '4.1'], contacts: ['4', '4.1'], data: ['6', '6.59'], inventory: ['4', '4.9'],
-  item: ['4', '4.9'], waste: ['4', '4.15'], volunteers: ['4', '4.17'], care: ['4', '4.23'], matters: ['4', '4.28'], matter: ['4', '4.28'],
-  audit: ['4', '4.34'], accounts: ['6', '6.1'], funds: ['6', '6.11'], journal: ['6', '6.6'], bills: ['6', '6.13'], bill: ['6', '6.13'],
-  invoices: ['6', '6.18'], invoice: ['6', '6.18'], payroll: ['6', '6.23'], payrun: ['6', '6.25'], budgets: ['6', '6.28'], reconcile: ['6', '6.32'],
-  giving: ['6', '6.40'], statements: ['6', '6.44'], receipts: ['6', '6.45'], programs: ['6', '6.47'], program: ['6', '6.48'], time: ['6', '6.50'],
-  trust: ['6', '6.54'], reports: ['7', '7.1'], tax: ['8', '8.1'], refunds: ['8', '8.7'], citator: ['9', '9.2'], lexicon: ['9', '9.4'],
+  tasks: ['3', '3.7'], people: ['4', '4.1'], person: ['4', '4.1'], contacts: ['4', '4.1'], data: ['6', '6.60'], inventory: ['4', '4.9'],
+  item: ['4', '4.9'], waste: ['4', '4.16'], volunteers: ['4', '4.19'], care: ['4', '4.25'], matters: ['4', '4.30'], matter: ['4', '4.30'],
+  audit: ['4', '4.36'], accounts: ['6', '6.1'], funds: ['6', '6.12'], journal: ['6', '6.7'], bills: ['6', '6.14'], bill: ['6', '6.14'],
+  invoices: ['6', '6.19'], invoice: ['6', '6.19'], payroll: ['6', '6.24'], payrun: ['6', '6.26'], budgets: ['6', '6.29'], reconcile: ['6', '6.33'],
+  giving: ['6', '6.41'], statements: ['6', '6.45'], receipts: ['6', '6.46'], programs: ['6', '6.48'], program: ['6', '6.49'], time: ['6', '6.51'],
+  trust: ['6', '6.55'], reports: ['7', '7.1'], tax: ['8', '8.1'], refunds: ['8', '8.7'], citator: ['9', '9.2'], lexicon: ['9', '9.4'],
 };
 const guideTitle = n => { const g = GUIDES.find(x => x[0] === n); return g ? `${g[0]}. ${g[1]}` : ''; };
 const activityId = num => 'activity-' + String(num).replace(/\./g, '-');
