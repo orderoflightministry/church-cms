@@ -116,16 +116,11 @@ function setWorkspace(id) { try { localStorage.setItem('drma.workspace', id); } 
 const CHURCH_ONLY = new Set(['giving', 'events', 'messages', 'volunteers', 'care', 'entities']);
 const NAV = [
   ['dashboard', 'Dashboard'],
-  ['sep', '1. Governance'], ['enterprise', 'Enterprise Administration'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'],
-  ['sep', '2. Communications'], ['messages', 'Messages'], ['events', 'Events Calendar'], ['calendar', 'Calendar'],
-  ['sep', '3. Officers'], ['officers', 'Officers and Directors'], ['tasks', 'Officer Tasks'],
-  ['sep', '4. Registers'], ['people', 'People'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['matters', 'Matters'], ['audit', 'Audit Log'],
-  ['sep', '5. Marks'],
-  ['sep', '6. Accounts and Records'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['budgets', 'Budgets and Year-End'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'], ['programs', 'Ministries and Projects'], ['time', 'Time and Billing'], ['trust', 'Client Trust Ledger'],
-  ['sep', '7. Publications'], ['reports', 'Reports'],
-  ['sep', '8. Forms'], ['tax', 'Tax Filings'],
-  ['sep', '9. Lexicon'], ['lexicon', 'Lexicon'], ['guides', 'Guides'], ['citator', 'Citator'],
-  ['sep', ''], ['data', 'Import and Export'], ['settings', 'Settings'],
+  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['budgets', 'Budgets and Year-End'], ['reports', 'Reports'],
+  ['sep', 'People and work'], ['people', 'People'], ['events', 'Events Calendar'], ['messages', 'Messages'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'], ['tasks', 'Officer Tasks'],
+  ['sep', 'Cases'], ['matters', 'Matters'], ['calendar', 'Calendar'], ['time', 'Time and Billing'], ['trust', 'Client Trust Ledger'], ['citator', 'Citator'],
+  ['sep', 'Organization'], ['enterprise', 'Enterprise Administration'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
+  ['sep', ''], ['guides', 'Guides'], ['lexicon', 'Lexicon'], ['data', 'Import and Export'], ['audit', 'Audit Log'], ['settings', 'Settings'],
 ];
 const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events', matter: 'matters', refunds: 'tax' };
 function chrome() {
@@ -140,7 +135,7 @@ function chrome() {
   for (const [k, l] of NAV) { if (k === 'sep') { g = { label: l, items: [] }; groups.push(g); } else if (church || !CHURCH_ONLY.has(k) || (k === 'messages' && ws === 'main')) g.items.push([k, k === 'programs' && !church ? 'Projects' : l]); }
   const link = ([k, l]) => `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`;
   const picker = (S.entities || []).length ? `<label class="ws">Working in<select id="wsel">${[['main', S.settings.name, { business: 'Business', nonprofit: 'Nonprofit' }[S.settings.org_type] || 'Church'], ...S.entities.filter(e => e.active || e.id === ws).map(e => [e.id, e.name, e.kind || ''])].map(([id, n, t]) => `<option value="${esc(id)}" ${id === ws ? 'selected' : ''}>${esc(n)}${t ? ` (${esc(t)})` : ''}</option>`).join('')}</select></label>` : '';
-  $('#nav').innerHTML = picker + groups.filter(x => x.items.length || /^\d/.test(x.label)).map(x => !x.label ? x.items.map(link).join('') : (() => { const here = x.items.some(([k]) => cur === k || NAV_ALIAS[cur] === k); return `<details class="navgrp" data-g="${esc(x.label)}" ${here || open[x.label] ? 'open' : ''}><summary>${esc(x.label)}</summary>${x.items.map(link).join('')}</details>`; })()).join('');
+  $('#nav').innerHTML = picker + groups.filter(x => x.items.length).map(x => !x.label ? x.items.map(link).join('') : (() => { const here = x.items.some(([k]) => cur === k || NAV_ALIAS[cur] === k); return `<details class="navgrp" data-g="${esc(x.label)}" ${here || open[x.label] ? 'open' : ''}><summary>${esc(x.label)}</summary>${x.items.map(link).join('')}</details>`; })()).join('');
   $('#nav').querySelectorAll('details.navgrp').forEach(d => d.addEventListener('toggle', () => { open[d.dataset.g] = d.open; try { localStorage.setItem('drma.navopen', JSON.stringify(open)); } catch {} }));
   if ($('#wsel')) $('#wsel').onchange = e => setWorkspace(e.target.value);
   $('#vault-hint').textContent = S.config.layout === 'numbered' ? `Vault: ${S.config.vault} (numbered sections)` : `Vault: ${S.config.vault}/${S.config.appFolder}`;
