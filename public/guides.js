@@ -118,19 +118,39 @@ views.lexicon = async () => {
   const want = new URLSearchParams(location.hash.split('?')[1] || '').get('path');
   if (want) {
     const e = await get(`/api/lexicon/entry?path=${encodeURIComponent(want)}`);
-    main(`<h1><a href="#/lexicon">Lexicon</a> / ${esc(e.name.replace(/^DEF, /i, ''))}<span class="grow"></span><button onclick="window.print()">Print</button></h1>
+    const dir = want.includes('/') ? want.slice(0, want.lastIndexOf('/')) : '';
+    main(`<h1><a href="#/lexicon">Lexicon</a> / ${dir ? `<a href="#/lexicon?folder=${encodeURIComponent(dir)}">${esc(lexFolderName(dir))}</a> / ` : ''}${esc(e.name.replace(/^DEF, /i, ''))}<span class="grow"></span><button onclick="window.print()">Print</button></h1>
       <div class="panel guide">${guideHtml(e.text)}</div>`);
     return;
   }
-  const groups = [...new Set(d.entries.map(e => e.group))];
+  const folder = new URLSearchParams(location.hash.split('?')[1] || '').get('folder') || '';
+  // Terms live in the Lexicon's folders; the notes kept at the top of 900. LEXICON are not terms.
+  const terms = d.entries.filter(e => e.group);
+  const folders = [...new Set(terms.map(e => e.group))].sort((a, b) => lexFolderName(a).localeCompare(lexFolderName(b)));
+  if (folder) {
+    const here = terms.filter(e => e.group === folder);
+    main(`<h1><a href="#/lexicon">Lexicon</a> / ${esc(lexFolderName(folder))}<span class="grow"></span><button onclick="window.print()">Print</button></h1>
+      <div class="panel row no-print"><label>Search<input id="lq"></label></div><div id="lout"></div>`);
+    const draw = () => { const q = $('#lq').value.toLowerCase(); $('#lout').innerHTML = lexCards(here.filter(e => !q || e.term.toLowerCase().includes(q)), false); };
+    $('#lq').addEventListener('input', draw); draw();
+    return;
+  }
   main(`<h1>Lexicon<span class="grow"></span><button onclick="window.print()">Print</button></h1>
-    <div class="panel row no-print"><label>Search<input id="lq"></label><label>Folder<select id="lg"><option value="">All</option>${groups.map(g => `<option value="${esc(g)}">${esc(g || d.folder)}</option>`).join('')}</select></label></div>
-    <div id="lout"></div>`);
+    <div class="panel row no-print"><label>Search<input id="lq"></label></div><div id="lout"></div>`);
   const draw = () => {
-    const q = $('#lq').value.toLowerCase(), g = $('#lg').value;
-    const rows = d.entries.filter(e => (!g || e.group === g) && (!q || e.term.toLowerCase().includes(q)));
-    $('#lout').innerHTML = rows.length ? `<div class="panel guide"><ul class="lexlist">${rows.map(e => `<li><a href="${lexHref(e)}">${esc(e.term)}</a>${e.group ? ` <span class="muted">${esc(e.group)}</span>` : ''}</li>`).join('')}</ul></div>`
-      : `<p class="muted">${d.entries.length ? 'No entries match.' : `No entries in ${esc(d.folder)}.`}</p>`;
+    const q = $('#lq').value.toLowerCase();
+    $('#lout').innerHTML = q ? lexCards(terms.filter(e => e.term.toLowerCase().includes(q)), true)
+      : `<div class="cards">${folders.map(f => { const n = terms.filter(e => e.group === f).length; return `<a class="card" href="#/lexicon?folder=${encodeURIComponent(f)}"><span class="name">${esc(lexFolderName(f))}</span><span class="muted">${n} term${n === 1 ? '' : 's'}</span></a>`; }).join('')}</div>`;
   };
-  $('#lq').addEventListener('input', draw); $('#lg').addEventListener('change', draw); draw();
+  $('#lq').addEventListener('input', draw); draw();
 };
+// A folder's card name: EQUITY LEXICON is Equity Terms; 999. LEXICON INBOX/UNDEFINED TERMS is Undefined Terms.
+function lexFolderName(f) {
+  const last = f.split('/').pop().replace(/^\d+\.\s*/, '');
+  const words = last.replace(/\s+LEXICON$/i, ' TERMS').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  return /^Lexicon Inbox$/i.test(words) ? 'Lexicon Inbox' : words;
+}
+function lexCards(list, showFolder) {
+  return list.length ? `<div class="cards">${list.map(e => `<a class="card" href="${lexHref(e)}"><span class="name">${esc(e.term)}</span>${showFolder ? `<span class="muted">${esc(lexFolderName(e.group))}</span>` : ''}</a>`).join('')}</div>`
+    : '<p class="muted">No terms match.</p>';
+}
