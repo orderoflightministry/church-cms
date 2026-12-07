@@ -328,6 +328,9 @@ route('POST', '/api/config', (b) => {
   if (!fs.existsSync(full)) throw new BookError('That folder does not exist. Create the vault in Obsidian first, or check the path.');
   const appFolder = fileSafe(b.appFolder || defaultAppFolder(full));
   const layout = ['drma', 'numbered'].includes(b.layout) ? b.layout : '';
+  const current = store.layout ? 'numbered' : 'drma';
+  const wanted = layout || (layouts.detect(full) ? 'numbered' : 'drma');
+  if (full === store.vault && wanted !== current && !b.confirm_layout) throw new BookError('Changing the layout of the vault in use needs confirming.');
   store.setRoot(full, appFolder, layout);
   ensureKits();
   fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...rawConfig(), vault: full, appFolder, layout }, null, 2));
