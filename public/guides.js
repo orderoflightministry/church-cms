@@ -9,7 +9,7 @@ const GUIDES = [
 // The guide each screen opens, and the activity it opens at.
 const GUIDE_FOR = {
   dashboard: ['1', '1.1'], settings: ['1', '1.2'], entities: ['1', '1.10'], entity: ['1', '1.10'], enterprise: ['1', '1.16'], kit: ['1', '1.20'],
-  compliance: ['1', '1.28'], messages: ['2', '2.6'], events: ['2', '2.10'], event: ['2', '2.11'], calendar: ['2', '2.19'], officers: ['3', '3.1'],
+  compliance: ['1', '1.28'], marks: ['5', '5.1'], messages: ['2', '2.6'], events: ['2', '2.10'], event: ['2', '2.11'], calendar: ['2', '2.19'], officers: ['3', '3.1'],
   tasks: ['3', '3.7'], people: ['4', '4.1'], person: ['4', '4.1'], contacts: ['4', '4.1'], data: ['6', '6.60'], inventory: ['4', '4.9'],
   item: ['4', '4.9'], waste: ['4', '4.16'], volunteers: ['4', '4.18'], care: ['4', '4.24'], matters: ['4', '4.29'], matter: ['4', '4.29'],
   audit: ['4', '4.35'], accounts: ['6', '6.1'], funds: ['6', '6.12'], journal: ['6', '6.7'], bills: ['6', '6.14'], bill: ['6', '6.14'],

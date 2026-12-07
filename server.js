@@ -27,6 +27,8 @@ const { Legal } = require('./lib/legal');
 const { Citator } = require('./lib/citator');
 const { Lexicon } = require('./lib/lexicon');
 const { Enterprise, registerEnterpriseRoutes } = require('./lib/enterprise');
+const { Marks, registerMarksRoutes } = require('./lib/marks');
+const { Tokens } = require('./lib/tokens');
 
 // DRMA_DEMO=1 (npm run demo) uses its own settings file and the demonstration vault, never the live ones.
 const DEMO = process.env.DRMA_DEMO === '1';
@@ -64,6 +66,7 @@ const events = new Events(store, books);
 const messages = new Messages(store, books, events, msgConfig);
 messages.org = org;
 const tasks = new Tasks(store, books, org, msgConfig);
+const tokens = new Tokens({ audit, books, org, ops, tasks, receipts });
 // Stock counted before inventory posted to the accounts goes on the books once, against Opening Balance Equity.
 try { const posted = org.postOpeningInventory(); if (posted.length) console.log(`Put ${posted.length} inventory item(s) on the books.`); } catch (e) { console.error('Could not post opening inventory:', e.message); }
 const legal = new Legal(store, books);
@@ -264,6 +267,7 @@ const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' 
 
 const enterprise = new Enterprise(store, books, { org, kit });
 registerEnterpriseRoutes(route, enterprise);
+registerMarksRoutes(route, new Marks(store, books));
 route('GET', '/api/state', () => state());
 route('GET', '/api/lexicon', () => lexicon.list());
 route('GET', '/api/lexicon/entry', (b, p, q) => lexicon.read(q.get('path')));
@@ -511,6 +515,7 @@ route('POST', '/api/close', (b) => budgets.close(b.year));
 route('POST', '/api/close/reopen', () => budgets.reopen());
 
 // Audit log.
+route('GET', '/api/tokens', () => tokens.summary());
 route('GET', '/api/audit', (b, p, q) => { const months = audit.months(); const month = q.get('month') || months[0] || ''; return { months, month, rows: month ? audit.rows(month) : [] }; });
 
 // Contact history and pastoral care.
@@ -703,7 +708,7 @@ const server = http.createServer(async (req, res) => {
     const exp = pathname.match(/^\/export\/(\w+)\.csv$/);
     if (exp && EXPORTS[exp[1]]) return send(res, 200, '﻿' + EXPORTS[exp[1]](), 'text/csv; charset=utf-8', { 'Content-Disposition': `attachment; filename="${exp[1]}-${today()}.csv"` });
     if (pathname === '/export/calendar.ics') return send(res, 200, legal.ics(), 'text/calendar; charset=utf-8', { 'Content-Disposition': `attachment; filename="calendar-${today()}.ics"` });
-    if (pathname === '/export/backup.zip') return send(res, 200, backupZip(), 'application/zip', { 'Content-Disposition': `attachment; filename="drma-backup-${today()}.zip"` });
+    if (pathname === '/export/backup.zip') { try { audit.write('backup', 'downloaded', `drma-backup-${today()}.zip`); } catch {} return send(res, 200, backupZip(), 'application/zip', { 'Content-Disposition': `attachment; filename="drma-backup-${today()}.zip"` }); }
     // Calendar file of compliance due dates, for Thunderbird, Outlook, Apple Calendar or Google Calendar.
     if (pathname === '/export/compliance.ics') {
       const ids = url.searchParams.get('id') ? url.searchParams.getAll('id') : null;
@@ -734,6 +739,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (pathname === '/export/kit.zip') {
       const folder = url.searchParams.get('folder') || '';
+      try { audit.write('kit', 'exported', folder || 'Corporate Kit'); } catch {}
       return send(res, 200, kit.exportZip(folder), 'application/zip', { 'Content-Disposition': `attachment; filename="${encodeURIComponent((folder || 'Corporate Kit').replace(/\//g, ' - '))}-${today()}.zip"` });
     }
     if (pathname.startsWith('/vault/')) {
