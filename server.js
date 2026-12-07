@@ -28,7 +28,8 @@ const { Citator } = require('./lib/citator');
 const { Lexicon } = require('./lib/lexicon');
 const { Enterprise, registerEnterpriseRoutes } = require('./lib/enterprise');
 const { Marks, registerMarksRoutes } = require('./lib/marks');
-const { Tokens } = require('./lib/tokens');
+const { Registers, registerRegisterRoutes } = require('./lib/registers');
+const { Tokens, STEPS } = require('./lib/tokens');
 
 // DRMA_DEMO=1 (npm run demo) uses its own settings file and the demonstration vault, never the live ones.
 const DEMO = process.env.DRMA_DEMO === '1';
@@ -66,7 +67,7 @@ const events = new Events(store, books);
 const messages = new Messages(store, books, events, msgConfig);
 messages.org = org;
 const tasks = new Tasks(store, books, org, msgConfig);
-const tokens = new Tokens({ audit, books, org, ops, tasks, receipts });
+const tokens = new Tokens({ audit, books, org, ops, tasks, receipts, budgets });
 // Stock counted before inventory posted to the accounts goes on the books once, against Opening Balance Equity.
 try { const posted = org.postOpeningInventory(); if (posted.length) console.log(`Put ${posted.length} inventory item(s) on the books.`); } catch (e) { console.error('Could not post opening inventory:', e.message); }
 const legal = new Legal(store, books);
@@ -268,6 +269,7 @@ const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' 
 const enterprise = new Enterprise(store, books, { org, kit });
 registerEnterpriseRoutes(route, enterprise);
 registerMarksRoutes(route, new Marks(store, books));
+registerRegisterRoutes(route, new Registers(store, books));
 route('GET', '/api/state', () => state());
 route('GET', '/api/lexicon', () => lexicon.list());
 route('GET', '/api/lexicon/entry', (b, p, q) => lexicon.read(q.get('path')));
@@ -516,6 +518,7 @@ route('POST', '/api/close/reopen', () => budgets.reopen());
 
 // Audit log.
 route('GET', '/api/tokens', () => tokens.summary());
+route('GET', '/api/tokens/steps', () => STEPS);
 route('GET', '/api/audit', (b, p, q) => { const months = audit.months(); const month = q.get('month') || months[0] || ''; return { months, month, rows: month ? audit.rows(month) : [] }; });
 
 // Contact history and pastoral care.

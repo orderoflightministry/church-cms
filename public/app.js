@@ -116,7 +116,7 @@ function setWorkspace(id) { try { localStorage.setItem('drma.workspace', id); } 
 const CHURCH_ONLY = new Set(['giving', 'events', 'messages', 'volunteers', 'care', 'entities']);
 const NAV = [
   ['dashboard', 'Dashboard'],
-  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['budgets', 'Budgets and Year-End'], ['reports', 'Reports'],
+  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['budgets', 'Budgets and Year-End'], ['shares', 'Share Ledger'], ['assets', 'Fixed Assets'], ['reports', 'Reports'],
   ['sep', 'People and work'], ['people', 'People'], ['events', 'Events Calendar'], ['messages', 'Messages'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'], ['tasks', 'Officer Tasks'],
   ['sep', 'Cases'], ['matters', 'Matters'], ['calendar', 'Calendar'], ['time', 'Time and Billing'], ['trust', 'Client Trust Ledger'], ['citator', 'Citator'],
   ['sep', 'Organization'], ['enterprise', 'Enterprise Administration'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['marks', 'Marks'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],

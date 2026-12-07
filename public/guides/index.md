@@ -118,13 +118,6 @@ DRMA™ · Ordo Lux Publishing
 | 4.35 | Review the audit log | [[4. Registers]] |
 | 5.1 | Seal an instrument | [[5. Marks]] |
 | 5.2 | Retire a lost or compromised seal | [[5. Marks]] |
-| 5.3 | Endorse an instrument for deposit | [[5. Marks]] |
-| 5.4 | Endorse an instrument to a named person | [[5. Marks]] |
-| 5.5 | Endorse an instrument in blank | [[5. Marks]] |
-| 5.6 | Endorse an instrument without recourse | [[5. Marks]] |
-| 5.7 | Authorize another officer to endorse | [[5. Marks]] |
-| 5.8 | Record a banker's acceptance acquired | [[5. Marks]] |
-| 5.9 | Record a banker's acceptance paid at maturity | [[5. Marks]] |
 | 6.1 | Add an account | [[6. Accounts and Records]] |
 | 6.2 | Add equity accounts such as 3300 Members' Capital | [[6. Accounts and Records]] |
 | 6.3 | Change an account | [[6. Accounts and Records]] |
