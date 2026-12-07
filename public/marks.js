@@ -105,13 +105,36 @@ function payAcceptance(id) {
 async function voidAcceptance(id) { if (confirm(`Void ${id} and its journal entries?`)) await mkSave(`/api/marks/acceptances/${encodeURIComponent(id)}/void`, {}, 'Voided'); }
 
 // ---------- tokens ----------
-views.tokens = async () => {
+const TOKEN_TABS = [['awards', 'Awards'], ['steps', 'Business Steps'], ['index', 'Token Index']];
+const EVERY = { once: 'Once', year: 'Each year', quarter: 'Each quarter', each: 'Each record', auto: 'Earned in the app' };
+let STP = null;
+views.tokens = async (tab = 'awards') => {
   const d = await get('/api/tokens');
-  main(`<h1>Tokens<span class="grow"></span><button onclick="window.print()">Print</button></h1>
-    <div class="cards">${d.people.map(p => `<div class="card"><div class="muted">${esc(p.who)}</div><div style="font-size:24px;font-weight:600">${p.total} DRMA</div><div class="muted">${p.count} awards</div></div>`).join('') || '<p class="muted">No tokens awarded yet.</p>'}</div>
-    <h2>Token Index</h2>
-    <table><tr><th>Code</th><th>Activity</th><th class="num">Tokens</th><th class="num">Daily limit per person</th><th class="num">Awards</th><th class="num">Total</th></tr>
-    ${d.byCode.map(c => `<tr><td>${esc(c.code)}</td><td>${esc(c.activity)}</td><td class="num">${c.tokens}</td><td class="num">${c.limit || 'none'}</td><td class="num">${c.count}</td><td class="num">${c.total}</td></tr>`).join('')}</table>
-    <h2>Awards</h2>
+  const tabs = `<div class="tabs">${TOKEN_TABS.map(([k, l]) => `<a href="#/tokens/${k}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>`;
+  const head = `<h1>Tokens<span class="grow"></span><button onclick="window.print()">Print</button></h1>${tabs}`;
+  if (tab === 'index') return main(`${head}<table><tr><th>Code</th><th>Activity</th><th class="num">Tokens</th><th class="num">Daily limit per person</th><th class="num">Awards</th><th class="num">Total</th></tr>
+    ${d.byCode.map(c => `<tr><td>${esc(c.code)}</td><td>${esc(c.activity)}</td><td class="num">${c.tokens}</td><td class="num">${c.limit || 'none'}</td><td class="num">${c.count}</td><td class="num">${c.total}</td></tr>`).join('')}</table>`);
+  if (tab === 'steps') {
+    STP = await get('/api/steps');
+    const done = STP.done.filter(mine), count = Object.fromEntries(d.byCode.map(c => [c.code, c.count]));
+    const parts = [...new Set(STP.steps.map(x => x.part))];
+    return main(`${head}${parts.map(part => `<h2>${esc(part)}</h2>
+      <table><tr><th>Step</th><th>Section</th><th>Code</th><th class="num">Tokens</th><th>When</th><th>Recorded</th><th></th></tr>
+      ${STP.steps.filter(x => x.part === part).map(x => { const mineDone = done.filter(r => r.code === x.code);
+        return `<tr><td>${esc(x.step)}</td><td>${esc(x.section)}</td><td>${esc(x.code)}</td><td class="num">${x.tokens}</td><td>${EVERY[x.every]}</td>
+        <td>${x.every === 'auto' ? `${count[x.code] || 0} awards` : mineDone.map(r => `<div>${esc(r.date)} · ${esc(r.proof)} <button class="small" onclick='deleteStep(${JSON.stringify(r.id)})'>Delete</button></div>`).join('') || '—'}</td>
+        <td>${x.every === 'auto' || (x.every === 'once' && mineDone.length) ? '' : `<button class="small" onclick='recordStep(${JSON.stringify(x.code)})'>Record step</button>`}</td></tr>`; }).join('')}</table>`).join('')}`);
+  }
+  main(`${head}<div class="cards">${d.people.map(p => `<div class="card"><div class="muted">${esc(p.who)}</div><div style="font-size:24px;font-weight:600">${p.total} DRMA</div><div class="muted">${p.count} awards</div></div>`).join('') || '<p class="muted">No tokens awarded yet.</p>'}</div>
     ${d.awards.length ? `<table><tr><th>When</th><th>Who</th><th>Code</th><th>Activity</th><th>Record</th><th class="num">Tokens</th></tr>${d.awards.map(a => `<tr><td>${esc(a.when)}</td><td>${esc(a.who)}</td><td>${esc(a.code)}</td><td>${esc(a.activity)}</td><td>${esc(a.record)}</td><td class="num">${a.tokens}</td></tr>`).join('')}</table>` : '<p class="muted">No awards yet.</p>'}`);
 };
+function recordStep(code) {
+  const x = STP.steps.find(s => s.code === code);
+  modal(`<h1>${esc(x.step)}</h1><form id="stf">${mkEntity()}<input type="hidden" name="code" value="${esc(code)}">
+    <div class="row"><label>Date<input type="date" name="date" value="${S.today}" required></label><label>By<input name="by"></label></div>
+    <label>Proof<input name="proof" required placeholder="Document in the kit, or filing or reference number"></label>
+    <label>Notes<textarea name="notes"></textarea></label>
+    <div class="actions"><button class="primary">Save</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#stf').onsubmit = e => { e.preventDefault(); mkSave('/api/steps', form($('#stf')), 'Recorded'); };
+}
+async function deleteStep(id) { if (confirm(`Delete ${id}? Its tokens are withdrawn.`)) { await act(() => api('DELETE', `/api/steps/${encodeURIComponent(id)}`), 'Deleted'); render(); } }
