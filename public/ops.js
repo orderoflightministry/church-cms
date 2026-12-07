@@ -202,7 +202,7 @@ views.tax = async () => {
     ${gaapHtml}
     <details id="taxws" ${taxState.wsOpen ? 'open' : ''}><summary><h2 style="display:inline">Every IRS line (worksheet)</h2></summary>
     <div style="margin:10px 0"><button class="primary" onclick="saveTaxRecord()">Save to filing records</button></div>
-    <div class="panel row no-print"><label>Form<select id="tf">${d.forms.map(f => `<option value="${esc(f.form)}" ${f.form === taxState.form ? 'selected' : ''}>${esc(f.title)} (${f.lines} lines)</option>`).join('')}</select></label>
+    <div class="panel row no-print"><label>Form<select id="tf">${d.forms.filter(f => !TAX_FORMS[wsType()] || TAX_FORMS[wsType()].includes(String(f.form))).map(f => `<option value="${esc(f.form)}" ${f.form === taxState.form ? 'selected' : ''}>${esc(f.title)} (${f.lines} lines)</option>`).join('')}</select></label>
       <span id="tcopy"></span>
       <label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="th" style="width:auto" ${taxState.hideEmpty ? 'checked' : ''}> Hide empty lines</label></div>
     <div id="tout"></div>
@@ -256,7 +256,7 @@ views.tax = async () => {
     $$('.taxcol').forEach(i => i.onchange = () => entry(i.dataset.line, { col: i.dataset.col, text: i.value }));
     $$('.taxtext').forEach(i => i.onchange = () => entry(i.dataset.line, { text: i.value }));
   };
-  ['#tf', '#ty', '#te', '#th'].forEach(s => { if ($(s)) $(s).onchange = go; }); go();
+  ['#tf', '#ty', '#te', '#th'].forEach(s => { if ($(s)) $(s).onchange = go; }); if ($('#tf').value) go();
 };
 async function saveTaxRecord() {
   const r = await act(() => post('/api/tax/filings', { form: taxState.form, year: taxState.year, entity: taxState.entity || WS(), copy: taxState.copy || 1 }), 'Saved to Tax Filings in the vault');

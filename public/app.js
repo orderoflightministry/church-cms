@@ -117,11 +117,49 @@ const CHURCH_ONLY = new Set(['giving', 'events', 'messages', 'volunteers', 'care
 const NAV = [
   ['dashboard', 'Dashboard'],
   ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['budgets', 'Budgets and Year-End'], ['shares', 'Share Ledger'], ['assets', 'Fixed Assets'], ['reports', 'Reports'],
-  ['sep', 'People and work'], ['people', 'People'], ['events', 'Events Calendar'], ['messages', 'Messages'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'], ['tasks', 'Officer Tasks'],
+  ['sep', 'People and work'], ['people', 'People'], ['membership', 'Membership and Consents'], ['events', 'Events Calendar'], ['messages', 'Messages'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'], ['tasks', 'Officer Tasks'],
   ['sep', 'Cases'], ['matters', 'Matters'], ['calendar', 'Calendar'], ['time', 'Time and Billing'], ['trust', 'Client Trust Ledger'], ['citator', 'Citator'],
   ['sep', 'Organization'], ['enterprise', 'Enterprise Administration'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['marks', 'Marks'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
   ['sep', ''], ['guides', 'Guides'], ['lexicon', 'Lexicon'], ['data', 'Import and Export'], ['audit', 'Audit Log'], ['tokens', 'Tokens'], ['settings', 'Settings'],
 ];
+// The kinds of organization a workspace can be. Each kind has its own sidebar: the screens below plus the shared ones.
+const ENTITY_TYPES = [['ministry', 'Ministry'], ['estate', 'Estate'], ['trust', 'Trust'], ['ccorp', 'C-Corporation'], ['scorp', 'S-Corporation'], ['nonprofit', 'Non-Profit'],
+  ['llc', 'LLC'], ['sole', 'Sole Proprietor'], ['pma', 'Private Membership Association'], ['pha', 'Private Health Association'], ['pmina', 'Private Ministerial Association']];
+const SHARED_NAV = ['dashboard', 'invoices', 'bills', 'journal', 'reconcile', 'receipts', 'reports', 'kit', 'compliance', 'accounts', 'guides', 'lexicon', 'data', 'audit', 'tokens', 'settings'];
+const ASSOCIATION_NAV = ['people', 'membership', 'officers', 'inventory'];
+const SIDEBARS = {
+  estate: ['tax', 'assets', 'officers'],
+  trust: ['tax', 'assets', 'officers'],
+  ccorp: ['tax', 'shares', 'officers', 'payroll'],
+  scorp: ['tax', 'shares', 'officers', 'payroll'],
+  nonprofit: ['tax', 'giving', 'funds', 'budgets', 'events', 'volunteers', 'officers', 'payroll'],
+  llc: ['tax', 'shares', 'officers', 'payroll', 'inventory'],
+  sole: ['tax', 'payroll', 'inventory'],
+  pma: ASSOCIATION_NAV,
+  pha: [...ASSOCIATION_NAV, 'care'],
+  pmina: [...ASSOCIATION_NAV, 'giving', 'funds', 'events', 'care'],
+};
+const NAV_LABELS = {
+  estate: { officers: 'Executor or Personal Representative' }, trust: { officers: 'Trustees' }, llc: { officers: 'Members and Managers' },
+  pma: { people: 'Members', officers: 'Officers' }, pha: { people: 'Members', officers: 'Officers' }, pmina: { people: 'Members', officers: 'Officers' },
+};
+// The IRS forms on each kind's Tax Filings worksheet.
+const TAX_FORMS = { estate: ['1041'], trust: ['1041'], ccorp: ['1120'], scorp: [], nonprofit: ['990', '990-EZ', '990-T'],
+  llc: ['1065', 'Schedule K-1 (1065)', 'Schedule C'], sole: ['1040', 'Schedule C', '1040-ES'], pma: [], pha: [], pmina: [] };
+// A workspace's kind. Order of Light (the main workspace) follows Settings' kind of organization; a business there keeps the menu it had.
+// A sub-corporation follows its Type, or what its type and kit say when the Type is older free text.
+function wsType(ws = WS()) {
+  if (ws === 'main') return { church: 'ministry', nonprofit: 'nonprofit' }[S.settings.org_type || 'church'] || '';
+  const e = (S.entities || []).find(x => x.id === ws); if (!e) return '';
+  const kind = String(e.kind || '').trim(), exact = ENTITY_TYPES.find(([, l]) => l.toLowerCase() === kind.toLowerCase());
+  if (exact) return exact[0];
+  const rules = [[/estate/i, 'estate'], [/trust/i, 'trust'], [/health\s+assoc/i, 'pha'], [/minister/i, 'pmina'], [/membership\s+assoc/i, 'pma'], [/\bs[- ]?corp/i, 'scorp'],
+    [/\bLLC\b|L\.L\.C|limited liability/i, 'llc'], [/sole/i, 'sole'], [/non-?profit/i, 'nonprofit'], [/\bcorp|\binc\b/i, 'ccorp']];
+  const hit = rules.find(([re]) => re.test(kind));
+  if (hit) return hit[1];
+  return { llc: 'llc', corporation: 'ccorp', sole: 'sole', trust: 'trust', nonprofit: 'nonprofit', pha: 'pha', pma: 'pma' }[e.kit_type] || '';
+}
+const navLabel = (k, l) => (NAV_LABELS[wsType()] || {})[k] || l;
 const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events', matter: 'matters', refunds: 'tax' };
 function chrome() {
   document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
@@ -132,7 +170,8 @@ function chrome() {
   const ws = WS(), church = ws === 'main' && S.settings.org_type !== 'business';
   let open = {}; try { open = JSON.parse(localStorage.getItem('drma.navopen') || '{}'); } catch {}
   const groups = []; let g = { label: '', items: [] }; groups.push(g);
-  for (const [k, l] of NAV) { if (k === 'sep') { g = { label: l, items: [] }; groups.push(g); } else if (church || !CHURCH_ONLY.has(k) || (k === 'messages' && ws === 'main')) g.items.push([k, k === 'programs' && !church ? 'Projects' : l]); }
+  const type = wsType(ws), only = type && type !== 'ministry' ? new Set([...SHARED_NAV, ...SIDEBARS[type]]) : null;
+  for (const [k, l] of NAV) { if (k === 'sep') { g = { label: l, items: [] }; groups.push(g); } else if (only ? only.has(k) : k !== 'membership' && (church || !CHURCH_ONLY.has(k) || (k === 'messages' && ws === 'main'))) g.items.push([k, k === 'programs' && !church ? 'Projects' : navLabel(k, l)]); }
   const link = ([k, l]) => `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`;
   const picker = (S.entities || []).length ? `<label class="ws">Working in<select id="wsel">${[['main', S.settings.name, { business: 'Business', nonprofit: 'Nonprofit' }[S.settings.org_type] || 'Church'], ...S.entities.filter(e => e.active || e.id === ws).map(e => [e.id, e.name, e.kind || ''])].map(([id, n, t]) => `<option value="${esc(id)}" ${id === ws ? 'selected' : ''}>${esc(n)}${t ? ` (${esc(t)})` : ''}</option>`).join('')}</select></label>` : '';
   $('#nav').innerHTML = picker + groups.filter(x => x.items.length).map(x => !x.label ? x.items.map(link).join('') : (() => { const here = x.items.some(([k]) => cur === k || NAV_ALIAS[cur] === k); return `<details class="navgrp" data-g="${esc(x.label)}" ${here || open[x.label] ? 'open' : ''}><summary>${esc(x.label)}</summary>${x.items.map(link).join('')}</details>`; })()).join('');
