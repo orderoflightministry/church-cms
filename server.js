@@ -243,13 +243,49 @@ function backupZip() {
 // A new entity's corporate kit: in a numbered vault, its type's folders inside its own folder (and the kitchen
 // folders only for the entity that runs the kitchen); otherwise a folder under Corporate Kit / Sub-Corporations.
 // Folders that already exist are left as they are.
+// An earlier version kept the kitchen's records in <kit>/10. KITCHEN/101. RECIPES and so on. They move, part by part,
+// into the kitchen folder under the permits folder (6. MISC FORMS - PERMITS/6.1 KITCHEN/6.1.1 RECIPES ...). A note
+// whose name is already taken there stays where it was. The app's own table of contents notes in the old folders are
+// removed (new ones are written), and the empty old folders with them.
+function moveOldKitchen(r, K) {
+  const old = path.join(r.dir, '10. KITCHEN');
+  if (!fs.existsSync(old) || path.resolve(old) === path.resolve(r.dir, ...K.dir.split('/'))) return;
+  const { readNote } = require('./lib/yaml');
+  const appToc = f => { try { return f.endsWith('.md') && readNote(fs.readFileSync(f, 'utf8')).data.drma === 'toc'; } catch { return false; } };
+  const target = path.join(r.dir, ...K.dir.split('/'));
+  const partDir = name => { const part = name.replace(/^[\d.]+\s+/, ''); const f = K.folders.find(x => x.replace(/^[\d.]+\s+/, '') === part); return f ? path.join(target, f) : path.join(target, name); };
+  const move = (from, toDir) => {
+    for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+      const src = path.join(from, e.name);
+      if (e.isDirectory()) { move(src, path.join(toDir, e.name)); continue; }
+      if (appToc(src)) { fs.rmSync(src); continue; }
+      fs.mkdirSync(toDir, { recursive: true });
+      const dst = path.join(toDir, e.name);
+      if (!fs.existsSync(dst)) fs.renameSync(src, dst);
+    }
+    if (!fs.readdirSync(from).length) fs.rmdirSync(from);
+  };
+  for (const e of fs.readdirSync(old, { withFileTypes: true })) {
+    const src = path.join(old, e.name);
+    if (e.isDirectory()) move(src, partDir(e.name));
+    else if (appToc(src)) fs.rmSync(src);
+    else if (!fs.existsSync(path.join(target, e.name))) fs.renameSync(src, path.join(target, e.name));
+  }
+  if (!fs.readdirSync(old).length) fs.rmdirSync(old);
+  // The kit's own table of contents, if the app wrote it, loses its link to the old folder.
+  const rootToc = fs.readdirSync(r.dir).find(f => /^00\. TOC, /.test(f) && f.endsWith('.md'));
+  const tocFile = rootToc && path.join(r.dir, rootToc);
+  if (tocFile && appToc(tocFile) && !fs.existsSync(old)) fs.writeFileSync(tocFile, fs.readFileSync(tocFile, 'utf8').split('\n').filter(l => !l.includes('/10. KITCHEN/')).join('\n'));
+}
+
 function ensureKit(e, isNew) {
   if (store.layout) {
     const r = store.entityRoots().find(x => x.id === e.id);
     if (!r) return;
     for (const f of r.kit.folders) fs.mkdirSync(path.join(r.dir, f), { recursive: true });
-    const kitchen = r.kitchen ? [layouts.KITCHEN_DIR, ...layouts.KITCHEN_FOLDERS.map(f => `${layouts.KITCHEN_DIR}/${f}`)] : [];
-    if (r.kitchen) { for (const f of layouts.KITCHEN_FOLDERS) fs.mkdirSync(path.join(r.dir, layouts.KITCHEN_DIR, f), { recursive: true }); fs.mkdirSync(path.join(r.dir, r.kit.permits), { recursive: true }); }
+    const K = layouts.kitchenLayout(r.kit);
+    const kitchen = r.kitchen ? [K.dir, ...K.folders.map(f => `${K.dir}/${f}`)] : [];
+    if (r.kitchen) { for (const f of K.folders) fs.mkdirSync(path.join(r.dir, ...K.dir.split('/'), f), { recursive: true }); moveOldKitchen(r, K); }
     // A table of contents in the entity's folder and in each of its kit folders, unless one is there already.
     require('./lib/toc').writeTocs(store.vault, r.dir, [...r.kit.folders, ...kitchen], r.kit.about);
     return;

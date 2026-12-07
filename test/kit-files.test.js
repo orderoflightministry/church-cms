@@ -1,4 +1,4 @@
-// Corporate kit files: imports never overwrite a document already in the kit, and kitchen stock is filed in 10. KITCHEN.
+// Corporate kit files: imports never overwrite a document already in the kit, and kitchen stock is filed in the kitchen folder under the permits folder.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -37,12 +37,12 @@ test('a zip with Windows backslash paths keeps its files inside their folders', 
   assert.ok(d, 'imported'); assert.match(d.folder, /Minutes$/);
 });
 
-test('the kitchen\'s stock is filed in 10. KITCHEN/103. INVENTORY of the kitchen entity', t => {
+test('the kitchen\'s stock is filed in 6. MISC FORMS - PERMITS/6.1 KITCHEN/6.1.3 INVENTORY of the kitchen entity', t => {
   const { books, store, vault } = numbered(t);
   const org = new Org(store, books);
   const k = books.saveEntity({ name: 'Saltwater Table', kit_type: 'llc', kitchen: true });
   const i = org.saveItem({ name: 'Turnips', location: 'Kitchen', entity: k.id, unit: 'lb', unit_cost: 1, quantity: 5 });
   const file = path.relative(vault, org.item(i.id)._file).split(path.sep).join('/');
-  assert.match(file, /10\. KITCHEN\/103\. INVENTORY\/Turnips\.md$/);
+  assert.match(file, /6\. MISC FORMS - PERMITS\/6\.1 KITCHEN\/6\.1\.3 INVENTORY\/Turnips\.md$/);
   assert.equal(org.items().length, 1);
 });

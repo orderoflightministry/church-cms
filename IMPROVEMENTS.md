@@ -31,6 +31,7 @@ Ranked by value to the church. Status: Planned, In progress, or Done (moved to R
 
 ### 2.5.1 · 2026-12-02 (enterprise branch)
 
+- Kitchen: the kitchen's records are a sub-folder of the kit's permits folder, numbered from it: 6. MISC FORMS - PERMITS/6.1 KITCHEN with 6.1.1 RECIPES through 6.1.10 EQUIPMENT AND MAINTENANCE (enid, 7 December 2026). The kitchen LLC keeps its operating agreement, bylaws and the rest of its kit as usual. Records kept by the earlier version in 10. KITCHEN move to the matching folder when the app starts.
 - Kitchen: the entity that runs the kitchen gets 10. KITCHEN with 101. RECIPES through 110. EQUIPMENT AND MAINTENANCE (approved 2 December 2026). The waste log, kitchen inventory, recipe, SOP and portion screens and templates open in their numbered folders.
 - Tax Filings, Refund Claims: the TRCF page from redressright.me/TRCF.html in full, as on her site (calculator, form guidance, tax rates, legal requirements, interest refunds, 1099/1065 refunds, financial instruments), with Fill from the books. Her page's main script ends with a stray "});" that stops it loading in a browser, so on her site the Interest, 1099/1065 and Financial Instruments calculators do nothing; here that line is left out and every calculator works. Underneath, Forms 4466, 1120-X and 1139 line for line as printed (Rev. December 2025), filled from the books, saved to the entity's Tax Filings/Refund Claims folder.
 - The app starts after every script has loaded, so the first screen never opens half-drawn.
