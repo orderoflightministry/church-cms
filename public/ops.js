@@ -127,6 +127,7 @@ async function editEmployee(id) {
     <h2>Contact</h2>
     <div class="row">${f('email', 'Email', 'email')}${f('phone', 'Phone')}${f('tin_last4', 'Last 4 of SSN or TIN', 'text', 'maxlength="4" inputmode="numeric"')}</div>
     <label>Mailing address (for W-2 or 1099)<textarea name="address">${esc(e.address)}</textarea></label>
+    <div class="row">${f('w4_on_file', 'Form W-4 on file', 'date')}${f('w9_on_file', 'Form W-9 on file', 'date')}${f('i9_on_file', 'Form I-9 on file', 'date')}</div>
     <div class="row">${f('hire_date', 'Start date', 'date')}${f('end_date', 'End date', 'date')}<label style="display:flex;gap:8px;align-items:center;margin-top:18px"><input type="checkbox" name="active" ${e.active ? 'checked' : ''} style="width:auto"> Active</label></div>
     <p class="muted">Only the last four digits of a Social Security number are stored. Keep W-4 and W-9 forms in the corporate kit.</p>
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="emdel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
@@ -313,8 +314,10 @@ views.compliance = async () => {
 async function doneCompliance(id, date) { await act(() => post(`/api/compliance/${encodeURIComponent(id)}/done`, { date }), `Marked done for ${date}`); render(); }
 async function editCompliance(id) {
   const c = id ? (await get('/api/compliance')).find(x => x.id === id) : { frequency: 'annually', entity: WS(), remind_days: 14, active: true };
+  const steps = await get('/api/tokens/steps');
   modal(`<h1>${id ? esc(c.title) : 'Add a compliance reminder'}</h1><form id="cmf">
     <label>What is due<input name="title" value="${esc(c.title)}" required></label>
+    <label>Step<select name="step"><option value="">—</option>${steps.map(x => `<option ${x.step === c.step ? 'selected' : ''}>${esc(x.step)}</option>`).join('')}</select></label>
     <div class="row"><label>How often${sel('frequency', FREQ, c.frequency)}</label><label>Due<input name="due" value="${esc(c.due)}" placeholder="04-15" required></label><label>Remind me (days before)<input type="number" name="remind_days" value="${esc(c.remind_days)}"></label></div>
     <p class="muted" id="duehelp" style="margin-top:-6px"></p>
     <div class="row"><label>Area<input name="area" value="${esc(c.area)}" list="areas"><datalist id="areas">${['Federal', 'State', 'Local', 'Governance', 'Kitchen', 'Farm', 'Donors', 'Risk', 'Payroll'].map(a => `<option>${a}</option>`).join('')}</datalist></label>${hasEntities() ? `<label>Entity<select name="entity">${entityOptions(c.entity)}</select></label>` : ''}<label>Responsible person's email<input type="email" name="owner_email" value="${esc(c.owner_email)}"></label></div>

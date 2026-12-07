@@ -1,6 +1,6 @@
 // Marks (seals, endorsements, banker's acceptances) and Tokens. Shares helpers and state (S) with app.js.
 
-const MARK_TABS = [['seals', 'Seals'], ['endorsements', 'Endorsements'], ['acceptances', "Banker's Acceptances"]];
+const MARK_TABS = [['seals', 'Seals'], ['endorsements', 'Endorsements'], ['acceptances', "Banker's Acceptances"], ['trademarks', 'Trademarks']];
 let MK = null;
 const mine = r => (r.entity || 'main') === WS();
 const mkUse = x => x ? `${x.date}` : '';
@@ -8,7 +8,12 @@ const mkUse = x => x ? `${x.date}` : '';
 views.marks = async (tab = 'seals') => {
   MK = await get('/api/marks');
   const tabs = `<div class="tabs">${MARK_TABS.map(([k, l]) => `<a href="#/marks/${k}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>`;
-  if (tab === 'endorsements') {
+  if (tab === 'trademarks') {
+    const rows = MK.trademarks.filter(mine);
+    main(`<h1>Marks<span class="grow"></span><button class="primary" onclick="editTrademark()">Add trademark</button></h1>${tabs}
+      ${rows.length ? `<table><tr><th>Mark</th><th>Classes</th><th>Status</th><th>Serial no.</th><th>Filed</th><th>Registration no.</th><th>Registered</th><th>Renewal due</th></tr>
+      ${rows.map(x => `<tr><td class="click" onclick='editTrademark(${JSON.stringify(x.id)})'>${esc(x.mark)}</td><td>${esc(x.classes)}</td><td>${pill(x.status)}</td><td>${esc(x.serial_no)}</td><td>${esc(x.filed)}</td><td>${esc(x.registration_no)}</td><td>${esc(x.registered)}</td><td>${esc(x.renewal_due)}</td></tr>`).join('')}</table>` : '<p class="muted">No trademarks recorded.</p>'}`);
+  } else if (tab === 'endorsements') {
     const rows = MK.endorsements.filter(mine), kind = k => (MK.kinds.find(x => x[0] === k) || [, k])[1];
     main(`<h1>Marks<span class="grow"></span><button class="primary" onclick="newEndorsement()">Record endorsement</button></h1>${tabs}
       ${rows.length ? `<table><tr><th>Date</th><th>Kind</th><th>Instrument</th><th>Endorsee</th><th class="num">Amount</th><th>Endorsed by</th><th>Journal</th><th></th></tr>
@@ -60,6 +65,17 @@ function retireSeal(id) {
   $('#rf').onsubmit = e => { e.preventDefault(); mkSave(`/api/marks/seals/${encodeURIComponent(id)}/retire`, form($('#rf')), 'Retired'); };
 }
 
+function editTrademark(id) {
+  const x = id ? MK.trademarks.find(t => t.id === id) : { status: 'in use' };
+  modal(`<h1>${id ? esc(x.mark) : 'Add trademark'}</h1><form id="tmf">${mkEntity(x.entity)}
+    <div class="row"><label>Mark<input name="mark" value="${esc(x.mark)}" required></label><label>Status${sel('status', ['in use', 'applied', 'registered', 'abandoned', 'cancelled'].map(s => [s, s]), x.status)}</label><label>Classes<input name="classes" value="${esc(x.classes)}"></label></div>
+    <label>Goods and services<input name="goods" value="${esc(x.goods)}"></label>
+    <div class="row"><label>Serial no.<input name="serial_no" value="${esc(x.serial_no)}"></label><label>Filed<input type="date" name="filed" value="${esc(x.filed)}"></label><label>Registration no.<input name="registration_no" value="${esc(x.registration_no)}"></label><label>Registered<input type="date" name="registered" value="${esc(x.registered)}"></label><label>Renewal due<input type="date" name="renewal_due" value="${esc(x.renewal_due)}"></label></div>
+    <label>Notes<textarea name="notes">${esc(x.notes)}</textarea></label>
+    <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="tmdel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#tmf').onsubmit = e => { e.preventDefault(); mkSave('/api/marks/trademarks', { ...form($('#tmf')), originalId: id }, 'Saved'); };
+  if ($('#tmdel')) $('#tmdel').onclick = async () => { if (confirm(`Delete ${x.mark}?`)) { await act(() => api('DELETE', `/api/marks/trademarks/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
+}
 function newEndorsement() {
   modal(`<h1>Record endorsement</h1><form id="ef">${mkEntity()}
     <label>Kind<select name="kind">${MK.kinds.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></label>
@@ -105,36 +121,60 @@ function payAcceptance(id) {
 async function voidAcceptance(id) { if (confirm(`Void ${id} and its journal entries?`)) await mkSave(`/api/marks/acceptances/${encodeURIComponent(id)}/void`, {}, 'Voided'); }
 
 // ---------- tokens ----------
-const TOKEN_TABS = [['awards', 'Awards'], ['steps', 'Business Steps'], ['index', 'Token Index']];
-const EVERY = { once: 'Once', year: 'Each year', quarter: 'Each quarter', each: 'Each record', auto: 'Earned in the app' };
-let STP = null;
+const TOKEN_TABS = [['awards', 'Awards'], ['index', 'Token Index']];
 views.tokens = async (tab = 'awards') => {
   const d = await get('/api/tokens');
   const tabs = `<div class="tabs">${TOKEN_TABS.map(([k, l]) => `<a href="#/tokens/${k}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>`;
   const head = `<h1>Tokens<span class="grow"></span><button onclick="window.print()">Print</button></h1>${tabs}`;
   if (tab === 'index') return main(`${head}<table><tr><th>Code</th><th>Activity</th><th class="num">Tokens</th><th class="num">Daily limit per person</th><th class="num">Awards</th><th class="num">Total</th></tr>
-    ${d.byCode.map(c => `<tr><td>${esc(c.code)}</td><td>${esc(c.activity)}</td><td class="num">${c.tokens}</td><td class="num">${c.limit || 'none'}</td><td class="num">${c.count}</td><td class="num">${c.total}</td></tr>`).join('')}</table>`);
-  if (tab === 'steps') {
-    STP = await get('/api/steps');
-    const done = STP.done.filter(mine), count = Object.fromEntries(d.byCode.map(c => [c.code, c.count]));
-    const parts = [...new Set(STP.steps.map(x => x.part))];
-    return main(`${head}${parts.map(part => `<h2>${esc(part)}</h2>
-      <table><tr><th>Step</th><th>Section</th><th>Code</th><th class="num">Tokens</th><th>When</th><th>Recorded</th><th></th></tr>
-      ${STP.steps.filter(x => x.part === part).map(x => { const mineDone = done.filter(r => r.code === x.code);
-        return `<tr><td>${esc(x.step)}</td><td>${esc(x.section)}</td><td>${esc(x.code)}</td><td class="num">${x.tokens}</td><td>${EVERY[x.every]}</td>
-        <td>${x.every === 'auto' ? `${count[x.code] || 0} awards` : mineDone.map(r => `<div>${esc(r.date)} · ${esc(r.proof)} <button class="small" onclick='deleteStep(${JSON.stringify(r.id)})'>Delete</button></div>`).join('') || '—'}</td>
-        <td>${x.every === 'auto' || (x.every === 'once' && mineDone.length) ? '' : `<button class="small" onclick='recordStep(${JSON.stringify(x.code)})'>Record step</button>`}</td></tr>`; }).join('')}</table>`).join('')}`);
-  }
+    ${d.byCode.map(c => `<tr><td>${esc(c.code)}</td><td>${esc(c.activity)}</td><td class="num">${c.tokens}</td><td class="num">${c.limit || ''}</td><td class="num">${c.count}</td><td class="num">${c.total}</td></tr>`).join('')}</table>
+    <h2>Steps on the Compliance Item</h2>
+    <table><tr><th>Step</th><th>Frequency</th><th>Code</th></tr>${d.steps.map(x => `<tr><td>${esc(x.step)}</td><td>${esc(x.frequency)}</td><td>${esc(x.code)}</td></tr>`).join('')}</table>`);
   main(`${head}<div class="cards">${d.people.map(p => `<div class="card"><div class="muted">${esc(p.who)}</div><div style="font-size:24px;font-weight:600">${p.total} DRMA</div><div class="muted">${p.count} awards</div></div>`).join('') || '<p class="muted">No tokens awarded yet.</p>'}</div>
     ${d.awards.length ? `<table><tr><th>When</th><th>Who</th><th>Code</th><th>Activity</th><th>Record</th><th class="num">Tokens</th></tr>${d.awards.map(a => `<tr><td>${esc(a.when)}</td><td>${esc(a.who)}</td><td>${esc(a.code)}</td><td>${esc(a.activity)}</td><td>${esc(a.record)}</td><td class="num">${a.tokens}</td></tr>`).join('')}</table>` : '<p class="muted">No awards yet.</p>'}`);
 };
-function recordStep(code) {
-  const x = STP.steps.find(s => s.code === code);
-  modal(`<h1>${esc(x.step)}</h1><form id="stf">${mkEntity()}<input type="hidden" name="code" value="${esc(code)}">
-    <div class="row"><label>Date<input type="date" name="date" value="${S.today}" required></label><label>By<input name="by"></label></div>
-    <label>Proof<input name="proof" required placeholder="Document in the kit, or filing or reference number"></label>
+
+// ---------- share ledger ----------
+let SH = null;
+views.shares = async () => {
+  SH = await get(`/api/shares?entity=${encodeURIComponent(WS())}`);
+  const rows = SH.entries.filter(mine).slice().reverse();
+  main(`<h1>Share Ledger<span class="grow"></span><button onclick="shareEntry('transfer')">Record transfer</button><button class="primary" onclick="shareEntry('issue')">Issue shares or units</button></h1>
+    <h2>Holders</h2>
+    ${SH.holdings.length ? `<table><tr><th>Holder</th><th>Class</th><th class="num">Shares or units</th></tr>${SH.holdings.map(h => `<tr><td>${esc(h.holder)}</td><td>${esc(h.class)}</td><td class="num">${h.units}</td></tr>`).join('')}</table>` : '<p class="muted">No shares or units issued.</p>'}
+    <h2>Ledger</h2>
+    ${rows.length ? `<table><tr><th>Date</th><th>Entry</th><th>Holder</th><th>From</th><th>Class</th><th class="num">Shares or units</th><th>Certificate no.</th><th class="num">Consideration</th><th></th></tr>
+    ${rows.map(x => `<tr><td>${esc(x.date)}</td><td>${x.kind === 'issue' ? 'Issue' : 'Transfer'}</td><td>${esc(x.holder)}</td><td>${esc(x.from)}</td><td>${esc(x.class)}</td><td class="num">${x.units}</td><td>${esc(x.certificate)}</td><td class="num">${x.consideration ? money(x.consideration) : ''}</td>
+      <td><button class="small" onclick='deleteShare(${JSON.stringify(x.id)})'>Delete</button></td></tr>`).join('')}</table>` : ''}`);
+};
+function shareEntry(kind) {
+  const holders = [...new Set(SH.holdings.map(h => h.holder))];
+  modal(`<h1>${kind === 'issue' ? 'Issue shares or units' : 'Record transfer'}</h1><form id="shf">${mkEntity()}
+    <div class="row"><label>Date<input type="date" name="date" value="${S.today}" required></label><label>Class<input name="class" value="Common" list="shcls"><datalist id="shcls">${['Common', 'Preferred', 'Membership units'].map(c => `<option>${c}</option>`).join('')}</datalist></label><label>Shares or units<input type="number" step="any" name="units" required></label></div>
+    <div class="row">${kind === 'transfer' ? `<label>From<select name="from">${holders.map(h => `<option>${esc(h)}</option>`).join('')}</select></label>` : ''}<label>${kind === 'issue' ? 'Holder' : 'To'}<input name="holder" required></label><label>Certificate no.<input name="certificate"></label><label>Consideration<input type="number" step="0.01" name="consideration"></label></div>
     <label>Notes<textarea name="notes"></textarea></label>
     <div class="actions"><button class="primary">Save</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
-  $('#stf').onsubmit = e => { e.preventDefault(); mkSave('/api/steps', form($('#stf')), 'Recorded'); };
+  $('#shf').onsubmit = e => { e.preventDefault(); mkSave(`/api/shares/${kind}`, form($('#shf')), 'Saved'); };
 }
-async function deleteStep(id) { if (confirm(`Delete ${id}? Its tokens are withdrawn.`)) { await act(() => api('DELETE', `/api/steps/${encodeURIComponent(id)}`), 'Deleted'); render(); } }
+async function deleteShare(id) { if (confirm(`Delete ${id}?`)) { await act(() => api('DELETE', `/api/shares/${encodeURIComponent(id)}`), 'Deleted'); render(); } }
+
+// ---------- fixed asset register ----------
+let FA = null;
+views.assets = async () => {
+  FA = await get('/api/fixed-assets');
+  const rows = FA.filter(mine);
+  main(`<h1>Fixed Assets<span class="grow"></span><button class="primary" onclick="editAsset()">Add asset</button></h1>
+    ${rows.length ? `<table><tr><th>Asset</th><th>Placed in service</th><th class="num">Cost</th><th class="num">Useful life (years)</th><th class="num">Yearly depreciation</th><th>Account</th></tr>
+    ${rows.map(x => `<tr><td class="click" onclick='editAsset(${JSON.stringify(x.id)})'>${esc(x.name)}</td><td>${esc(x.in_service)}</td><td class="num">${money(x.cost)}</td><td class="num">${x.life_years}</td><td class="num">${money(x.yearly)}</td><td>${x.account ? esc(acctName(x.account)) : ''}</td></tr>`).join('')}</table>` : '<p class="muted">No assets recorded.</p>'}`);
+};
+function editAsset(id) {
+  const x = id ? FA.find(a => a.id === id) : {};
+  modal(`<h1>${id ? esc(x.name) : 'Add asset'}</h1><form id="faf">${mkEntity(x.entity)}
+    <div class="row"><label>Asset<input name="name" value="${esc(x.name)}" required></label><label>Serial no.<input name="serial" value="${esc(x.serial)}"></label><label>Location<input name="location" value="${esc(x.location)}"></label></div>
+    <div class="row"><label>Cost<input type="number" step="0.01" name="cost" value="${esc(x.cost)}" required></label><label>Placed in service<input type="date" name="in_service" value="${esc(x.in_service)}" required></label><label>Useful life (years)<input type="number" step="any" name="life_years" value="${esc(x.life_years)}" required></label><label>Salvage value<input type="number" step="0.01" name="salvage" value="${esc(x.salvage)}"></label></div>
+    <label>Asset account<select name="account"><option value="">—</option>${accountOptions(x.account || '', ['asset'])}</select></label>
+    <label>Notes<textarea name="notes">${esc(x.notes)}</textarea></label>
+    <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="fadel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#faf').onsubmit = e => { e.preventDefault(); mkSave('/api/fixed-assets', { ...form($('#faf')), originalId: id }, 'Saved'); };
+  if ($('#fadel')) $('#fadel').onclick = async () => { if (confirm(`Delete ${x.name}?`)) { await act(() => api('DELETE', `/api/fixed-assets/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
+}
