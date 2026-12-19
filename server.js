@@ -443,6 +443,7 @@ route('POST', '/api/citator/statutes', (b) => citator.statutes(b.note ? citator.
 route('POST', '/api/citator/record', (b) => citator.saveRecord(b));
 route('POST', '/api/citator/statute-record', (b) => citator.saveStatuteRecord(b));
 route('GET', '/api/citator/records', () => citator.records());
+route('POST', '/api/citator/search', async (b) => citator.search(b));
 
 route('GET', '/api/journal', () => books.journal());
 route('POST', '/api/journal', (b) => books.saveEntry(b, b.originalId));

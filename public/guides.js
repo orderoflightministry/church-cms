@@ -15,7 +15,7 @@ const GUIDE_FOR = {
   audit: ['4', '4.35'], accounts: ['6', '6.1'], funds: ['6', '6.12'], journal: ['6', '6.7'], bills: ['6', '6.14'], bill: ['6', '6.14'],
   invoices: ['6', '6.19'], invoice: ['6', '6.19'], payroll: ['6', '6.24'], payrun: ['6', '6.26'], budgets: ['6', '6.29'], reconcile: ['6', '6.33'],
   giving: ['6', '6.41'], statements: ['6', '6.45'], receipts: ['6', '6.46'], programs: ['6', '6.48'], program: ['6', '6.49'], time: ['6', '6.51'],
-  trust: ['6', '6.55'], reports: ['7', '7.1'], tax: ['8', '8.1'], refunds: ['8', '8.7'], citator: ['9', '9.2'], lexicon: ['9', '9.4'],
+  trust: ['6', '6.55'], reports: ['7', '7.1'], tax: ['8', '8.1'], refunds: ['8', '8.7'], citator: ['9', '9.2'], lexicon: ['9', '9.6'],
 };
 const guideTitle = n => { const g = GUIDES.find(x => x[0] === n); return g ? `${g[0]}. ${g[1]}` : ''; };
 const activityId = num => 'activity-' + String(num).replace(/\./g, '-');

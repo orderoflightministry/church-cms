@@ -173,3 +173,45 @@ test('a missing or refused token gives a plain message', async () => {
   await assert.rejects(new Citator(store, () => '', fakeFetch([])).lookup('x 296 U.S. 404'), /Add your CourtListener API token/);
   await assert.rejects(new Citator(store, () => 'wrongtokenwrongtoken12', fakeFetch([])).lookup('x 296 U.S. 404'), /refused the token/);
 });
+
+test('case law and oral argument search send the documented parameters and read the results', async () => {
+  const vault = fs.mkdtempSync(path.join(os.tmpdir(), 'cms-cls-'));
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(url);
+    const u = new URL(url);
+    const json = u.searchParams.get('type') === 'oa'
+      ? { count: 1, next: null, results: [{ id: 91, caseName: 'Doe v. <mark>Roe</mark>', docketNumber: '21-100', court: 'Court of Appeals for the Ninth Circuit', dateArgued: '2022-03-01T00:00:00-08:00',
+        judge: 'Smith', duration: 1834, absolute_url: '/audio/91/doe-v-roe/', local_path: 'mp3/2022/03/01/doe_v._roe.mp3', download_url: 'https://cdn.ca9.uscourts.gov/x.mp3', snippet: 'oral <mark>argument</mark>' }] }
+      : { count: 40, next: 'https://www.courtlistener.com/api/rest/v4/search/?cursor=abc%3D&q=habeas&type=o', results: [{ cluster_id: 5, caseName: 'Ex parte <mark>Milligan</mark>', citation: ['71 U.S. 2'],
+        court: 'Supreme Court of the United States', dateFiled: '1866-12-17', docketNumber: '', absolute_url: '/opinion/5/ex-parte-milligan/', opinions: [{ id: 6, snippet: 'writ of <mark>habeas</mark> corpus' }] }] };
+    return { status: 200, ok: true, json: async () => json };
+  };
+  const c = new Citator(new Store(vault, 'Church CMS'), () => 'abc123abc123abc123abc1', fetchImpl);
+
+  const o = await c.search({ q: 'habeas', court: 'SCOTUS, ca9', after: '1860-01-01', order: 'newest' });
+  const q1 = new URL(calls[0]).searchParams;
+  assert.strictEqual(q1.get('type'), 'o');
+  assert.strictEqual(q1.get('court'), 'scotus ca9');
+  assert.strictEqual(q1.get('filed_after'), '1860-01-01');
+  assert.strictEqual(q1.get('order_by'), 'dateFiled desc');
+  assert.strictEqual(o.cursor, 'abc=');
+  assert.strictEqual(o.results[0].case_name, 'Ex parte Milligan');
+  assert.strictEqual(o.results[0].citation, '71 U.S. 2');
+  assert.strictEqual(o.results[0].url, 'https://www.courtlistener.com/opinion/5/ex-parte-milligan/');
+
+  await c.search({ q: 'habeas', cursor: o.cursor });
+  assert.strictEqual(new URL(calls[1]).searchParams.get('cursor'), 'abc=');
+
+  const a = await c.search({ kind: 'oral', q: 'argument', before: '2023-01-01', order: 'oldest' });
+  const q3 = new URL(calls[2]).searchParams;
+  assert.strictEqual(q3.get('type'), 'oa');
+  assert.strictEqual(q3.get('argued_before'), '2023-01-01');
+  assert.strictEqual(q3.get('order_by'), 'dateArgued asc');
+  assert.strictEqual(a.results[0].date_argued, '2022-03-01');
+  assert.strictEqual(a.results[0].duration, 1834);
+  assert.strictEqual(a.results[0].mp3, 'https://storage.courtlistener.com/mp3/2022/03/01/doe_v._roe.mp3');
+
+  await assert.rejects(c.search({ q: '' }), /Type what to search for/);
+  await assert.rejects(c.search({ q: 'x', after: '03/01/2022' }), /YYYY-MM-DD/);
+});

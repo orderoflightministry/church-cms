@@ -200,4 +200,6 @@ DRMA™ · Ordo Lux Publishing
 | 9.1 | Open a guide | [[9. Lexicon]] |
 | 9.2 | Check the citations in a text | [[9. Lexicon]] |
 | 9.3 | Add the CourtListener token | [[9. Lexicon]] |
-| 9.4 | Look up a term | [[9. Lexicon]] |
+| 9.4 | Search case law | [[9. Lexicon]] |
+| 9.5 | Search oral arguments | [[9. Lexicon]] |
+| 9.6 | Look up a term | [[9. Lexicon]] |
