@@ -1,0 +1,31 @@
+/* DRMA Members App: phone-first layout with a tab bar at the bottom. */
+html, body.drma-app { margin: 0; padding: 0; background: #f6f7f9; color: #1d2330; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.drma-app * { box-sizing: border-box; }
+.drma-app .app-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); background: var(--app); color: #fff; font-weight: 600; font-size: 18px; }
+.drma-app .app-top img { width: 32px; height: 32px; border-radius: 8px; background: #fff; }
+.drma-app main { max-width: 640px; margin: 0 auto; padding: 8px 16px 96px; }
+.drma-app .tab { display: none; } .drma-app .tab.on { display: block; }
+.drma-app h2 { font-size: 20px; margin: 18px 0 10px; }
+.drma-app .card { display: flex; flex-direction: column; gap: 2px; background: #fff; border: 1px solid #e3e6ec; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; color: inherit; text-decoration: none; }
+.drma-app .card span { color: #6b7385; font-size: 14px; }
+.drma-app details.card summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.drma-app details.card summary::-webkit-details-marker { display: none; }
+.drma-app .post img { max-width: 100%; height: auto; }
+.drma-app .muted { color: #6b7385; } .drma-app .small { font-size: 13px; }
+.drma-app .note { border-radius: 10px; padding: 10px 12px; margin: 10px 0; } .drma-app .note.good { background: #e6f6ea; } .drma-app .note.bad { background: #fdecec; }
+.drma-app form label { display: block; margin-bottom: 12px; font-size: 14px; color: #4a5266; }
+.drma-app input, .drma-app textarea { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font: inherit; border: 1px solid #cfd4dd; border-radius: 10px; background: #fff; color: inherit; }
+.drma-app label.check { display: flex; gap: 8px; align-items: center; } .drma-app label.check input { width: auto; margin: 0; }
+.drma-app .hp { position: absolute; left: -9999px; }
+.drma-app .btn { display: block; width: 100%; text-align: center; margin: 10px 0; padding: 12px; border: 0; border-radius: 10px; background: var(--app); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.drma-app .btn.light { background: #fff; color: var(--app); border: 1px solid #cfd4dd; }
+.drma-app .app-tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 3; display: flex; background: #fff; border-top: 1px solid #e3e6ec; padding-bottom: env(safe-area-inset-bottom); }
+.drma-app .app-tabs a { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 0 10px; font-size: 12px; color: #6b7385; text-decoration: none; }
+.drma-app .app-tabs a span { font-size: 20px; line-height: 1.2; }
+.drma-app .app-tabs a.on { color: var(--app); font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  html, body.drma-app { background: #15181e; color: #e6e8ee; }
+  .drma-app .card, .drma-app .app-tabs, .drma-app input, .drma-app textarea, .drma-app .btn.light { background: #1e222a; border-color: #2e3440; color: #e6e8ee; }
+  .drma-app .note.good { background: #1d3325; } .drma-app .note.bad { background: #3a1f22; }
+  .drma-app form label { color: #b8bfcc; }
+}
