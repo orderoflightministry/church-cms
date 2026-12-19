@@ -877,7 +877,14 @@ views.settings = async () => {
     render();
   };
   $('#logoup').onchange = async e => { const file = e.target.files[0]; if (!file) return; S = await act(async () => post('/api/logos', { filename: file.name, data: await fileB64(file) }), 'Logo uploaded'); keepForm(render); };
-  $('#vf').onsubmit = async e => { e.preventDefault(); S = await act(() => post('/api/config', form($('#vf'))), 'Vault connected'); render(); };
+  $('#vf').onsubmit = async e => {
+    e.preventDefault(); const v = form($('#vf'));
+    if (v.vault.trim() === S.config.vault && v.layout && v.layout !== S.config.layout) {
+      if (!confirm(`Change the layout of this vault to ${v.layout === 'drma' ? 'DRMA folder' : 'Numbered sections'}? The app will read and save its records in a different place.`)) return;
+      v.confirm_layout = true;
+    }
+    S = await act(() => post('/api/config', v), 'Vault connected'); render();
+  };
   $('#clf').onsubmit = async e => { e.preventDefault(); const t = form($('#clf')).token.trim(); if (!t) return toast('Paste the token first.', true); S = await act(() => post('/api/config/courtlistener', { token: t }), 'Token saved'); keepForm(render); };
   if ($('#cldel')) $('#cldel').onclick = async () => { if (confirm('Remove the CourtListener token?')) { S = await act(() => post('/api/config/courtlistener', { token: '' }), 'Token removed'); keepForm(render); } };
 };
