@@ -213,3 +213,11 @@ table.irs.ref td { font-size: 13px; }
 .guide .footnotes p { margin: 4px 0; }
 .fnref { font-size: 11px; margin-left: 2px; }
 .fnref a { text-decoration: none; }
+
+/* Enterprise Administration: a form's own parts */
+details.ent-part { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; margin-bottom: 10px; background: var(--panel); }
+details.ent-part > summary { cursor: pointer; font-weight: 600; }
+h3.ent-sec { font-size: 14px; margin: 14px 0 8px; }
+.ent-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 12px; margin-bottom: 10px; }
+.ent-checks label.ent-check { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text); margin: 0; }
+.ent-checks input { width: auto; }

@@ -99,6 +99,8 @@ async function editEnterprise(id, formId) {
       <label class="fit">Date<input type="date" name="date" value="${esc(r.date)}"></label></div>
     <div class="row"><label>Title<input name="title" required maxlength="200" value="${esc(r.title)}"></label>
       <label>Organization<select name="entity">${allEntityOptions(r.entity)}</select></label></div>
+    <div id="ent-own"></div>
+    <div id="ent-generic">
     <div class="row"><label>Project<select name="project"><option value="">None</option>${S.programs.map(p => `<option value="${esc(p.id)}" ${p.id === r.project ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
       <label>Counterparty<select name="contact">${personOptions(r.contact, 'None')}</select></label></div>
     <label>Officers and authorized representatives<select name="officers" multiple size="4">${officers.map(o => `<option value="${esc(o.id)}" ${(r.officers || []).includes(o.id) ? 'selected' : ''}>${esc(o.display || o.name)}, ${esc(o.title)} (${esc(entityLabel(o.entity))})</option>`).join('')}</select></label>
@@ -110,9 +112,21 @@ async function editEnterprise(id, formId) {
     <button class="small" type="button" id="ent-memo-add">Add amount</button>
     <label>Supporting evidence (vault paths or descriptions, one per line)<textarea name="evidence" rows="2">${esc((r.evidence || []).join('\n'))}</textarea></label>
     <label>Notes<textarea name="notes" rows="6" maxlength="100000">${esc(r.notes)}</textarea></label>
+    </div>
     <button class="primary" type="submit">${id ? 'Save new revision' : 'Save'}</button></form>`);
   $('#ent-memo-add').onclick = () => $('#ent-memo').insertAdjacentHTML('beforeend', memoRow());
-  if (!id) $('#ent-form [name=form]').onchange = () => { $('#ent-fields').innerHTML = fieldInputs(form()); };
+  // A form whose own text is written in the vault opens with its own parts and lines; the others with the general fields.
+  const had = Object.fromEntries((r.entries || []).map(x => [x.key, x.value]));
+  const showForm = async formId => {
+    const own = $('#ent-own'), gen = $('#ent-generic');
+    if (!entForms[formId]?.written) { own.innerHTML = ''; gen.style.display = ''; return; }
+    const sc = await get(`/api/enterprise/forms/${encodeURIComponent(formId)}/schema`);
+    gen.style.display = 'none';
+    own.innerHTML = entFormHtml(sc, had);
+    own.querySelectorAll('[data-addrow]').forEach(b => b.onclick = () => { const t = own.querySelector(`table[data-key="${CSS.escape(b.dataset.addrow)}"]`); t.insertAdjacentHTML('beforeend', `<tr>${[...t.rows[0].cells].map(() => '<td><input></td>').join('')}</tr>`); });
+  };
+  showForm(r.form);
+  if (!id) $('#ent-form [name=form]').onchange = () => { $('#ent-fields').innerHTML = fieldInputs(form()); showForm($('#ent-form [name=form]').value); };
   $('#ent-form').onsubmit = async e => {
     e.preventDefault();
     const f = e.target;
@@ -122,10 +136,36 @@ async function editEnterprise(id, formId) {
       transactions: f.transactions.value.split(',').map(x => x.trim()).filter(Boolean), governing: f.governing.value,
       evidence: f.evidence.value.split('\n').map(x => x.trim()).filter(Boolean), notes: f.notes.value,
       fields: Object.fromEntries($$('#ent-fields [data-field]').filter(i => i.value).map(i => [i.dataset.field, i.value])),
+      entries: entFormValues($('#ent-own')),
       memorandum: $$('#ent-memo tr').slice(1).map(tr => ({ label: tr.querySelector('[name=mlabel]').value, amount: tr.querySelector('[name=mamount]').value, basis: tr.querySelector('[name=mbasis]').value })).filter(m => m.label || m.amount),
     };
     if (id) b.expected_revision = r.revision;
     const saved = await act(() => post('/api/enterprise/records' + (id ? '/' + encodeURIComponent(id) : ''), b), id ? 'New revision saved' : 'Saved');
     closeModal(); if (location.hash === '#/enterprise') drawEnterprise(); openEnterprise(saved.record_id);
   };
+}
+
+// A form's own parts, sections, lines, tick-lists and tables, as written in its Volume III note.
+function entFormHtml(sc, had = {}) {
+  const val = k => had[k] || '';
+  const arr = k => { try { const v = JSON.parse(had[k] || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const item = it => {
+    if (it.type === 'heading') return `<h3 class="ent-sec">${esc(it.text)}</h3>`;
+    if (it.type === 'text') return `<p class="muted">${esc(it.text)}</p>`;
+    if (it.type === 'field') return `<label>${esc(it.label)}<input data-entry="${esc(it.key)}" value="${esc(val(it.key))}"></label>`;
+    if (it.type === 'checks') { const on = new Set(arr(it.key)); return `<div class="ent-checks" data-checks="${esc(it.key)}">${it.options.map(o => `<label class="ent-check"><input type="checkbox" value="${esc(o)}" ${on.has(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>`; }
+    if (it.type === 'table') { const rows = arr(it.key); const n = Math.max(it.rows, rows.length); return `<table class="keep-table" data-key="${esc(it.key)}"><tr>${it.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${Array.from({ length: n }, (_, ri) => `<tr>${it.columns.map((_, ci) => `<td><input value="${esc((rows[ri] || [])[ci] || '')}"></td>`).join('')}</tr>`).join('')}</table><button type="button" class="small" data-addrow="${esc(it.key)}">Add row</button>`; }
+    return '';
+  };
+  return `<div class="panel"><strong>${esc(sc.title)}</strong> <span class="muted">${esc(sc.reference)}${sc.version ? ' · Version ' + esc(sc.version) : ''}</span>
+      ${sc.governing ? `<div class="muted">Governing Provisions: ${esc(sc.governing)}</div>` : ''}${sc.schedules ? `<div class="muted">Associated Schedules: ${esc(sc.schedules)}</div>` : ''}</div>
+    ${sc.parts.map((p, i) => `<details class="ent-part" ${i === 0 ? 'open' : ''}><summary>${esc(p.heading)}</summary>${p.items.map(item).join('')}</details>`).join('')}`;
+}
+function entFormValues(root) {
+  if (!root || !root.children.length) return {};
+  const out = {};
+  root.querySelectorAll('[data-entry]').forEach(i => { if (i.value.trim()) out[i.dataset.entry] = i.value; });
+  root.querySelectorAll('[data-checks]').forEach(d => { const v = [...d.querySelectorAll('input:checked')].map(i => i.value); if (v.length) out[d.dataset.checks] = v; });
+  root.querySelectorAll('table[data-key]').forEach(t => { const rows = [...t.rows].slice(1).map(tr => [...tr.querySelectorAll('input')].map(i => i.value)).filter(rw => rw.some(x => x.trim())); if (rows.length) out[t.dataset.key] = rows; });
+  return out;
 }
