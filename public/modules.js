@@ -281,7 +281,7 @@ views.officers = async () => {
   const all = await get('/api/officers');
   const rows = all.filter(o => showPastOfficers || o.current);
   const ents = [WS()];
-  main(`<h1>Officers and Directors<span class="grow"></span><button onclick="showPastOfficers=!showPastOfficers;render()">${showPastOfficers ? 'Current only' : 'Show past terms'}</button><button onclick="window.print()">Print</button><button onclick="location.hash='#/tasks'">Officer Tasks</button><button class="primary" onclick="editOfficer()">Add</button></h1>
+  main(`<h1>${esc(navLabel('officers', 'Officers and Directors'))}<span class="grow"></span><button onclick="showPastOfficers=!showPastOfficers;render()">${showPastOfficers ? 'Current only' : 'Show past terms'}</button><button onclick="window.print()">Print</button><button onclick="location.hash='#/tasks'">Officer Tasks</button><button class="primary" onclick="editOfficer()">Add</button></h1>
     ${ents.map(e => { const r = rows.filter(o => o.entity === e); return `<h2>${esc(entityName(e))} <button class="small no-print" onclick="rosterToKit('${esc(e)}')">Save roster to corporate kit</button></h2>
       ${r.length ? `<div class="cards people">${r.map(o => `<div class="card profile click ${o.current ? '' : 'void'}" onclick='editOfficer(${JSON.stringify(o.id)})'>
         <div class="profile-top">${avatar(o.photo_shown, o.display, 56)}<div><div class="name">${esc(o.title)}</div>
@@ -311,6 +311,14 @@ async function editOfficer(id) {
 async function rosterToKit(entity) { const r = await act(() => post('/api/officers/roster', { entity })); toast(`Saved to the corporate kit: ${r.path}`); }
 
 // ---------- sub-corporations ----------
+// An association's membership and consents are kept in its corporate kit's membership folder.
+views.membership = () => {
+  const e = S.entities.find(x => x.id === WS());
+  const root = e ? entityKitFolder(e) : '';
+  const k = e && (S.kitTypes || []).find(x => x.id === e.kit_type);
+  const f = k && k.folders.find(x => /^\d+\. MEMBERSHIP/.test(x));
+  location.replace('#/kit/' + encodeURIComponent([root, f].filter(Boolean).join('/')));
+};
 views.entities = async () => {
   const yr = S.today.slice(0, 4);
   // Pressing issues: compliance items past due and bills past their due date, by entity.
@@ -348,7 +356,7 @@ function editEntity(id) {
   const f = (k, l, t = 'text') => `<label>${l}<input type="${t}" name="${k}" value="${esc(e[k])}"${t === 'number' ? ' step="any"' : ''}></label>`;
   modal(`<h1>${id ? esc(e.name) : 'Add sub-corporation'}</h1><form id="ef">
     ${imageField('logo', e.logo, 'Corporate logo', 'logo')}
-    <div class="row">${f('name', 'Short name')}${f('legal_name', 'Legal name')}<label>Type<input name="kind" list="ekinds" value="${esc(e.kind)}"><datalist id="ekinds">${['Nonprofit corporation', 'LLC', 'Single-member LLC', 'For-profit subsidiary', 'Auxiliary', 'School', 'DBA', 'Trust'].map(x => `<option>${x}</option>`).join('')}</datalist></label></div>
+    <div class="row">${f('name', 'Short name')}${f('legal_name', 'Legal name')}<label>Type<select name="kind">${(e.kind && !ENTITY_TYPES.some(([, l]) => l === e.kind) ? [e.kind] : []).concat(ENTITY_TYPES.filter(([t]) => t !== 'ministry').map(([, l]) => l)).map(x => `<option ${x === e.kind ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div>
     <div class="row">${f('ein', 'EIN')}${f('state', 'State of incorporation')}${f('incorporated', 'Date incorporated', 'date')}<label>Parent<select name="parent"><option value="none" ${e.parent === 'none' ? 'selected' : ''}>Independent (no parent)</option>${entityOptions(e.parent || 'main').replace(`value="${esc(id)}"`, `value="${esc(id)}" disabled`)}</select></label></div>
     <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}${f('registered_agent', 'Registered agent')}</div>
     <div class="row">${f('contact_name', 'Contact person')}${f('phone', 'Phone')}${f('email', 'Email', 'email')}${f('website', 'Website')}</div>
