@@ -116,8 +116,17 @@ DRMA™ · Ordo Lux Publishing
 | 4.33 | Remove a docket entry | [[4. Registers]] |
 | 4.34 | Add a date to a matter | [[4. Registers]] |
 | 4.35 | Review the audit log | [[4. Registers]] |
+| 4.36 | Issue shares or membership units | [[4. Registers]] |
+| 4.37 | Record a transfer of shares or units | [[4. Registers]] |
+| 4.38 | Delete a share ledger entry | [[4. Registers]] |
+| 4.39 | Add a fixed asset | [[4. Registers]] |
+| 4.40 | Change or delete a fixed asset | [[4. Registers]] |
+| 4.41 | Review the tokens earned | [[4. Registers]] |
+| 4.42 | Look up the tokens an activity earns | [[4. Registers]] |
 | 5.1 | Seal an instrument | [[5. Marks]] |
 | 5.2 | Retire a lost or compromised seal | [[5. Marks]] |
+| 5.3 | Add a trademark | [[5. Marks]] |
+| 5.4 | Change or delete a trademark | [[5. Marks]] |
 | 6.1 | Add an account | [[6. Accounts and Records]] |
 | 6.2 | Add equity accounts such as 3300 Members' Capital | [[6. Accounts and Records]] |
 | 6.3 | Change an account | [[6. Accounts and Records]] |
