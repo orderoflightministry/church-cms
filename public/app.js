@@ -144,7 +144,7 @@ const NAV_LABELS = {
   pma: { people: 'Members', officers: 'Officers' }, pha: { people: 'Members', officers: 'Officers' }, pmina: { people: 'Members', officers: 'Officers' },
 };
 // The IRS forms on each kind's Tax Filings worksheet.
-const TAX_FORMS = { estate: ['1041'], trust: ['1041'], ccorp: ['1120'], scorp: [], nonprofit: ['990', '990-EZ', '990-T'],
+const TAX_FORMS = { estate: ['706', '1041'], trust: ['1041'], ccorp: ['1120'], scorp: ['1120-S', 'Schedule K-1 (1120-S)'], nonprofit: ['990', '990-EZ', '990-T'],
   llc: ['1065', 'Schedule K-1 (1065)', 'Schedule C'], sole: ['1040', 'Schedule C', '1040-ES'], pma: [], pha: [], pmina: [] };
 // A workspace's kind. Order of Light (the main workspace) follows Settings' kind of organization; a business there keeps the menu it had.
 // A sub-corporation follows its Type, or what its type and kit say when the Type is older free text.

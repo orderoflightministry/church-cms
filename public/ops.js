@@ -207,7 +207,7 @@ views.tax = async () => {
       <label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="th" style="width:auto" ${taxState.hideEmpty ? 'checked' : ''}> Hide empty lines</label></div>
     <div id="tout"></div>
     <h2>Filing records</h2>${d.filings.length ? `<table><tr><th>Year</th><th>Form</th><th>Entity</th><th>Status</th><th>Filed</th><th>Confirmation</th><th>Snapshot</th></tr>
-      ${d.filings.map(f => `<tr class="click" onclick='editTaxRecord(${JSON.stringify(f.id)})'><td>${esc(f.year)}</td><td>${esc(f.form)}${f.copy ? ` (Partner ${esc(f.copy)})` : ''}</td><td>${esc(entityName(f.entity))}</td><td>${pill(f.status)}</td><td>${esc(f.filed_date)}</td><td>${esc(f.confirmation)}</td><td class="muted">${esc(f.snapshot)}</td></tr>`).join('')}</table>`
+      ${d.filings.map(f => `<tr class="click" onclick='editTaxRecord(${JSON.stringify(f.id)})'><td>${esc(f.year)}</td><td>${esc(f.form)}${f.copy ? ` (${/1120-S/.test(f.form) ? 'Shareholder' : 'Partner'} ${esc(f.copy)})` : ''}</td><td>${esc(entityName(f.entity))}</td><td>${pill(f.status)}</td><td>${esc(f.filed_date)}</td><td>${esc(f.confirmation)}</td><td class="muted">${esc(f.snapshot)}</td></tr>`).join('')}</table>`
       : '<p class="muted">None yet. Save a worksheet to keep a dated copy in the vault and track when it was filed.</p>'}</details>`);
   $('#taxws').ontoggle = () => { taxState.wsOpen = $('#taxws').open; };
   updateFilingsList();
@@ -218,7 +218,7 @@ views.tax = async () => {
     const w = await get(`/api/tax/${encodeURIComponent(taxState.form)}?year=${taxState.year}&entity=${encodeURIComponent(taxState.entity)}&copy=${taxState.copy || 1}`);
     // A form filed for each partner: pick the partner, or start the next one.
     const next = w.copies ? Math.max(...w.copies.map(c => c.n)) + 1 : 0;
-    $('#tcopy').innerHTML = w.copies ? `<label>Partner<select id="tc">${[...w.copies, ...(w.copies.some(c => c.n === w.copy) ? [] : [{ n: w.copy, name: '' }])].map(c => `<option value="${c.n}" ${c.n === w.copy ? 'selected' : ''}>Partner ${c.n}${c.name ? `: ${esc(c.name)}` : ''}</option>`).join('')}<option value="${next}">Add a partner</option></select></label>` : '';
+    $('#tcopy').innerHTML = w.copies ? `<label>${esc(w.copyLabel)}<select id="tc">${[...w.copies, ...(w.copies.some(c => c.n === w.copy) ? [] : [{ n: w.copy, name: '' }])].map(c => `<option value="${c.n}" ${c.n === w.copy ? 'selected' : ''}>${esc(w.copyLabel)} ${c.n}${c.name ? `: ${esc(c.name)}` : ''}</option>`).join('')}<option value="${next}">Add a ${esc(w.copyLabel.toLowerCase())}</option></select></label>` : '';
     if ($('#tc')) $('#tc').onchange = e => { taxState.copy = Number(e.target.value); go(); };
     const sections = [...new Set(w.choices.map(c => c.section))];
     const lineSelect = (acct, cur) => `<select class="taxline" data-account="${esc(acct)}" style="width:auto;max-width:340px;font-size:11px;padding:1px 4px">
