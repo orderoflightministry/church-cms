@@ -999,7 +999,8 @@ views.settings = async () => {
     <div class="row"><label>API token<input name="token" type="password" autocomplete="off" placeholder="${S.courtlistener ? 'Saved; enter a new one to replace it' : 'Paste the token'}"></label><div class="fit"><button class="primary">Save token</button></div>${S.courtlistener ? '<div class="fit"><button type="button" class="danger" id="cldel">Remove</button></div>' : ''}</div></form>
   <form id="vf" class="panel" style="margin-top:16px"><h2 style="margin-top:0">Obsidian vault</h2>
     <p class="muted">Point the app at your vault. <strong>DRMA folder</strong> keeps everything in one folder inside the vault. <strong>Numbered sections</strong> saves into a vault already organized as 003. ENTITIES, 004. CHURCH RECORDS, 005. PEOPLE and 006. OPERATIONS: each entity's books go in its own corporate kit, people in 005, invoices and projects in 006. Your own notes and folders are never moved or written over. A vault with those sections uses them automatically.</p>
-    <div class="row"><label>Vault folder (full path)<input name="vault" value="${esc(S.config.vault)}"></label><label>Layout<select name="layout"><option value="">Automatic</option><option value="drma" ${S.config.layout === 'drma' ? 'selected' : ''}>DRMA folder</option><option value="numbered" ${S.config.layout === 'numbered' ? 'selected' : ''}>Numbered sections</option></select></label><label>App folder inside the vault (DRMA folder layout)<input name="appFolder" value="${esc(S.config.layout === 'numbered' ? 'DRMA' : S.config.appFolder)}"></label><div class="fit"><button class="primary">Use this vault</button></div></div>
+    <div class="row"><label>Vault folder (full path)<input name="vault" value="${esc(S.config.vault)}"></label><div class="fit"><button type="button" id="vbrowse">Browse…</button></div><label>Layout<select name="layout"><option value="">Automatic</option><option value="drma" ${S.config.layout === 'drma' ? 'selected' : ''}>DRMA folder</option><option value="numbered" ${S.config.layout === 'numbered' ? 'selected' : ''}>Numbered sections</option></select></label><label>App folder inside the vault (DRMA folder layout)<input name="appFolder" value="${esc(S.config.layout === 'numbered' ? 'DRMA' : S.config.appFolder)}"></label><div class="fit"><button class="primary" id="vuse">Use this vault</button></div></div>
+    <div id="vprev"></div>
     ${S.config.layout === 'numbered' ? `<p class="muted">Settings, the compliance calendar, logos and backups are in ${esc(S.config.appFolder)}.</p>` : ''}</form>`);
   drawChips();
   $('#sf').onsubmit = async e => {
@@ -1009,10 +1010,46 @@ views.settings = async () => {
     render();
   };
   $('#logoup').onchange = async e => { const file = e.target.files[0]; if (!file) return; S = await act(async () => post('/api/logos', { filename: file.name, data: await fileB64(file) }), 'Logo uploaded'); keepForm(render); };
-  $('#vf').onsubmit = async e => { e.preventDefault(); S = await act(() => post('/api/config', form($('#vf'))), 'Vault connected'); render(); };
+  // The vault is switched only after its contents are shown: a second click on the button confirms.
+  let checked = '';
+  const vkey = () => JSON.stringify(form($('#vf')));
+  const preview = async () => {
+    const v = form($('#vf'));
+    const r = await act(() => get('/api/config/preview?' + new URLSearchParams({ path: v.vault, appFolder: v.appFolder || '', layout: v.layout || '' })));
+    const when = r.latest ? new Date(r.latest).toLocaleString() : '';
+    $('#vprev').innerHTML = !r.exists ? `<div class="panel warn">${esc(r.path)} does not exist.</div>`
+      : `<div class="panel ${r.has_books ? '' : 'warn'}"><strong>${esc(r.path)}</strong>${r.current ? ' (the vault in use now)' : ''}<br>
+        ${r.obsidian ? 'Obsidian vault' : 'Not opened as a vault in Obsidian yet'} · ${r.layout === 'numbered' ? 'Numbered sections' : 'DRMA folder'}<br>
+        ${r.has_books ? `DRMA records in ${esc(r.records_folder)}${r.name ? ': ' + esc(r.name) : ''} · ${r.files} files · last changed ${esc(when)}`
+          : `No DRMA records in ${esc(r.records_folder)}. <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" name="start_new" style="width:auto"> Start new books in this folder</label>`}</div>`;
+    checked = r.exists ? vkey() : '';
+    $('#vuse').textContent = checked && !r.current ? 'Switch to this vault' : 'Use this vault';
+  };
+  $('#vbrowse').onclick = () => vaultBrowse(form($('#vf')).vault, async p => { $('#vf').vault.value = p; await preview(); });
+  $('#vf').vault.addEventListener('change', () => { checked = ''; $('#vprev').innerHTML = ''; $('#vuse').textContent = 'Use this vault'; });
+  $('#vf').onsubmit = async e => {
+    e.preventDefault();
+    const v = form($('#vf'));
+    if (checked !== JSON.stringify({ ...v, start_new: undefined }) && checked !== vkey()) return preview();
+    S = await act(() => post('/api/config', { ...v, start_new: !!v.start_new }), 'Vault connected'); render();
+  };
   $('#clf').onsubmit = async e => { e.preventDefault(); const t = form($('#clf')).token.trim(); if (!t) return toast('Paste the token first.', true); S = await act(() => post('/api/config/courtlistener', { token: t }), 'Token saved'); keepForm(render); };
   if ($('#cldel')) $('#cldel').onclick = async () => { if (confirm('Remove the CourtListener token?')) { S = await act(() => post('/api/config/courtlistener', { token: '' }), 'Token removed'); keepForm(render); } };
 };
+// A folder browser for this computer's drives, used to choose the vault.
+async function vaultBrowse(start, pick) {
+  const show = async at => {
+    const r = await act(() => get('/api/config/browse?path=' + encodeURIComponent(at || '')));
+    modal(`<h2 style="margin-top:0">Choose the vault folder</h2>
+      <p><strong>${esc(r.path || 'This computer')}</strong>${r.obsidian ? ' · Obsidian vault' : ''}</p>
+      <div class="actions">${r.parent !== null ? `<button type="button" id="vbup">↑ Up</button>` : ''}${r.path ? '<button type="button" class="primary" id="vbpick">Choose this folder</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div>
+      <table>${r.folders.map((f, i) => `<tr class="click" data-i="${i}"><td>📁 ${esc(f.name)}</td></tr>`).join('') || '<tr><td class="muted">No folders inside.</td></tr>'}</table>`);
+    document.querySelectorAll('#modal-body tr[data-i]').forEach(tr => { tr.onclick = () => show(r.folders[tr.dataset.i].path); });
+    if ($('#vbup')) $('#vbup').onclick = () => show(r.parent);
+    if ($('#vbpick')) $('#vbpick').onclick = () => { closeModal(); pick(r.path); };
+  };
+  try { await show(start); } catch { await show(''); }
+}
 const CHIP_KEYS = ['categories', 'document_categories', 'membership_statuses', 'officer_bodies', 'inventory_locations', 'matter_kinds', 'party_roles', 'event_kinds', 'positive_law_titles'];
 function drawChips() {
   for (const [key, el] of [['categories', '#cats'], ['document_categories', '#dcats'], ...CHIP_KEYS.slice(2).map(k => [k, '#chips-' + k])])

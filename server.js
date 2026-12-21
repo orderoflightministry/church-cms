@@ -408,20 +408,72 @@ route('POST', '/api/settings', (b) => {
   const added = ensureChurchReminders(ops, s);
   return { ...state(), notice: added ? 'The Statement of Information (every two years) was added to the Compliance Calendar.' : '' };
 });
+// Choosing the vault: a folder browser on this computer, and a look at what a folder holds before DRMA™ switches to it.
+const vaultPathOf = v => path.resolve(String(v || '').trim().replace(/^~(?=$|[\\/])/, require('os').homedir()));
+function vaultPreview(full, appFolderIn, layoutIn) {
+  const out = { path: full, exists: fs.existsSync(full) && fs.statSync(full).isDirectory() };
+  if (!out.exists) return out;
+  out.obsidian = fs.existsSync(path.join(full, '.obsidian'));
+  // Books already in the folder win over the form's app folder, wherever they are.
+  const hasBooks = a => fs.existsSync(path.join(full, ...a.split('/'), 'Settings', 'Organization.md'));
+  const found = [appFolderIn && fileSafe(appFolderIn), layouts.NUMBERED.appFolder, 'DRMA', 'Church CMS'].filter(Boolean).find(hasBooks);
+  const numbered = found ? found === layouts.NUMBERED.appFolder : layoutIn === 'numbered' || (layoutIn !== 'drma' && layouts.detect(full));
+  out.layout = numbered ? 'numbered' : 'drma';
+  const appFolder = numbered ? layouts.NUMBERED.appFolder : found || fileSafe(appFolderIn || defaultAppFolder(full));
+  out.appFolder = appFolder;
+  const root = path.join(full, ...appFolder.split('/'));
+  out.records_folder = path.join(full, ...appFolder.split('/'));
+  out.has_books = fs.existsSync(path.join(root, 'Settings', 'Organization.md'));
+  if (out.has_books) {
+    try { out.name = (fs.readFileSync(path.join(root, 'Settings', 'Organization.md'), 'utf8').match(/^name:\s*["']?(.*?)["']?\s*$/m) || [])[1] || ''; } catch {}
+    let files = 0, latest = 0;
+    const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.name.startsWith('.') || files > 50000) continue; const f = path.join(d, e.name);
+      if (e.isDirectory()) walk(f); else if (e.isFile()) { files++; const m = fs.statSync(f).mtimeMs; if (m > latest) latest = m; } } };
+    try { walk(root); } catch {}
+    out.files = files; out.latest = latest ? new Date(latest).toISOString() : '';
+  }
+  out.current = path.resolve(full) === path.resolve(store.vault);
+  return out;
+}
+route('GET', '/api/config/browse', (b, p, q, user) => {
+  if (user && user.role !== 'owner') throw new BookError('Only the owner can choose the vault.');
+  const at = q.get('path') || '';
+  if (!at) {
+    if (process.platform === 'win32') return { path: '', parent: null, folders: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => l + ':\\').filter(d => { try { return fs.existsSync(d); } catch { return false; } }).map(d => ({ name: d, path: d })) };
+    return { path: '', parent: null, folders: [{ name: '/', path: '/' }, { name: require('os').homedir(), path: require('os').homedir() }] };
+  }
+  const full = vaultPathOf(at);
+  if (!fs.existsSync(full) || !fs.statSync(full).isDirectory()) throw new BookError('That folder does not exist.');
+  let folders = [];
+  try { folders = fs.readdirSync(full, { withFileTypes: true }).filter(e => e.isDirectory() && !e.name.startsWith('.') && !e.name.startsWith('$')).map(e => ({ name: e.name, path: path.join(full, e.name) })).sort((x, y) => x.name.localeCompare(y.name)); } catch { throw new BookError('This folder cannot be opened.'); }
+  const up = path.dirname(full);
+  return { path: full, parent: up === full ? '' : up, obsidian: fs.existsSync(path.join(full, '.obsidian')), folders };
+});
+route('GET', '/api/config/preview', (b, p, q, user) => {
+  if (user && user.role !== 'owner') throw new BookError('Only the owner can choose the vault.');
+  if (!String(q.get('path') || '').trim()) throw new BookError('Enter the vault folder path.');
+  return vaultPreview(vaultPathOf(q.get('path')), q.get('appFolder') || '', q.get('layout') || '');
+});
 route('POST', '/api/config', (b) => {
   if (DEMO) throw new BookError('The demonstration always uses the demonstration vault. Start DRMA normally to choose your own vault.');
   const vault = String(b.vault || '').trim();
   if (!vault) throw new BookError('Enter the vault folder path.');
-  const full = path.resolve(vault.replace(/^~(?=$|[\\/])/, require('os').homedir()));
+  const full = vaultPathOf(vault);
   if (!fs.existsSync(full)) throw new BookError('That folder does not exist. Create the vault in Obsidian first, or check the path.');
   const appFolder = fileSafe(b.appFolder || defaultAppFolder(full));
   const layout = ['drma', 'numbered'].includes(b.layout) ? b.layout : '';
+  const look = vaultPreview(full, b.appFolder, layout);
+  if (!look.has_books && !b.start_new) throw new BookError(`No DRMA records were found in ${look.records_folder}. Nothing was changed. To begin new books there, tick "Start new books in this folder".`);
+  if (look.has_books) return useVault(full, look.appFolder, look.layout);
+  return useVault(full, appFolder, layout);
+});
+function useVault(full, appFolder, layout) {
   store.setRoot(full, appFolder, layout);
   ensureKits();
   saveConfig({ ...rawConfig(), vault: full, appFolder, layout });
   config = loadConfig();
   return state();
-});
+}
 
 route('POST', '/api/logos', (b) => {
   const name = fileSafe(b.filename || 'logo.png');
