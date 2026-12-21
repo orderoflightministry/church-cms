@@ -850,7 +850,7 @@ views.kit = async (folder) => {
     const rows = docs.filter(d => !q || JSON.stringify([d.title, d.name, d.category, d.tags, d.description]).toLowerCase().includes(q));
     // Documents show as cards, like the folders: title, file, where it is, and its actions.
     $('#klist').innerHTML = rows.length ? `<div class="cards docs">${rows.map(d => `<div class="card doc-card">
-        <a class="name" href="${vaultUrl(d.path)}" target="_blank">${esc(d.title)}</a>
+        <a class="name" href="${d.abs ? 'obsidian://open?path=' + encodeURIComponent(d.abs) : vaultUrl(d.path)}"${d.abs ? '' : ' target="_blank"'}>${esc(d.title)}</a>
         <span class="muted small">${esc(d.name)}</span>
         ${here && d.folder === here ? '' : `<span class="muted small">${esc(root ? short(d.folder) || root.label : d.folder)}</span>`}
         <span class="meta">${[d.category, d.date, d.tags.join(', ')].filter(Boolean).map(esc).join(' · ')}${d.category || d.date || d.tags.length ? ' · ' : ''}${(d.size / 1024).toFixed(0)} KB</span>
