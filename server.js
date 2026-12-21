@@ -45,7 +45,9 @@ const { Profiles, registerProfileRoutes } = require('./lib/profiles');
 const DEMO = process.env.DRMA_DEMO === '1';
 const CONFIG_FILE = process.env.DRMA_CONFIG || path.join(__dirname, DEMO ? 'config.demo.json' : 'config.json');
 // Passwords, keys and tokens: in ~/.drma, outside the app folder and the vault. Any left in config.json move there at start.
-const secrets = new security.Secrets(process.env.DRMA_SECRETS || security.defaultSecretsFile(DEMO));
+// Settings can move them to another folder (secrets_dir in the settings file).
+const secretsDirSet = (() => { try { return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')).secrets_dir || ''; } catch { return ''; } })();
+const secrets = new security.Secrets(process.env.DRMA_SECRETS || (secretsDirSet ? path.join(secretsDirSet, path.basename(security.defaultSecretsFile(DEMO))) : security.defaultSecretsFile(DEMO)));
 try { const gone = secrets.purgeRetired(CONFIG_FILE); if (gone) console.log(`Deleted ${gone} OneSignal setting(s): DRMA does not use third-party push services.`); } catch (e) { console.error('Could not remove retired settings:', e.message); }
 try { const moved = secrets.migrate(CONFIG_FILE); if (moved) console.log(`Moved ${moved} password(s) and key(s) out of ${path.basename(CONFIG_FILE)} into ${secrets.file}.`); } catch (e) { console.error('Could not move secrets out of the settings file:', e.message); }
 const DEFAULT_VAULT = path.join(__dirname, DEMO ? 'DRMA Demonstration Vault' : 'Demo Vault');
@@ -453,6 +455,45 @@ route('GET', '/api/config/preview', (b, p, q, user) => {
   if (user && user.role !== 'owner') throw new BookError('Only the owner can choose the vault.');
   if (!String(q.get('path') || '').trim()) throw new BookError('Enter the vault folder path.');
   return vaultPreview(vaultPathOf(q.get('path')), q.get('appFolder') || '', q.get('layout') || '');
+});
+// Where DRMA™ keeps things: the program folder, the vault, the daily backups and the sign-in file.
+const inside = (p, root) => { const a = path.resolve(p).toLowerCase(), r = path.resolve(root).toLowerCase(); return a === r || a.startsWith(r + path.sep); };
+const backupCount = dir => { try { return fs.readdirSync(dir).filter(f => /^drma-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(f)).length; } catch { return 0; } };
+const places = () => ({ program: __dirname, vault: store.vault, backups: backupDir(), backups_count: backupCount(backupDir()), secrets: path.dirname(secrets.file), secrets_fixed: !!process.env.DRMA_SECRETS });
+const ownerOnly = user => { if (user && user.role !== 'owner') throw new BookError('Only the owner can change where DRMA keeps things.'); };
+const newFolder = f => {
+  const v = String(f || '').trim(); if (!v) throw new BookError('Choose a folder.');
+  const full = vaultPathOf(v);
+  if (!fs.existsSync(full) || !fs.statSync(full).isDirectory()) throw new BookError('That folder does not exist.');
+  return full;
+};
+route('GET', '/api/config/places', (b, p, q, user) => { ownerOnly(user); return places(); });
+route('GET', '/api/config/place-check', (b, p, q, user) => { ownerOnly(user); const full = newFolder(q.get('path')); return { path: full, in_vault: inside(full, store.vault), in_program: inside(full, __dirname), synced: security.syncedPlace(full) || '' }; });
+// Backups: existing backup files are copied into the new folder; the old folder keeps its own.
+route('POST', '/api/config/backups', (b, p, q, user) => {
+  ownerOnly(user);
+  const full = newFolder(b.folder), old = backupDir();
+  let copied = 0;
+  if (path.resolve(full) !== path.resolve(old) && fs.existsSync(old))
+    for (const f of fs.readdirSync(old).filter(f => /^drma-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(f)))
+      if (!fs.existsSync(path.join(full, f))) { fs.copyFileSync(path.join(old, f), path.join(full, f)); copied++; }
+  writeConfig({ backup_dir: full });
+  return { ...places(), copied };
+});
+// Sign-in and saved passwords: the file is copied into the new folder and used from there; the old copy is left in place.
+route('POST', '/api/config/secrets', (b, p, q, user) => {
+  ownerOnly(user);
+  if (process.env.DRMA_SECRETS) throw new BookError('This copy of DRMA was started with DRMA_SECRETS set, so the sign-in file stays where that names.');
+  const full = newFolder(b.folder), to = path.join(full, path.basename(secrets.file));
+  if (path.resolve(to) === path.resolve(secrets.file)) return places();
+  const risk = inside(full, store.vault) ? 'inside the vault' : security.syncedPlace(full) ? `in ${security.syncedPlace(full)}` : inside(full, __dirname) ? 'inside the program folder' : '';
+  if (risk && !b.accept_risk) throw new BookError(`That folder is ${risk}. Nothing was changed.`);
+  const now = fs.existsSync(secrets.file) ? fs.readFileSync(secrets.file) : Buffer.from('{}');
+  if (fs.existsSync(to) && !fs.readFileSync(to).equals(now)) throw new BookError(`A different ${path.basename(to)} is already in that folder. Nothing was changed.`);
+  fs.writeFileSync(to, now, { mode: 0o600 });
+  secrets.file = to;
+  writeConfig({ secrets_dir: full });
+  return places();
 });
 route('POST', '/api/config', (b) => {
   if (DEMO) throw new BookError('The demonstration always uses the demonstration vault. Start DRMA normally to choose your own vault.');

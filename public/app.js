@@ -1001,7 +1001,9 @@ views.settings = async () => {
     <p class="muted">Point the app at your vault. <strong>DRMA folder</strong> keeps everything in one folder inside the vault. <strong>Numbered sections</strong> saves into a vault already organized as 003. ENTITIES, 004. CHURCH RECORDS, 005. PEOPLE and 006. OPERATIONS: each entity's books go in its own corporate kit, people in 005, invoices and projects in 006. Your own notes and folders are never moved or written over. A vault with those sections uses them automatically.</p>
     <div class="row"><label>Vault folder (full path)<input name="vault" value="${esc(S.config.vault)}"></label><div class="fit"><button type="button" id="vbrowse">Browse…</button></div><label>Layout<select name="layout"><option value="">Automatic</option><option value="drma" ${S.config.layout === 'drma' ? 'selected' : ''}>DRMA folder</option><option value="numbered" ${S.config.layout === 'numbered' ? 'selected' : ''}>Numbered sections</option></select></label><label>App folder inside the vault (DRMA folder layout)<input name="appFolder" value="${esc(S.config.layout === 'numbered' ? 'DRMA' : S.config.appFolder)}"></label><div class="fit"><button class="primary" id="vuse">Use this vault</button></div></div>
     <div id="vprev"></div>
-    ${S.config.layout === 'numbered' ? `<p class="muted">Settings, the compliance calendar, logos and backups are in ${esc(S.config.appFolder)}.</p>` : ''}</form>`);
+    ${S.config.layout === 'numbered' ? `<p class="muted">Settings, the compliance calendar, logos and backups are in ${esc(S.config.appFolder)}.</p>` : ''}</form>
+  <div id="placesp" class="panel" style="margin-top:16px"></div>`);
+  drawPlaces();
   drawChips();
   $('#sf').onsubmit = async e => {
     e.preventDefault();
@@ -1036,11 +1038,31 @@ views.settings = async () => {
   $('#clf').onsubmit = async e => { e.preventDefault(); const t = form($('#clf')).token.trim(); if (!t) return toast('Paste the token first.', true); S = await act(() => post('/api/config/courtlistener', { token: t }), 'Token saved'); keepForm(render); };
   if ($('#cldel')) $('#cldel').onclick = async () => { if (confirm('Remove the CourtListener token?')) { S = await act(() => post('/api/config/courtlistener', { token: '' }), 'Token removed'); keepForm(render); } };
 };
-// A folder browser for this computer's drives, used to choose the vault.
-async function vaultBrowse(start, pick) {
+// Where DRMA keeps things, each with a folder chooser.
+async function drawPlaces() {
+  const r = await get('/api/config/places');
+  const row = (label, p, btn, extra = '') => `<tr><td><strong>${label}</strong></td><td style="word-break:break-all">${esc(p)}${extra}</td><td class="n">${btn}</td></tr>`;
+  $('#placesp').innerHTML = `<h2 style="margin-top:0">Where DRMA keeps things</h2><table>
+    ${row('The app', r.program, '', '<br><small class="muted">To move it: close DRMA, move this folder, and start DRMA from the new place.</small>')}
+    ${row('Vault', r.vault, '<button type="button" onclick="document.querySelector(\'#vbrowse\').click()">Browse…</button>')}
+    ${row('Daily backups', r.backups, '<button type="button" id="pbk">Browse…</button>', ` <small class="muted">(${r.backups_count} backup${r.backups_count === 1 ? '' : 's'})</small>`)}
+    ${row('Sign-in and saved passwords', r.secrets, r.secrets_fixed ? '' : '<button type="button" id="psec">Browse…</button>')}</table>`;
+  $('#pbk').onclick = () => vaultBrowse(r.backups, async p => {
+    const x = await act(() => post('/api/config/backups', { folder: p }));
+    toast(`Backups now go to ${x.backups}${x.copied ? `. ${x.copied} existing backup${x.copied === 1 ? ' was' : 's were'} copied there` : ''}.`); drawPlaces();
+  }, 'Choose the backups folder');
+  if ($('#psec')) $('#psec').onclick = () => vaultBrowse(r.secrets, async p => {
+    const c = await act(() => get('/api/config/place-check?path=' + encodeURIComponent(p)));
+    const risk = c.in_vault ? 'inside your vault' : c.synced ? `in ${c.synced}, which uploads its files` : c.in_program ? 'inside the app folder' : '';
+    if (risk && !confirm(`This folder is ${risk}. Your passwords would be kept there. Use it anyway?`)) return;
+    await act(() => post('/api/config/secrets', { folder: p, accept_risk: !!risk }), 'Sign-in folder changed'); drawPlaces();
+  }, 'Choose the sign-in folder');
+}
+// A folder browser for this computer's drives, used to choose the vault and the other folders.
+async function vaultBrowse(start, pick, title = 'Choose the vault folder') {
   const show = async at => {
     const r = await act(() => get('/api/config/browse?path=' + encodeURIComponent(at || '')));
-    modal(`<h2 style="margin-top:0">Choose the vault folder</h2>
+    modal(`<h2 style="margin-top:0">${esc(title)}</h2>
       <p><strong>${esc(r.path || 'This computer')}</strong>${r.obsidian ? ' · Obsidian vault' : ''}</p>
       <div class="actions">${r.parent !== null ? `<button type="button" id="vbup">↑ Up</button>` : ''}${r.path ? '<button type="button" class="primary" id="vbpick">Choose this folder</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div>
       <table>${r.folders.map((f, i) => `<tr class="click" data-i="${i}"><td>📁 ${esc(f.name)}</td></tr>`).join('') || '<tr><td class="muted">No folders inside.</td></tr>'}</table>`);
