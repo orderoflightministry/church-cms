@@ -45,7 +45,9 @@ const { Profiles, registerProfileRoutes } = require('./lib/profiles');
 const DEMO = process.env.DRMA_DEMO === '1';
 const CONFIG_FILE = process.env.DRMA_CONFIG || path.join(__dirname, DEMO ? 'config.demo.json' : 'config.json');
 // Passwords, keys and tokens: in ~/.drma, outside the app folder and the vault. Any left in config.json move there at start.
-const secrets = new security.Secrets(process.env.DRMA_SECRETS || security.defaultSecretsFile(DEMO));
+// Settings can move them to another folder (secrets_dir in the settings file).
+const secretsDirSet = (() => { try { return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')).secrets_dir || ''; } catch { return ''; } })();
+const secrets = new security.Secrets(process.env.DRMA_SECRETS || (secretsDirSet ? path.join(secretsDirSet, path.basename(security.defaultSecretsFile(DEMO))) : security.defaultSecretsFile(DEMO)));
 try { const gone = secrets.purgeRetired(CONFIG_FILE); if (gone) console.log(`Deleted ${gone} OneSignal setting(s): DRMA does not use third-party push services.`); } catch (e) { console.error('Could not remove retired settings:', e.message); }
 try { const moved = secrets.migrate(CONFIG_FILE); if (moved) console.log(`Moved ${moved} password(s) and key(s) out of ${path.basename(CONFIG_FILE)} into ${secrets.file}.`); } catch (e) { console.error('Could not move secrets out of the settings file:', e.message); }
 const DEFAULT_VAULT = path.join(__dirname, DEMO ? 'DRMA Demonstration Vault' : 'Demo Vault');
@@ -61,6 +63,8 @@ const saveConfig = full => secrets.save(CONFIG_FILE, full);
 const writeConfig = changes => saveConfig({ ...secrets.merged(CONFIG_FILE), ...changes });
 let config = loadConfig();
 const store = new Store(config.vault, config.appFolder, config.layout);
+// The program folder, the backups and the sign-in file stay out of records, notes, zips and served files wherever they are kept.
+const excludeOwnFolders = () => store.setExcluded({ dirs: [__dirname, path.dirname(secrets.file)], files: [secrets.file, CONFIG_FILE], backupDir: backupDir() });
 const layouts = require('./lib/layout');
 const books = new Books(store);
 const kit = new Kit(store);
@@ -351,7 +355,7 @@ async function councilToOfficerTask(entity, task, agent, pick = {}) {
   return t.id;
 }
 const council = () => { const dir = path.join(store.root, 'ICC'); if (!councilCache || councilCache.dir !== dir) { councilCache = new Council(dir, PERSONNEL, ai); councilCache.onApproved = councilToOfficerTask; councilCache.officerTask = id => tasks.task(id); councilCache.dateOptions = (e, m, shared) => { try { return astrology.dateOptions(e, m, shared); } catch (err) { console.error('dates:', err.message); return null; } }; } return councilCache; };
-const vault = () => new Vault(store.vault);
+const vault = () => new Vault(store.vault, f => store.isExcluded(f));
 registerIccRoutes(route, { council, vault, ai });
 // Planning and operations (from OrdoDesk): project milestones and dependencies, strategy, SOPs and workflows, purchase orders.
 registerPlanningRoutes(route, { projects: new Projects(store, books), strategy: new Strategy(store, books, { org, budgets }), sops: new Sops(store), purchasing: new Purchasing(store, books, org) });
@@ -408,20 +412,114 @@ route('POST', '/api/settings', (b) => {
   const added = ensureChurchReminders(ops, s);
   return { ...state(), notice: added ? 'The Statement of Information (every two years) was added to the Compliance Calendar.' : '' };
 });
+// Choosing the vault: a folder browser on this computer, and a look at what a folder holds before DRMA™ switches to it.
+const vaultPathOf = v => path.resolve(String(v || '').trim().replace(/^~(?=$|[\\/])/, require('os').homedir()));
+function vaultPreview(full, appFolderIn, layoutIn) {
+  const out = { path: full, exists: fs.existsSync(full) && fs.statSync(full).isDirectory() };
+  if (!out.exists) return out;
+  out.obsidian = fs.existsSync(path.join(full, '.obsidian'));
+  // Books already in the folder win over the form's app folder, wherever they are.
+  const hasBooks = a => fs.existsSync(path.join(full, ...a.split('/'), 'Settings', 'Organization.md'));
+  const found = [appFolderIn && fileSafe(appFolderIn), layouts.NUMBERED.appFolder, 'DRMA', 'Church CMS'].filter(Boolean).find(hasBooks);
+  const numbered = found ? found === layouts.NUMBERED.appFolder : layoutIn === 'numbered' || (layoutIn !== 'drma' && layouts.detect(full));
+  out.layout = numbered ? 'numbered' : 'drma';
+  const appFolder = numbered ? layouts.NUMBERED.appFolder : found || fileSafe(appFolderIn || defaultAppFolder(full));
+  out.appFolder = appFolder;
+  const root = path.join(full, ...appFolder.split('/'));
+  out.records_folder = path.join(full, ...appFolder.split('/'));
+  out.has_books = fs.existsSync(path.join(root, 'Settings', 'Organization.md'));
+  if (out.has_books) {
+    try { out.name = (fs.readFileSync(path.join(root, 'Settings', 'Organization.md'), 'utf8').match(/^name:\s*["']?(.*?)["']?\s*$/m) || [])[1] || ''; } catch {}
+    let files = 0, latest = 0;
+    const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.name.startsWith('.') || files > 50000) continue; const f = path.join(d, e.name);
+      if (e.isDirectory()) walk(f); else if (e.isFile()) { files++; const m = fs.statSync(f).mtimeMs; if (m > latest) latest = m; } } };
+    try { walk(root); } catch {}
+    out.files = files; out.latest = latest ? new Date(latest).toISOString() : '';
+  }
+  out.current = path.resolve(full) === path.resolve(store.vault);
+  return out;
+}
+route('GET', '/api/config/browse', (b, p, q, user) => {
+  if (user && user.role !== 'owner') throw new BookError('Only the owner can choose the vault.');
+  const at = q.get('path') || '';
+  if (!at) {
+    if (process.platform === 'win32') return { path: '', parent: null, folders: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => l + ':\\').filter(d => { try { return fs.existsSync(d); } catch { return false; } }).map(d => ({ name: d, path: d })) };
+    return { path: '', parent: null, folders: [{ name: '/', path: '/' }, { name: require('os').homedir(), path: require('os').homedir() }] };
+  }
+  const full = vaultPathOf(at);
+  if (!fs.existsSync(full) || !fs.statSync(full).isDirectory()) throw new BookError('That folder does not exist.');
+  let folders = [];
+  try { folders = fs.readdirSync(full, { withFileTypes: true }).filter(e => e.isDirectory() && !e.name.startsWith('.') && !e.name.startsWith('$')).map(e => ({ name: e.name, path: path.join(full, e.name) })).sort((x, y) => x.name.localeCompare(y.name)); } catch { throw new BookError('This folder cannot be opened.'); }
+  const up = path.dirname(full);
+  return { path: full, parent: up === full ? '' : up, obsidian: fs.existsSync(path.join(full, '.obsidian')), folders };
+});
+route('GET', '/api/config/preview', (b, p, q, user) => {
+  if (user && user.role !== 'owner') throw new BookError('Only the owner can choose the vault.');
+  if (!String(q.get('path') || '').trim()) throw new BookError('Enter the vault folder path.');
+  return vaultPreview(vaultPathOf(q.get('path')), q.get('appFolder') || '', q.get('layout') || '');
+});
+// Where DRMA™ keeps things: the program folder, the vault, the daily backups and the sign-in file.
+const inside = (p, root) => { const a = path.resolve(p).toLowerCase(), r = path.resolve(root).toLowerCase(); return a === r || a.startsWith(r + path.sep); };
+const backupCount = dir => { try { return fs.readdirSync(dir).filter(f => /^drma-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(f)).length; } catch { return 0; } };
+const places = () => ({ program: __dirname, vault: store.vault, backups: backupDir(), backups_count: backupCount(backupDir()), secrets: path.dirname(secrets.file), secrets_fixed: !!process.env.DRMA_SECRETS });
+const ownerOnly = user => { if (user && user.role !== 'owner') throw new BookError('Only the owner can change where DRMA keeps things.'); };
+const newFolder = f => {
+  const v = String(f || '').trim(); if (!v) throw new BookError('Choose a folder.');
+  const full = vaultPathOf(v);
+  if (!fs.existsSync(full) || !fs.statSync(full).isDirectory()) throw new BookError('That folder does not exist.');
+  return full;
+};
+route('GET', '/api/config/places', (b, p, q, user) => { ownerOnly(user); return places(); });
+route('GET', '/api/config/place-check', (b, p, q, user) => { ownerOnly(user); const full = newFolder(q.get('path')); return { path: full, in_vault: inside(full, store.vault), in_program: inside(full, __dirname), synced: security.syncedPlace(full) || '' }; });
+// Backups: existing backup files are copied into the new folder; the old folder keeps its own.
+route('POST', '/api/config/backups', (b, p, q, user) => {
+  ownerOnly(user);
+  const full = newFolder(b.folder), old = backupDir();
+  let copied = 0;
+  if (path.resolve(full) !== path.resolve(old) && fs.existsSync(old))
+    for (const f of fs.readdirSync(old).filter(f => /^drma-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(f)))
+      if (!fs.existsSync(path.join(full, f))) { fs.copyFileSync(path.join(old, f), path.join(full, f)); copied++; }
+  writeConfig({ backup_dir: full });
+  excludeOwnFolders();
+  return { ...places(), copied };
+});
+// Sign-in and saved passwords: the file is copied into the new folder and used from there; the old copy is left in place.
+route('POST', '/api/config/secrets', (b, p, q, user) => {
+  ownerOnly(user);
+  if (process.env.DRMA_SECRETS) throw new BookError('This copy of DRMA was started with DRMA_SECRETS set, so the sign-in file stays where that names.');
+  const full = newFolder(b.folder), to = path.join(full, path.basename(secrets.file));
+  if (path.resolve(to) === path.resolve(secrets.file)) return places();
+  const risk = inside(full, store.vault) ? 'inside the vault' : security.syncedPlace(full) ? `in ${security.syncedPlace(full)}` : inside(full, __dirname) ? 'inside the program folder' : '';
+  if (risk && !b.accept_risk) throw new BookError(`That folder is ${risk}. Nothing was changed.`);
+  const now = fs.existsSync(secrets.file) ? fs.readFileSync(secrets.file) : Buffer.from('{}');
+  if (fs.existsSync(to) && !fs.readFileSync(to).equals(now)) throw new BookError(`A different ${path.basename(to)} is already in that folder. Nothing was changed.`);
+  fs.writeFileSync(to, now, { mode: 0o600 });
+  secrets.file = to;
+  writeConfig({ secrets_dir: full });
+  excludeOwnFolders();
+  return places();
+});
 route('POST', '/api/config', (b) => {
   if (DEMO) throw new BookError('The demonstration always uses the demonstration vault. Start DRMA normally to choose your own vault.');
   const vault = String(b.vault || '').trim();
   if (!vault) throw new BookError('Enter the vault folder path.');
-  const full = path.resolve(vault.replace(/^~(?=$|[\\/])/, require('os').homedir()));
+  const full = vaultPathOf(vault);
   if (!fs.existsSync(full)) throw new BookError('That folder does not exist. Create the vault in Obsidian first, or check the path.');
   const appFolder = fileSafe(b.appFolder || defaultAppFolder(full));
   const layout = ['drma', 'numbered'].includes(b.layout) ? b.layout : '';
+  const look = vaultPreview(full, b.appFolder, layout);
+  if (!look.has_books && !b.start_new) throw new BookError(`No DRMA records were found in ${look.records_folder}. Nothing was changed. To begin new books there, tick "Start new books in this folder".`);
+  if (look.has_books) return useVault(full, look.appFolder, look.layout);
+  return useVault(full, appFolder, layout);
+});
+function useVault(full, appFolder, layout) {
   store.setRoot(full, appFolder, layout);
+  excludeOwnFolders();
   ensureKits();
   saveConfig({ ...rawConfig(), vault: full, appFolder, layout });
   config = loadConfig();
   return state();
-});
+}
 
 route('POST', '/api/logos', (b) => {
   const name = fileSafe(b.filename || 'logo.png');
@@ -499,7 +597,7 @@ route('GET', '/api/correspondence/:id', (b, p) => correspondence.get(decodeURICo
 route('POST', '/api/correspondence/import', (b) => correspondence.import(b.files, { entity: b.entity, direction: b.direction }));
 route('DELETE', '/api/correspondence/:id', (b, p) => correspondence.remove(decodeURIComponent(p.id)));
 // Vault browser: folders, notes and search across the vault, read only.
-const browser = () => new VaultBrowser(store.vault);
+const browser = () => new VaultBrowser(store.vault, f => store.isExcluded(f));
 route('GET', '/api/vault/list', (b, p, q) => browser().list(q.get('path') || ''));
 route('GET', '/api/vault/file', (b, p, q) => browser().read(q.get('path') || ''));
 route('GET', '/api/vault/search', (b, p, q) => browser().search(q.get('q') || ''));
@@ -839,7 +937,7 @@ route('POST', '/api/compliance', (b) => ops.saveCompliance(b, b.originalId));
 route('POST', '/api/compliance/:id/done', (b, p) => ops.completeCompliance(decodeURIComponent(p.id), b.date, b.undo));
 route('DELETE', '/api/compliance/:id', (b, p) => { ops.deleteCompliance(decodeURIComponent(p.id)); return { ok: true }; });
 
-route('GET', '/api/kit', () => ({ folders: kit.folders(), documents: kit.documents(), roots: kit.roots().map(r => ({ id: r.id, label: r.label, type: r.type || '', folders: (r.kit && r.kit.folders || []).filter(f => !f.includes('/')) })) }));
+route('GET', '/api/kit', (b, p, q, user) => ({ folders: kit.folders(), documents: kit.documents().map(d => !user || user.role === 'owner' ? { ...d, abs: store.safe(d.path) } : d), roots: kit.roots().map(r => ({ id: r.id, label: r.label, type: r.type || '', folders: (r.kit && r.kit.folders || []).filter(f => !f.includes('/')) })) }));
 route('POST', '/api/kit/folders', (b) => { kit.addFolder(b.name, b.parent); return { folders: kit.folders() }; });
 route('POST', '/api/kit/folders/rename', (b) => { kit.renameFolder(b.folder, b.name); return { folders: kit.folders() }; });
 route('POST', '/api/kit/folders/delete', (b) => { kit.deleteFolder(b.folder); return { folders: kit.folders() }; });
@@ -1048,6 +1146,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 403, { error: 'Exports are saved into your exports folder from inside DRMA, not downloaded. See Guide 6, Activity 6.67.' });
     if (pathname.startsWith('/vault/')) {
       const full = store.safe(pathname.slice(7));
+      if (store.isExcluded(full)) return send(res, 404, { error: 'Not found' });
       if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return send(res, 404, { error: 'Not found' });
       const dl = url.searchParams.has('download') ? { 'Content-Disposition': `attachment; filename="${encodeURIComponent(path.basename(full))}"` } : {};
       return send(res, 200, fs.readFileSync(full), MIME[path.extname(full).toLowerCase()] || 'application/octet-stream', dl);
@@ -1092,6 +1191,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 const backupDir = () => rawConfig().backup_dir || path.join(require('os').homedir(), 'DRMA Backups', fileSafe(path.basename(store.vault)));
+excludeOwnFolders();
 
 // Starts the web server. The demonstration (npm run demo) sends no reminders, wishes or messages.
 function start() {
