@@ -80,7 +80,6 @@ $logo   = drma_members_icon( 192 );
 
 <section id="me" class="tab">
 	<h2><?php echo $user->exists() ? esc_html( $user->display_name ) : 'Welcome'; ?></h2>
-	<div id="push-box" class="card" hidden><strong>Notifications</strong><span>Hear about services, events and news.</span><button type="button" class="btn" id="push-on">Turn on notifications</button></div>
 	<?php if ( $user->exists() ) : ?>
 		<a class="btn light" href="<?php echo esc_url( wp_logout_url( drma_members_app_url() ) ); ?>">Log out</a>
 	<?php else : ?>

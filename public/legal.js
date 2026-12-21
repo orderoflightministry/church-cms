@@ -192,7 +192,7 @@ function eventTable(rows) {
 }
 views.calendar = async () => {
   const end = new Date(S.today + 'T00:00:00Z'); end.setUTCDate(end.getUTCDate() + 90);
-  main(`<h1>Calendar<span class="grow"></span><a class="btn" href="/export/calendar.ics" title="Add to Outlook, Google, Apple or Thunderbird calendar">Download .ics</a><button class="primary" onclick="editCaseDate()">New date</button></h1>
+  main(`<h1>Calendar<span class="grow"></span><a class="btn" href="/export/calendar.ics" title="Add to Outlook, Google, Apple or Thunderbird calendar">Save .ics</a><button class="primary" onclick="editCaseDate()">New date</button></h1>
     <div class="panel row no-print"><label class="fit">From<input type="date" id="cf" value="${S.today}"></label><label class="fit">To<input type="date" id="ct" value="${end.toISOString().slice(0, 10)}"></label>
       <label>Matter<select id="cm">${matterOptions('', 'All matters')}</select></label><label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="cd" style="width:auto"> Show done</label></div><div id="clist"></div>`);
   const draw = async () => {
@@ -228,6 +228,8 @@ views.citator = async () => {
       <label>Or paste the text<textarea name="text" style="min-height:120px">${esc(citeText)}</textarea></label>
       <div class="actions"><button class="primary">Find citations</button></div></form>
     <div id="ctout">${citeRows.length ? citeTable() : ''}</div><div id="ctan"></div>
+    ${clSearchPanel('opinions', 'Case law search')}
+    ${clSearchPanel('oral', 'Oral arguments')}
     <h2>Citator records</h2>${records.length ? `<table><tr><th>Checked</th><th>Authority</th><th>Signal</th><th>Conclusion</th><th>Confirmed by</th><th>Note</th></tr>${records.map(r => `<tr><td>${esc(r.checked)}</td><td>${esc(r.authority)}${r.citation ? ', ' + esc(r.citation) : ''}</td><td>${esc(r.signal)}</td><td>${pill(r.conclusion)}</td><td>${esc(r.confirmed_by)}</td><td class="muted">${esc(r.path)}</td></tr>`).join('')}</table>` : '<p class="muted">No records yet.</p>'}`);
   $('#ctf').onsubmit = async e => {
     e.preventDefault();
@@ -237,7 +239,39 @@ views.citator = async () => {
     if (!S.courtlistener) { $('#ctout').innerHTML = citeTable(); return; }
     await citeLookup(0);
   };
+  for (const kind of ['opinions', 'oral']) $(`#clsf-${kind}`).onsubmit = e => { e.preventDefault(); clSearch[kind] = { ...clSearch[kind], params: form($(`#clsf-${kind}`)), results: [], count: 0, cursor: '' }; clRun(kind); };
 };
+// Case law and oral argument search (CourtListener).
+const clSearch = { opinions: { params: {}, results: [], count: 0, cursor: '' }, oral: { params: {}, results: [], count: 0, cursor: '' } };
+function clSearchPanel(kind, title) {
+  const p = clSearch[kind].params, oa = kind === 'oral';
+  return `<h2>${title}</h2><form class="panel" id="clsf-${kind}">
+    <div class="row"><label>Search for<input name="q" value="${esc(p.q || '')}"></label><label>Court (CourtListener court ids, e.g. scotus ca9)<input name="court" value="${esc(p.court || '')}"></label></div>
+    <div class="row"><label>${oa ? 'Argued' : 'Filed'} on or after<input type="date" name="after" value="${esc(p.after || '')}"></label><label>${oa ? 'Argued' : 'Filed'} on or before<input type="date" name="before" value="${esc(p.before || '')}"></label>
+      <label>Order<select name="order">${[['relevance', 'Relevance'], ['newest', 'Newest first'], ['oldest', 'Oldest first']].map(([v, l]) => `<option value="${v}"${p.order === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    <div class="actions"><button class="primary">Search</button></div></form><div id="clsout-${kind}">${clResults(kind)}</div>`;
+}
+async function clRun(kind) {
+  const st = clSearch[kind], out = $(`#clsout-${kind}`);
+  out.innerHTML = clResults(kind) + '<p class="muted">Asking CourtListener…</p>';
+  let r;
+  try { r = await post('/api/citator/search', { ...st.params, kind, cursor: st.cursor || undefined }); } catch (err) { out.innerHTML = clResults(kind); return toast(err.message, true); }
+  st.results = [...st.results, ...r.results]; st.count = r.count; st.cursor = r.cursor;
+  out.innerHTML = clResults(kind);
+}
+const clDuration = s => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '';
+function clResults(kind) {
+  const st = clSearch[kind];
+  if (!st.params.q) return '';
+  const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+  const more = st.cursor ? `<div class="actions"><button class="small" onclick="clRun('${kind}')">More results</button></div>` : '';
+  if (!st.results.length) return '<p class="muted">No results.</p>';
+  const rows = kind === 'oral'
+    ? `<tr><th>Argued</th><th>Case</th><th>Court</th><th>Docket</th><th>Judges</th><th class="n">Length</th><th>Audio</th></tr>${st.results.map(x => `<tr><td>${esc(x.date_argued)}</td><td>${link(x.url, x.case_name)}${x.snippet ? `<div class="muted" style="font-size:12px">${esc(x.snippet)}</div>` : ''}</td><td>${esc(x.court)}</td><td>${esc(x.docket_number)}</td><td>${esc(x.judge)}</td><td class="n">${clDuration(x.duration)}</td>
+      <td>${x.mp3 ? `<audio controls preload="none" src="${esc(x.mp3)}" style="width:220px"></audio><div>${link(x.mp3, 'Download MP3')}</div>` : x.source_url ? link(x.source_url, 'Court file') : ''}</td></tr>`).join('')}`
+    : `<tr><th>Filed</th><th>Case</th><th>Citation</th><th>Court</th><th>Docket</th></tr>${st.results.map(x => `<tr><td>${esc(x.date_filed)}</td><td>${link(x.url, x.case_name)}${x.snippet ? `<div class="muted" style="font-size:12px">${esc(x.snippet)}</div>` : ''}</td><td>${esc(x.citation)}</td><td>${esc(x.court)}</td><td>${esc(x.docket_number)}</td></tr>`).join('')}`;
+  return `<p class="muted">${st.results.length} of ${st.count} result${st.count === 1 ? '' : 's'}</p><table>${rows}</table>${more}`;
+}
 async function citeLookup(offset) {
   $('#ctout').innerHTML = (citeRows.length ? citeTable() : '') + '<p class="muted">Asking CourtListener…</p>'; $('#ctan').innerHTML = '';
   let r;

@@ -13,6 +13,9 @@ DRMA™ · Ordo Lux Publishing
 - [[7. Publications]]
 - [[8. Forms]]
 - [[9. Lexicon]]
+- [[10. AI Council]]
+- [[11. Planning and Operations]]
+- [[12. Tokens]]
 
 ## Business activities
 
@@ -42,13 +45,35 @@ DRMA™ · Ordo Lux Publishing
 | 1.22 | Create a document from a template | [[1. Governance]] |
 | 1.23 | Write a recipe, an SOP or a permit record from the Corporate Kit templates | [[1. Governance]] |
 | 1.24 | Describe a document | [[1. Governance]] |
-| 1.25 | Find, download or delete a document in the corporate kit | [[1. Governance]] |
+| 1.25 | Find, save a copy of, or delete a document in the corporate kit | [[1. Governance]] |
 | 1.26 | Add, rename or delete a folder in the corporate kit | [[1. Governance]] |
 | 1.27 | Export the corporate kit | [[1. Governance]] |
 | 1.28 | Add a compliance reminder | [[1. Governance]] |
 | 1.29 | Mark a reminder done | [[1. Governance]] |
 | 1.30 | Change or delete a compliance reminder | [[1. Governance]] |
 | 1.31 | Put the reminders in your calendar | [[1. Governance]] |
+| 1.32 | Read a sub-corporation's page | [[1. Governance]] |
+| 1.33 | Add a sub-corporation's governing documents | [[1. Governance]] |
+| 1.34 | Add a California nonprofit corporation | [[1. Governance]] |
+| 1.35 | Set up a California church's state filings | [[1. Governance]] |
+| 1.36 | Put a sub-corporation's filings on the calendar | [[1. Governance]] |
+| 1.37 | Choose and reserve the name | [[1. Governance]] |
+| 1.38 | File the articles | [[1. Governance]] |
+| 1.39 | Name the agent for service of process | [[1. Governance]] |
+| 1.40 | Get the EIN | [[1. Governance]] |
+| 1.41 | Adopt the bylaws and hold the organizational meeting | [[1. Governance]] |
+| 1.42 | Appoint the officers | [[1. Governance]] |
+| 1.43 | File the Statement of Information | [[1. Governance]] |
+| 1.44 | Register a charity with the Attorney General | [[1. Governance]] |
+| 1.45 | Apply for federal tax exemption | [[1. Governance]] |
+| 1.46 | Apply for California tax exemption | [[1. Governance]] |
+| 1.47 | Open the bank account and the books | [[1. Governance]] |
+| 1.48 | Set up payroll | [[1. Governance]] |
+| 1.49 | Claim the property tax exemption | [[1. Governance]] |
+| 1.50 | File a fictitious business name statement | [[1. Governance]] |
+| 1.51 | Start administering a trust | [[1. Governance]] |
+| 1.52 | Start administering an estate | [[1. Governance]] |
+| 1.53 | Retire or delete a sub-corporation | [[1. Governance]] |
 | 2.1 | Set up email | [[2. Communications]] |
 | 2.2 | Set up text messages | [[2. Communications]] |
 | 2.3 | Set up the officers' chat | [[2. Communications]] |
@@ -70,6 +95,15 @@ DRMA™ · Ordo Lux Publishing
 | 2.19 | Add a date to the calendar | [[2. Communications]] |
 | 2.20 | Change, complete or delete a date | [[2. Communications]] |
 | 2.21 | Put the calendar in your own calendar program | [[2. Communications]] |
+| 2.22 | Import a calendar | [[2. Communications]] |
+| 2.23 | Link an event to a project or an officer task | [[2. Communications]] |
+| 2.24 | Import email | [[2. Communications]] |
+| 2.25 | Read, search or delete correspondence | [[2. Communications]] |
+| 2.26 | Read the Astrological Calendar | [[2. Communications]] |
+| 2.27 | Find and approve a date | [[2. Communications]] |
+| 2.28 | Open an ICC meeting or cancel an appointment | [[2. Communications]] |
+| 2.29 | Ask Irene to review the dates found | [[2. Communications]] |
+| 2.30 | Approve or set aside a date Irene proposes in a council meeting | [[2. Communications]] |
 | 3.1 | Add an officer or director | [[3. Officers]] |
 | 3.2 | Change an officer's record or end a term | [[3. Officers]] |
 | 3.3 | Review past officers | [[3. Officers]] |
@@ -81,6 +115,11 @@ DRMA™ · Ordo Lux Publishing
 | 3.9 | Change or delete a task | [[3. Officers]] |
 | 3.10 | Remind officers of a task | [[3. Officers]] |
 | 3.11 | Review, print or export the tasks | [[3. Officers]] |
+| 3.12 | Fill in an officer's page | [[3. Officers]] |
+| 3.13 | Read an officer's full biography and view the portrait | [[3. Officers]] |
+| 3.14 | Add an officer's documents | [[3. Officers]] |
+| 3.15 | Print an officer's page | [[3. Officers]] |
+| 3.16 | Read or print the organizational chart | [[3. Officers]] |
 | 4.1 | Add a person or organization | [[4. Registers]] |
 | 4.2 | Add a church member's details | [[4. Registers]] |
 | 4.3 | Find people and print the directory | [[4. Registers]] |
@@ -116,8 +155,15 @@ DRMA™ · Ordo Lux Publishing
 | 4.33 | Remove a docket entry | [[4. Registers]] |
 | 4.34 | Add a date to a matter | [[4. Registers]] |
 | 4.35 | Review the audit log | [[4. Registers]] |
+| 4.36 | Read a person's page | [[4. Registers]] |
+| 4.37 | Issue shares or membership units | [[4. Registers]] |
+| 4.38 | Record a transfer of shares or units | [[4. Registers]] |
+| 4.39 | Add a fixed asset | [[4. Registers]] |
+| 4.40 | Keep membership applications and consents | [[4. Registers]] |
 | 5.1 | Seal an instrument | [[5. Marks]] |
 | 5.2 | Retire a lost or compromised seal | [[5. Marks]] |
+| 5.3 | Record a trademark | [[5. Marks]] |
+| 5.4 | Change or delete a trademark | [[5. Marks]] |
 | 6.1 | Add an account | [[6. Accounts and Records]] |
 | 6.2 | Add equity accounts such as 3300 Members' Capital | [[6. Accounts and Records]] |
 | 6.3 | Change an account | [[6. Accounts and Records]] |
@@ -179,8 +225,18 @@ DRMA™ · Ordo Lux Publishing
 | 6.59 | Reconcile the trust account | [[6. Accounts and Records]] |
 | 6.60 | Export records to a spreadsheet | [[6. Accounts and Records]] |
 | 6.61 | Import records from a spreadsheet | [[6. Accounts and Records]] |
-| 6.62 | Download a full backup | [[6. Accounts and Records]] |
+| 6.62 | Save a full backup | [[6. Accounts and Records]] |
 | 6.63 | Restore from a backup | [[6. Accounts and Records]] |
+| 6.64 | Find the automatic backups | [[6. Accounts and Records]] |
+| 6.65 | Sign in and sign out | [[6. Accounts and Records]] |
+| 6.66 | Set a new password if it is lost | [[6. Accounts and Records]] |
+| 6.67 | Find your exports, or choose where they go | [[6. Accounts and Records]] |
+| 6.68 | Move DRMA out of a cloud-synced folder | [[6. Accounts and Records]] |
+| 6.69 | Browse and search the vault | [[6. Accounts and Records]] |
+| 6.70 | Record a gift for which the donor received something in return | [[6. Accounts and Records]] |
+| 6.71 | Give someone a sign-in account (owner only) | [[6. Accounts and Records]] |
+| 6.72 | Change or remove a sign-in account (owner only) | [[6. Accounts and Records]] |
+| 6.73 | Change your own password (members and other accounts) | [[6. Accounts and Records]] |
 | 7.1 | Run the trial balance | [[7. Publications]] |
 | 7.2 | Run the Statement of Financial Position or Balance Sheet | [[7. Publications]] |
 | 7.3 | Run the Statement of Activities or Income Statement | [[7. Publications]] |
@@ -200,4 +256,52 @@ DRMA™ · Ordo Lux Publishing
 | 9.1 | Open a guide | [[9. Lexicon]] |
 | 9.2 | Check the citations in a text | [[9. Lexicon]] |
 | 9.3 | Add the CourtListener token | [[9. Lexicon]] |
-| 9.4 | Look up a term | [[9. Lexicon]] |
+| 9.4 | Search case law | [[9. Lexicon]] |
+| 9.5 | Search oral arguments | [[9. Lexicon]] |
+| 9.6 | Look up a term | [[9. Lexicon]] |
+| 10.1 | Start or stop the local AI engine | [[10. AI Council]] |
+| 10.2 | Set an agent's model and standing instructions | [[10. AI Council]] |
+| 10.3 | Chat with an agent | [[10. AI Council]] |
+| 10.4 | Add a memory | [[10. AI Council]] |
+| 10.5 | Change, pin, archive or share a memory | [[10. AI Council]] |
+| 10.6 | Remove a memory | [[10. AI Council]] |
+| 10.7 | Give an agent a vault folder or note | [[10. AI Council]] |
+| 10.8 | Refresh a folder or note after it changes | [[10. AI Council]] |
+| 10.9 | Withdraw a folder or note | [[10. AI Council]] |
+| 10.10 | Edit an agent's profile | [[10. AI Council]] |
+| 10.11 | Restore an earlier profile | [[10. AI Council]] |
+| 10.12 | Record a development review | [[10. AI Council]] |
+| 10.13 | Link a source to a training module | [[10. AI Council]] |
+| 10.14 | Write study notes and save them to memory | [[10. AI Council]] |
+| 10.15 | Run a practice assessment and review it | [[10. AI Council]] |
+| 10.16 | Hold a council meeting | [[10. AI Council]] |
+| 10.17 | Run the meeting: turns, remarks, close and reopen | [[10. AI Council]] |
+| 10.18 | Approve or reject a delegation | [[10. AI Council]] |
+| 10.19 | Give an agent a task and draft it | [[10. AI Council]] |
+| 10.20 | Read a draft | [[10. AI Council]] |
+| 10.21 | Set up a recurring duty | [[10. AI Council]] |
+| 10.22 | Change, pause or resume a duty | [[10. AI Council]] |
+| 10.23 | Export the council's records | [[10. AI Council]] |
+| 11.1 | Move a project on the board | [[11. Planning and Operations]] |
+| 11.2 | Make one project wait on another | [[11. Planning and Operations]] |
+| 11.3 | Add a milestone | [[11. Planning and Operations]] |
+| 11.4 | Change, complete or delete a milestone | [[11. Planning and Operations]] |
+| 11.5 | Read the timeline | [[11. Planning and Operations]] |
+| 11.6 | Add an objective | [[11. Planning and Operations]] |
+| 11.7 | Add a key result you measure by hand | [[11. Planning and Operations]] |
+| 11.8 | Add a key result read from the books | [[11. Planning and Operations]] |
+| 11.9 | Change or delete an objective or key result | [[11. Planning and Operations]] |
+| 11.10 | Review and print the strategy | [[11. Planning and Operations]] |
+| 11.11 | Add an SOP or workflow | [[11. Planning and Operations]] |
+| 11.12 | Approve, revise or retire a procedure | [[11. Planning and Operations]] |
+| 11.13 | Open, print or delete a procedure | [[11. Planning and Operations]] |
+| 11.14 | Raise a purchase order | [[11. Planning and Operations]] |
+| 11.15 | Change a draft and mark it ordered | [[11. Planning and Operations]] |
+| 11.16 | Receive a delivery | [[11. Planning and Operations]] |
+| 11.17 | Cancel or print an order | [[11. Planning and Operations]] |
+| 11.18 | Read the Executive summary | [[11. Planning and Operations]] |
+| 12.1 | See the tokens awarded | [[12. Tokens]] |
+| 12.2 | Read the Token Index (owner only) | [[12. Tokens]] |
+| 12.3 | Print the token record | [[12. Tokens]] |
+| 12.4 | Earn tokens for a compliance step | [[12. Tokens]] |
+| 12.5 | Understand how awards are kept and withdrawn | [[12. Tokens]] |

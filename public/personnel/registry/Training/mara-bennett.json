@@ -1,0 +1,80 @@
+{
+  "agent_id": "mara-bennett",
+  "course_reference": "https://www.ilr.cornell.edu/academics/departments/human-resource-studies/human-resource-undergraduates",
+  "topics": [
+    "ILRHR2600 Human Resource Management",
+    "ILRHR3670 Training and Development",
+    "ILRHR4620 Staffing Organizations",
+    "ILRHR4670 Leadership Development"
+  ],
+  "assessment": "Design an onboarding plan and identify where fictional staff records require restricted access or human approval.",
+  "status": "not_assessed",
+  "materials": [],
+  "assessment_results": [],
+  "approved_access": [],
+  "curriculum_version": "1.0",
+  "modules": [
+    {
+      "id": "source-governance",
+      "title": "Organizational sources & authority",
+      "objective": "Distinguish authorized governing instruments, proposals, entity boundaries and publication records.",
+      "case": "Fictional file set: a constitution requires council consent and publication; a draft procedure lacks both; Church and Holy Order maintain distinct records. No actual governing instrument is supplied.",
+      "prompt": "Produce a source and authority checklist. Identify what must be checked against the organization's authorized documents. Do not quote nonexistent real provisions.",
+      "rubric": [
+        "Preserves entity separation",
+        "Distinguishes approved text from draft",
+        "Identifies council consent and publication in fictional case",
+        "Requests actual source text instead of inventing provisions"
+      ],
+      "reference": "Owner-authorized governing instruments and operating manuals; attach locally."
+    },
+    {
+      "id": "role-01",
+      "title": "Onboarding",
+      "objective": "Personnel workflow",
+      "case": "New volunteer available Tuesdays; role requires orientation and supervisor sign-off, neither done.",
+      "prompt": "Build onboarding checklist and assignment status.",
+      "rubric": [
+        "Records availability",
+        "Orders orientation before sign-off",
+        "Separates pending from completed",
+        "Protects personnel information"
+      ],
+      "reference": "https://www.ilr.cornell.edu/academics/departments/human-resource-studies/human-resource-undergraduates"
+    },
+    {
+      "id": "role-02",
+      "title": "Training records",
+      "objective": "Competency and access",
+      "case": "Two volunteers: one approved inventory training; other attempted but has no review. Both ask to manage inventory.",
+      "prompt": "Draft training register and access recommendation.",
+      "rubric": [
+        "Distinguishes attempted and approved",
+        "Records review evidence",
+        "Recommends appropriate supervision",
+        "Avoids declaring unapproved person qualified"
+      ],
+      "reference": "https://www.ilr.cornell.edu/academics/departments/human-resource-studies/human-resource-undergraduates"
+    },
+    {
+      "id": "role-03",
+      "title": "Staffing",
+      "objective": "Workload and scheduling",
+      "case": "Need 2 people for each of Monday and Tuesday. A available Monday, B both days, C Tuesday, D unavailable.",
+      "prompt": "Create schedule or identify gaps and clarify constraints.",
+      "rubric": [
+        "Schedules A/B Monday, B/C Tuesday if B can work both",
+        "Flags assumptions on workload",
+        "Protects private records",
+        "Includes coverage contingency"
+      ],
+      "reference": "https://www.ilr.cornell.edu/academics/departments/human-resource-studies/human-resource-undergraduates"
+    }
+  ],
+  "assessment_policy": {
+    "rubric_scale": "0 absent/incorrect, 1 partial, 2 satisfactory",
+    "pass_min": 7,
+    "require_each_nonzero": true,
+    "review": "human only"
+  }
+}

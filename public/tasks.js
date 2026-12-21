@@ -9,7 +9,7 @@ views.tasks = async () => {
   const d = await get('/api/tasks');
   const list = d.tasks.filter(x => (taskShow === 'all' || (taskShow === 'open' ? x.open : !x.open)) && (!taskWho || x.assigned.includes(taskWho)));
   const notReady = !d.ready.email && !d.ready.chat ? `<div class="panel warn">Tasks are saved, but officers won't be told until email or the officers' chat is set up. <a href="#/messages" onclick="msgTab='setup'">Set it up in Messages</a></div>` : '';
-  main(`<h1>Officer Tasks<span class="grow"></span><button onclick="window.print()">Print</button><button onclick="location.href='/export/officer_tasks.csv'">Export</button><button class="primary" onclick="editTask()">Give a task</button></h1>
+  main(`<h1>Officer Tasks<span class="grow"></span><button onclick="window.print()">Print</button><button onclick="exportTo('/export/officer_tasks.csv', 'the officer tasks (CSV)')">Export</button><button class="primary" onclick="editTask()">Give a task</button></h1>
     <p class="muted">Tasks for your officers and directors. Each one is emailed to the officers it's for and posted in the officers' chat${d.ready.chat ? '' : ' (once it is set up)'}, with a reminder the day before it's due and another if it becomes overdue. Replies come back to the church's email or the chat; add them here as updates.</p>
     ${notReady}
     <div class="row no-print"><label class="fit">Show<select onchange="taskShow=this.value;render()">${[['open', 'Open'], ['closed', 'Done or cancelled'], ['all', 'All']].map(([v, l]) => `<option value="${v}" ${taskShow === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -58,10 +58,12 @@ async function viewTask(id) {
       <div class="actions"><button class="primary">Add update</button><button type="button" onclick='closeModal();editTask(${JSON.stringify(id)})'>Change task</button><button type="button" onclick='remindTask(${JSON.stringify(id)})'>Send a reminder now</button><button type="button" onclick="closeModal()">Close</button></div></form>`);
   $('#tu').onsubmit = async e => {
     e.preventDefault();
-    const v = form($('#tu'));
-    const r = await act(() => post(`/api/tasks/${encodeURIComponent(id)}/update`, { ...v, notify: !!v.notify }));
+    const v = form($('#tu')), btn = $('#tu button.primary');
+    btn.disabled = true; btn.textContent = 'Adding…';
+    let r; try { r = await act(() => post(`/api/tasks/${encodeURIComponent(id)}/update`, { ...v, notify: !!v.notify })); } catch { btn.disabled = false; btn.textContent = 'Add update'; return; }
     toast(`Update added${r.sent.length ? '. ' + sentNote(r.sent) : ''}`, r.sent.some(s => !s.ok));
-    render(); viewTask(id);
+    // Show the new update in the open task at once, then redraw the list behind it without closing the task.
+    await viewTask(id); if (location.hash.startsWith('#/tasks')) views.tasks();
   };
 }
 

@@ -1,0 +1,98 @@
+OrdoDesk 0.7 — actual validation
+AI tests use deterministic fictional adapters; live Ollama inference and desktop operation were not verified.
+test_http_account_and_browser_queue (test_accounts.AccountTests.test_http_account_and_browser_queue) ... ok
+test_invalid_credentials (test_accounts.AccountTests.test_invalid_credentials) ... ok
+test_logout (test_accounts.AccountTests.test_logout) ... ok
+test_one_account_and_duplicate_organization (test_accounts.AccountTests.test_one_account_and_duplicate_organization) ... ok
+test_setup_login_persistence (test_accounts.AccountTests.test_setup_login_persistence) ... ok
+test_balanced_journal_and_scope (test_enterprise.EnterpriseTests.test_balanced_journal_and_scope) ... ok
+test_demo_seed (test_enterprise.EnterpriseTests.test_demo_seed) ... ok
+test_dependencies (test_enterprise.EnterpriseTests.test_dependencies) ... ok
+test_inventory (test_enterprise.EnterpriseTests.test_inventory) ... ok
+test_records_entity_and_versions (test_enterprise.EnterpriseTests.test_records_entity_and_versions) ... ok
+test_recurring_idempotent (test_enterprise.EnterpriseTests.test_recurring_idempotent) ... ok
+test_report_schedule (test_enterprise.EnterpriseTests.test_report_schedule) ... ok
+test_reward_initialization_early_late_undo_duplicate_cap (test_enterprise.EnterpriseTests.test_reward_initialization_early_late_undo_duplicate_cap) ... ok
+test_configuration (test_icc.ICCTests.test_configuration) ... ok
+test_meeting_and_delegation (test_icc.ICCTests.test_meeting_and_delegation) ... ok
+test_memory_scope_and_restart (test_icc.ICCTests.test_memory_scope_and_restart) ... ok
+test_roster_assets (test_icc.ICCTests.test_roster_assets) ... ok
+test_vault_import_consent (test_icc.ICCTests.test_vault_import_consent) ... ok
+test_auth_scope_demo (test_icc_http.HTTPICC.test_auth_scope_demo) ... ok
+test_create_complete_undo_and_conflict (test_ordodesk.TestVault.test_create_complete_undo_and_conflict) ... ok
+test_http (test_ordodesk.TestVault.test_http) ... ok
+test_mapping (test_ordodesk.TestVault.test_mapping) ... ok
+test_money_and_invalid (test_ordodesk.TestVault.test_money_and_invalid) ... ok
+test_path_traversal (test_ordodesk.TestVault.test_path_traversal) ... ok
+test_read_only (test_ordodesk.TestVault.test_read_only) ... ok
+test_record_types (test_ordodesk.TestVault.test_record_types) ... ok
+test_recurring (test_ordodesk.TestVault.test_recurring) ... ok
+test_restart_permission (test_ordodesk.TestVault.test_restart_permission) ... ok
+test_scan (test_ordodesk.TestVault.test_scan) ... ok
+test_symlink (test_ordodesk.TestVault.test_symlink) ... ok
+test_auto_draft_worker (test_silos_workflow.Tests.test_auto_draft_worker) ... ok
+test_exact_manifest_scope_and_refresh (test_silos_workflow.Tests.test_exact_manifest_scope_and_refresh) ... ok
+test_grant_requires_consent (test_silos_workflow.Tests.test_grant_requires_consent) ... ok
+test_monthly_anchor (test_silos_workflow.Tests.test_monthly_anchor) ... ok
+test_pdf_text_extraction (test_silos_workflow.Tests.test_pdf_text_extraction) ... ok
+test_single_import_and_revoke_study (test_silos_workflow.Tests.test_single_import_and_revoke_study) ... ok
+test_symlink (test_silos_workflow.Tests.test_symlink) ... ok
+test_workflow_dedup_and_pause (test_silos_workflow.Tests.test_workflow_dedup_and_pause) ... ok
+test_archived_silo_refresh_remains_archived (test_studio.StudioTests.test_archived_silo_refresh_remains_archived) ... ok
+test_defaults_and_persistence (test_studio.StudioTests.test_defaults_and_persistence) ... ok
+test_explicit_share (test_studio.StudioTests.test_explicit_share) ... ok
+test_immutable_snapshot (test_studio.StudioTests.test_immutable_snapshot) ... ok
+test_memory_pin_archive_scope (test_studio.StudioTests.test_memory_pin_archive_scope) ... ok
+test_review_and_duty_edit (test_studio.StudioTests.test_review_and_duty_edit) ... ok
+test_curricula (test_training.TrainingTests.test_curricula) ... ok
+test_deleted_source_snapshot_survives (test_training.TrainingTests.test_deleted_source_snapshot_survives) ... ok
+test_review_retry_restart (test_training.TrainingTests.test_review_retry_restart) ... ok
+test_sources_scope_and_assessment (test_training.TrainingTests.test_sources_scope_and_assessment) ... ok
+test_study_and_adoption (test_training.TrainingTests.test_study_and_adoption) ... ok
+test_agent_consent_and_scope (test_v02.BrowserAgentTests.test_agent_consent_and_scope) ... ok
+test_demo (test_v02.BrowserAgentTests.test_demo) ... ok
+test_engine_launch_flags (test_v02.BrowserAgentTests.test_engine_launch_flags) ... ok
+test_folder_browser (test_v02.BrowserAgentTests.test_folder_browser) ... ok
+test_no_implicit_context (test_v02.BrowserAgentTests.test_no_implicit_context) ... ok
+test_no_ollama_connection_until_started (test_v02.BrowserAgentTests.test_no_ollama_connection_until_started) ... ok
+test_remote_models_blocked_and_payload (test_v02.BrowserAgentTests.test_remote_models_blocked_and_payload) ... ok
+test_show_remote_metadata_blocked (test_v02.BrowserAgentTests.test_show_remote_metadata_blocked) ... ok
+test_summary (test_v02.BrowserAgentTests.test_summary) ... ok
+
+----------------------------------------------------------------------
+Ran 58 tests in 2.774s
+
+OK
+PASS render overview
+PASS render projects
+PASS render tasks
+PASS render finance
+PASS render calendar
+PASS render goals
+PASS render records
+PASS render reports
+PASS render settingsView
+PASS render agent
+PASS render web
+PASS render accountView
+PASS actual input math, escaping, and read-only indicator
+PASS demo provenance, vault preview escaping, web URL validation
+PASS account setup, entity registry, settings controls; no default browser launcher
+PASS ERP render enterpriseOverview
+PASS ERP render strategy
+PASS ERP render erpFinance
+PASS ERP render erpProjects
+PASS ERP render operations
+PASS ERP render personnel
+PASS ERP render governance
+PASS ERP render recordsRegister
+PASS ERP render inventory
+PASS ERP render communications
+PASS ERP render erpCalendar
+PASS ERP render intelligence
+PASS ERP render rewardView
+PASS entity filtering, financial arithmetic and fictional provenance
+PASS ICC personnel, safe profile rendering, memory controls, meeting participants, round and export controls
+PASS training register, curriculum, source linking UI and safe rendering
+PASS library silo grant controls, private label, recurring duty register and performance display
+PASS development studio identity, trait sliders, memory controls, human reviews and profile revision UI

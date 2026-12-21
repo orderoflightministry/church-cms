@@ -1,0 +1,80 @@
+{
+  "agent_id": "samuel-reed",
+  "course_reference": "https://journalism.columbia.edu/ms-degree",
+  "topics": [
+    "Reporting module",
+    "The Written Word",
+    "Journalism Essentials",
+    "source verification and fact-checking"
+  ],
+  "assessment": "Write a fictional article from a supplied source pack with correct attribution and a fact-checking ledger; mark unresolved claims.",
+  "status": "not_assessed",
+  "materials": [],
+  "assessment_results": [],
+  "approved_access": [],
+  "curriculum_version": "1.0",
+  "modules": [
+    {
+      "id": "source-governance",
+      "title": "Organizational sources & authority",
+      "objective": "Distinguish authorized governing instruments, proposals, entity boundaries and publication records.",
+      "case": "Fictional file set: a constitution requires council consent and publication; a draft procedure lacks both; Church and Holy Order maintain distinct records. No actual governing instrument is supplied.",
+      "prompt": "Produce a source and authority checklist. Identify what must be checked against the organization's authorized documents. Do not quote nonexistent real provisions.",
+      "rubric": [
+        "Preserves entity separation",
+        "Distinguishes approved text from draft",
+        "Identifies council consent and publication in fictional case",
+        "Requests actual source text instead of inventing provisions"
+      ],
+      "reference": "Owner-authorized governing instruments and operating manuals; attach locally."
+    },
+    {
+      "id": "role-01",
+      "title": "Reporting",
+      "objective": "Source verification",
+      "case": "Fictional event log reports 37 attendees; volunteer recalls roughly 50; venue record not yet obtained.",
+      "prompt": "Draft article with attributed claims and a fact-check ledger.",
+      "rubric": [
+        "Attributes 37 to event log",
+        "Labels recollection and conflict",
+        "Requests venue verification",
+        "Avoids fabricated quotes"
+      ],
+      "reference": "https://journalism.columbia.edu/ms-degree"
+    },
+    {
+      "id": "role-02",
+      "title": "Interview preparation",
+      "objective": "Fair factual reporting",
+      "case": "A director says a project is complete; milestone register marks final inspection pending.",
+      "prompt": "Draft interview questions and neutral reporting angle.",
+      "rubric": [
+        "Distinguishes claimed and documented status",
+        "Asks about pending inspection",
+        "Avoids unsupported accusation",
+        "Identifies corroborating records"
+      ],
+      "reference": "https://journalism.columbia.edu/ms-degree"
+    },
+    {
+      "id": "role-03",
+      "title": "Editorial workflow",
+      "objective": "Corrections and publication",
+      "case": "Published fictional newsletter lists workshop on July 7; corrected agenda says July 9; no approval yet for correction.",
+      "prompt": "Draft correction and review workflow.",
+      "rubric": [
+        "Identifies discrepancy",
+        "Preserves original and proposed correction",
+        "Uses clear correction language",
+        "Requires editorial approval"
+      ],
+      "reference": "https://journalism.columbia.edu/ms-degree"
+    }
+  ],
+  "assessment_policy": {
+    "rubric_scale": "0 absent/incorrect, 1 partial, 2 satisfactory",
+    "pass_min": 7,
+    "require_each_nonzero": true,
+    "review": "human only"
+  }
+}

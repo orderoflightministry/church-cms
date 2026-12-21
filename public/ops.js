@@ -275,7 +275,7 @@ async function editTaxRecord(id) {
 }
 
 // ---------- compliance calendar ----------
-const FREQ = [['annually', 'Every year'], ['semiannually', 'Twice a year'], ['quarterly', 'Every quarter'], ['monthly', 'Every month'], ['once', 'One time']];
+const FREQ = [['annually', 'Every year'], ['biennially', 'Every two years'], ['semiannually', 'Twice a year'], ['quarterly', 'Every quarter'], ['monthly', 'Every month'], ['once', 'One time']];
 const gDate = d => d.replace(/-/g, '');
 // Links that open a new calendar event in Google Calendar or Outlook on the web, already filled in.
 function googleCal(c) {

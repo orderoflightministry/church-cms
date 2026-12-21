@@ -14,8 +14,11 @@ const { Receipts } = require('./lib/receipts');
 const { Audit } = require('./lib/audit');
 const { Budgets } = require('./lib/budgets');
 const { Events } = require('./lib/events');
+const { Astrology } = require('./lib/astrology');
+const { importIcs, Correspondence, VaultBrowser } = require('./lib/imports');
+const { ensureEntityReminders, ensureChurchReminders } = require('./lib/compliance-ca');
 const { Messages } = require('./lib/messages');
-const { sendText, sendEmails, sendPush } = require('./lib/mailer');
+const { sendText, sendEmails } = require('./lib/mailer');
 const wordpress = require('./lib/wordpress');
 const { pullPrayers } = require('./lib/prayers');
 const { Tasks, STATUSES: TASK_STATUSES, PRIORITIES: TASK_PRIORITIES } = require('./lib/tasks');
@@ -30,23 +33,32 @@ const { Enterprise, registerEnterpriseRoutes } = require('./lib/enterprise');
 const { Marks, registerMarksRoutes } = require('./lib/marks');
 const { Registers, registerRegisterRoutes } = require('./lib/registers');
 const { Tokens, STEPS } = require('./lib/tokens');
+const security = require('./lib/security');
+const { LocalAI } = require('./lib/ai');
+const { Council } = require('./lib/council');
+const { Vault } = require('./lib/silos');
+const { registerIccRoutes } = require('./lib/icc-routes');
+const { Projects, Strategy, Sops, Purchasing, registerPlanningRoutes } = require('./lib/planning');
+const { Profiles, registerProfileRoutes } = require('./lib/profiles');
 
 // DRMA_DEMO=1 (npm run demo) uses its own settings file and the demonstration vault, never the live ones.
 const DEMO = process.env.DRMA_DEMO === '1';
-const CONFIG_FILE = path.join(__dirname, DEMO ? 'config.demo.json' : 'config.json');
+const CONFIG_FILE = process.env.DRMA_CONFIG || path.join(__dirname, DEMO ? 'config.demo.json' : 'config.json');
+// Passwords, keys and tokens: in ~/.drma, outside the app folder and the vault. Any left in config.json move there at start.
+const secrets = new security.Secrets(process.env.DRMA_SECRETS || security.defaultSecretsFile(DEMO));
+try { const gone = secrets.purgeRetired(CONFIG_FILE); if (gone) console.log(`Deleted ${gone} OneSignal setting(s): DRMA does not use third-party push services.`); } catch (e) { console.error('Could not remove retired settings:', e.message); }
+try { const moved = secrets.migrate(CONFIG_FILE); if (moved) console.log(`Moved ${moved} password(s) and key(s) out of ${path.basename(CONFIG_FILE)} into ${secrets.file}.`); } catch (e) { console.error('Could not move secrets out of the settings file:', e.message); }
 const DEFAULT_VAULT = path.join(__dirname, DEMO ? 'DRMA Demonstration Vault' : 'Demo Vault');
 // Vaults started before the DRMA™ name keep their "Church CMS" folder; new vaults use "DRMA".
 const defaultAppFolder = vault => fs.existsSync(path.join(vault, 'Church CMS')) ? 'Church CMS' : 'DRMA';
 const loadConfig = () => {
-  const c = fs.existsSync(CONFIG_FILE) ? JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) : {};
+  const c = secrets.merged(CONFIG_FILE);
   return { vault: process.env.VAULT || c.vault || DEFAULT_VAULT, appFolder: c.appFolder || defaultAppFolder(process.env.VAULT || c.vault || DEFAULT_VAULT), port: Number(process.env.PORT || c.port || (DEMO ? 4581 : 4580)),
     layout: process.env.LAYOUT || c.layout || '', courtlistener_token: process.env.COURTLISTENER_TOKEN || c.courtlistener_token || '' };
 };
-// config.json sits next to server.js, outside the vault, so secrets such as the CourtListener token never enter the vault.
-const writeConfig = changes => {
-  const c = fs.existsSync(CONFIG_FILE) ? JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) : {};
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...c, ...changes }, null, 2));
-};
+// Settings go to config.json beside the app; secrets such as the CourtListener token go to the secrets file. Neither enters the vault.
+const saveConfig = full => secrets.save(CONFIG_FILE, full);
+const writeConfig = changes => saveConfig({ ...secrets.merged(CONFIG_FILE), ...changes });
 let config = loadConfig();
 const store = new Store(config.vault, config.appFolder, config.layout);
 const layouts = require('./lib/layout');
@@ -61,13 +73,21 @@ const receipts = new Receipts(store, books);
 const audit = new Audit(store);
 const budgets = new Budgets(store, books);
 // Accounts for texting, email and the website live in config.json beside the app, never in the vault.
-const rawConfig = () => { try { return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch { return {}; } };
+const rawConfig = () => secrets.merged(CONFIG_FILE);
 const msgConfig = () => rawConfig().messaging || {};
 const events = new Events(store, books);
 const messages = new Messages(store, books, events, msgConfig);
 messages.org = org;
 const tasks = new Tasks(store, books, org, msgConfig);
 const tokens = new Tokens({ audit, books, org, ops, tasks, receipts, budgets });
+// The names a signed-in person's tokens are recorded under: the account's name and email, the person it is linked to,
+// and every officer record of that person or with that email.
+function tokenNames(user) {
+  const norm = v => String(v || '').trim().toLowerCase();
+  const person = user.person ? books.contact(user.person) : null;
+  const officers = org.officers().filter(o => (user.person && String(o.person) === String(user.person)) || (user.email && norm(o.email_shown) === norm(user.email)));
+  return [user.name, user.email, person && person.name, ...officers.map(o => o.display)].filter(Boolean);
+}
 // Stock counted before inventory posted to the accounts goes on the books once, against Opening Balance Equity.
 try { const posted = org.postOpeningInventory(); if (posted.length) console.log(`Put ${posted.length} inventory item(s) on the books.`); } catch (e) { console.error('Could not post opening inventory:', e.message); }
 const legal = new Legal(store, books);
@@ -110,7 +130,8 @@ const EXPORTS = {
   entities: () => toCSV(['id', 'name', 'legal_name', 'kind', 'ein', 'state', 'incorporated', 'parent', 'address', 'city_state_zip', 'contact_name', 'phone', 'email', 'website', 'logo'], books.entities()),
   gifts: () => toCSV(['batch', 'date', 'donor', 'envelope', 'fund', 'program', 'amount', 'method', 'check_no', 'deductible', 'memo'], org.gifts().map(x => ({ ...x, donor: books.contact(x.donor)?.name || '', envelope: books.contact(x.donor)?.envelope || '', fund: books.fund(x.fund)?.name || x.fund, program: books.program(x.program)?.name || '' }))),
   officers: () => toCSV(['entity', 'body', 'title', 'display', 'member_id', 'email', 'phone', 'term_start', 'term_end', 'current', 'resolution'], org.officers().map(o => ({ ...o, entity: books.entityProfile(o.entity).name, member_id: o.member_id_shown, email: o.email_shown, phone: o.phone_shown }))),
-  events: () => toCSV(['date', 'end_date', 'start', 'end', 'title', 'category', 'location', 'ministry', 'capacity', 'registered', 'attended'], events.all().map(e => ({ ...e, ministry: books.program(e.program)?.name || '', registered: e.count, attended: e.attended }))),
+  // A corporation's own events when one is named (the Events Calendar's Export); otherwise all of them.
+  events: (entity) => toCSV(['date', 'end_date', 'start', 'end', 'title', 'category', 'location', 'ministry', 'capacity', 'registered', 'attended'], events.all(entity || undefined).map(e => ({ ...e, ministry: books.program(e.program)?.name || '', registered: e.count, attended: e.attended }))),
   officer_tasks: () => toCSV(['created', 'title', 'assigned', 'due', 'priority', 'status', 'done_on', 'assigned_by', 'details'], tasks.all().map(x => ({ ...x, assigned: x.names.join('; ') }))),
   event_registrations: () => toCSV(['date', 'event', 'name', 'member_id', 'email', 'mobile', 'guests', 'checked_in', 'registered_at', 'source'], events.all().flatMap(e => e.registrations.map(r => { const c = books.contact(r.contact); return { date: e.date, event: e.title, name: c?.name || r.name, member_id: c?.member_id || '', email: c ? c.email : r.email, mobile: c ? c.mobile || c.phone : r.phone, guests: r.guests, checked_in: r.checked_in ? 'yes' : '', registered_at: r.at, source: r.source }; }))),
   volunteer_hours: () => toCSV(['date', 'role', 'ministry', 'name', 'hours'], vol.shifts().flatMap(sh => sh.people.filter(p => p.served).map(p => ({ date: sh.date, role: sh.role, ministry: books.program(sh.program)?.name || '', name: books.contact(p.contact)?.name || p.contact, hours: p.hours })))),
@@ -128,6 +149,10 @@ const EXPORTS = {
   matters: () => toCSV(['id', 'title', 'kind', 'status', 'court', 'case_number', 'client', 'responsible', 'rate', 'opened', 'closed'], legal.matters().map(m => ({ ...m, client: books.contact(m.client)?.name || '' }))),
   time: () => toCSV(['id', 'matter', 'date', 'kind', 'timekeeper', 'description', 'hours', 'rate', 'amount', 'billable', 'status', 'invoice'], legal.timeEntries()),
   trust: () => toCSV(['id', 'matter', 'date', 'kind', 'amount', 'payee', 'invoice', 'memo', 'status', 'journal'], legal.trustTransactions().map(x => ({ ...x, payee: books.contact(x.payee)?.name || '' }))),
+  // Listed on Import and Export: one row per bank reconciliation, and one per receipt.
+  reconcile: () => toCSV(['id', 'account', 'entity', 'statement_date', 'statement_balance', 'status', 'cleared_count', 'statement_lines', 'created'],
+    recon.list().map(r => ({ ...r, account: books.account(r.account) ? `${r.account} ${books.account(r.account).name}` : r.account, cleared_count: r.cleared.length, statement_lines: r.statement.length }))),
+  receipts: () => toCSV(['id', 'date', 'vendor', 'amount', 'link', 'entity', 'notes', 'file'], receipts.list()),
   calendar: () => toCSV(['id', 'date', 'time', 'end_time', 'kind', 'title', 'matter', 'location', 'done', 'notes'], legal.events()),
 };
 
@@ -226,6 +251,7 @@ function state() {
     entities: books.entities(), programs: books.programs(),
     logos: fs.readdirSync(logoDir).filter(f => /\.(png|jpe?g|gif|svg|webp)$/i.test(f)),
     kitFolders: kit.folders(), templates: Object.fromEntries(Object.entries(TEMPLATES).map(([k, t]) => [k, { title: t.title, folder: t.folder }])),
+    sync_warnings: syncWarnings(),
     today: today(), courtlistener: !!config.courtlistener_token,
     matters: legal.matters().map(m => ({ id: m.id, title: m.title, status: m.status, client: m.client, entity: m.entity, rate: m.rate, kind: m.kind })),
   };
@@ -243,13 +269,49 @@ function backupZip() {
 // A new entity's corporate kit: in a numbered vault, its type's folders inside its own folder (and the kitchen
 // folders only for the entity that runs the kitchen); otherwise a folder under Corporate Kit / Sub-Corporations.
 // Folders that already exist are left as they are.
+// An earlier version kept the kitchen's records in <kit>/10. KITCHEN/101. RECIPES and so on. They move, part by part,
+// into the kitchen folder under the permits folder (6. MISC FORMS - PERMITS/6.1 KITCHEN/6.1.1 RECIPES ...). A note
+// whose name is already taken there stays where it was. The app's own table of contents notes in the old folders are
+// removed (new ones are written), and the empty old folders with them.
+function moveOldKitchen(r, K) {
+  const old = path.join(r.dir, '10. KITCHEN');
+  if (!fs.existsSync(old) || path.resolve(old) === path.resolve(r.dir, ...K.dir.split('/'))) return;
+  const { readNote } = require('./lib/yaml');
+  const appToc = f => { try { return f.endsWith('.md') && readNote(fs.readFileSync(f, 'utf8')).data.drma === 'toc'; } catch { return false; } };
+  const target = path.join(r.dir, ...K.dir.split('/'));
+  const partDir = name => { const part = name.replace(/^[\d.]+\s+/, ''); const f = K.folders.find(x => x.replace(/^[\d.]+\s+/, '') === part); return f ? path.join(target, f) : path.join(target, name); };
+  const move = (from, toDir) => {
+    for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+      const src = path.join(from, e.name);
+      if (e.isDirectory()) { move(src, path.join(toDir, e.name)); continue; }
+      if (appToc(src)) { fs.rmSync(src); continue; }
+      fs.mkdirSync(toDir, { recursive: true });
+      const dst = path.join(toDir, e.name);
+      if (!fs.existsSync(dst)) fs.renameSync(src, dst);
+    }
+    if (!fs.readdirSync(from).length) fs.rmdirSync(from);
+  };
+  for (const e of fs.readdirSync(old, { withFileTypes: true })) {
+    const src = path.join(old, e.name);
+    if (e.isDirectory()) move(src, partDir(e.name));
+    else if (appToc(src)) fs.rmSync(src);
+    else if (!fs.existsSync(path.join(target, e.name))) fs.renameSync(src, path.join(target, e.name));
+  }
+  if (!fs.readdirSync(old).length) fs.rmdirSync(old);
+  // The kit's own table of contents, if the app wrote it, loses its link to the old folder.
+  const rootToc = fs.readdirSync(r.dir).find(f => /^00\. TOC, /.test(f) && f.endsWith('.md'));
+  const tocFile = rootToc && path.join(r.dir, rootToc);
+  if (tocFile && appToc(tocFile) && !fs.existsSync(old)) fs.writeFileSync(tocFile, fs.readFileSync(tocFile, 'utf8').split('\n').filter(l => !l.includes('/10. KITCHEN/')).join('\n'));
+}
+
 function ensureKit(e, isNew) {
   if (store.layout) {
     const r = store.entityRoots().find(x => x.id === e.id);
     if (!r) return;
     for (const f of r.kit.folders) fs.mkdirSync(path.join(r.dir, f), { recursive: true });
-    const kitchen = r.kitchen ? [layouts.KITCHEN_DIR, ...layouts.KITCHEN_FOLDERS.map(f => `${layouts.KITCHEN_DIR}/${f}`)] : [];
-    if (r.kitchen) { for (const f of layouts.KITCHEN_FOLDERS) fs.mkdirSync(path.join(r.dir, layouts.KITCHEN_DIR, f), { recursive: true }); fs.mkdirSync(path.join(r.dir, r.kit.permits), { recursive: true }); }
+    const K = layouts.kitchenLayout(r.kit);
+    const kitchen = r.kitchen ? [K.dir, ...K.folders.map(f => `${K.dir}/${f}`)] : [];
+    if (r.kitchen) { for (const f of K.folders) fs.mkdirSync(path.join(r.dir, ...K.dir.split('/'), f), { recursive: true }); moveOldKitchen(r, K); }
     // A table of contents in the entity's folder and in each of its kit folders, unless one is there already.
     require('./lib/toc').writeTocs(store.vault, r.dir, [...r.kit.folders, ...kitchen], r.kit.about);
     return;
@@ -270,6 +332,31 @@ const enterprise = new Enterprise(store, books, { org, kit });
 registerEnterpriseRoutes(route, enterprise);
 registerMarksRoutes(route, new Marks(store, books));
 registerRegisterRoutes(route, new Registers(store, books));
+// The AI Council (from OrdoDesk): local-only AI, records as notes in the vault's DRMA folder under ICC/.
+const ai = new LocalAI();
+const PERSONNEL = path.join(__dirname, 'public', 'personnel', 'registry');
+let councilCache = null;
+// An approved council task becomes an Officer Task, given to the officer chosen on approval (or the officer whose name or
+// office matches the agent's), with the due date chosen and the agent's draft, if one was written.
+async function councilToOfficerTask(entity, task, agent, pick = {}) {
+  const norm = v => String(v || '').trim().toLowerCase();
+  const current = org.officers().filter(o => o.current);
+  const here = current.filter(o => (o.entity || 'main') === entity);
+  const match = list => agent && (list.find(o => norm(o.display) === norm(agent.display_name) || norm(o.name) === norm(agent.display_name))
+    || list.find(o => norm(o.title) === norm(agent.role)));
+  const officer = (pick.officer && current.find(o => String(o.id) === String(pick.officer))) || match(here) || match(current);
+  const details = [task.details, task.result ? `Draft by ${agent ? agent.display_name : task.recipient}:\n\n${task.result}` : ''].filter(Boolean).join('\n\n');
+  const t = await tasks.save({ title: task.title, details, due: pick.due || '', assigned: officer ? [officer.id] : [], allow_unassigned: true,
+    assigned_by: 'Council', entity, council_task: task.id });
+  return t.id;
+}
+const council = () => { const dir = path.join(store.root, 'ICC'); if (!councilCache || councilCache.dir !== dir) { councilCache = new Council(dir, PERSONNEL, ai); councilCache.onApproved = councilToOfficerTask; councilCache.officerTask = id => tasks.task(id); councilCache.dateOptions = (e, m, shared) => { try { return astrology.dateOptions(e, m, shared); } catch (err) { console.error('dates:', err.message); return null; } }; } return councilCache; };
+const vault = () => new Vault(store.vault);
+registerIccRoutes(route, { council, vault, ai });
+// Planning and operations (from OrdoDesk): project milestones and dependencies, strategy, SOPs and workflows, purchase orders.
+registerPlanningRoutes(route, { projects: new Projects(store, books), strategy: new Strategy(store, books, { org, budgets }), sops: new Sops(store), purchasing: new Purchasing(store, books, org) });
+// Officer and entity pages: their documents, filed in the corporate kit.
+registerProfileRoutes(route, new Profiles(store, books, org, kit));
 route('GET', '/api/state', () => state());
 route('GET', '/api/lexicon', () => lexicon.list());
 route('GET', '/api/lexicon/entry', (b, p, q) => lexicon.read(q.get('path')));
@@ -310,7 +397,7 @@ route('POST', '/api/settings', (b) => {
     'wishes_on', 'wishes_channel', 'wishes_hour', 'birthday_message', 'anniversary_message', 'event_reminder_message', 'reminder_channel', 'event_categories',
     'matter_prefix', 'next_matter_number', 'time_prefix', 'next_time_number', 'trust_prefix', 'next_trust_number', 'event_prefix', 'next_event_number',
     'default_hourly_rate', 'fee_account', 'expense_account', 'trust_bank_account', 'trust_liability_account', 'citator_folder', 'citator_fetch_limit', 'instruments_entity', 'instruments_folder',
-    'matter_kinds', 'party_roles', 'event_kinds', 'positive_law_titles'];
+    'matter_kinds', 'party_roles', 'event_kinds', 'positive_law_titles', 'incorporated'];
   for (const k of allowed) if (b[k] !== undefined) s[k] = b[k];
   for (const k of ['payroll_ss_rate', 'payroll_medicare_rate', 'payroll_ss_wage_base', 'payroll_addl_medicare_threshold', 'payroll_futa_rate', 'payroll_suta_rate', 'payroll_futa_wage_base', 'payroll_suta_wage_base', 'form1099_threshold']) if (s[k] !== undefined) s[k] = Math.max(0, Number(s[k]) || 0);
   for (const k of ['next_invoice_number', 'next_bill_number', 'next_journal_number', 'next_batch_number', 'next_member_number', 'default_terms_days']) s[k] = Math.max(0, parseInt(s[k], 10) || 0) || 1;
@@ -318,7 +405,8 @@ route('POST', '/api/settings', (b) => {
   if (s.default_hourly_rate !== undefined) s.default_hourly_rate = Math.max(0, Number(s.default_hourly_rate) || 0);
   if (s.citator_fetch_limit !== undefined) s.citator_fetch_limit = Math.min(50, Math.max(1, parseInt(s.citator_fetch_limit, 10) || 10));
   store.writeSettings(s);
-  return state();
+  const added = ensureChurchReminders(ops, s);
+  return { ...state(), notice: added ? 'The Statement of Information (every two years) was added to the Compliance Calendar.' : '' };
 });
 route('POST', '/api/config', (b) => {
   if (DEMO) throw new BookError('The demonstration always uses the demonstration vault. Start DRMA normally to choose your own vault.');
@@ -330,7 +418,7 @@ route('POST', '/api/config', (b) => {
   const layout = ['drma', 'numbered'].includes(b.layout) ? b.layout : '';
   store.setRoot(full, appFolder, layout);
   ensureKits();
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...rawConfig(), vault: full, appFolder, layout }, null, 2));
+  saveConfig({ ...rawConfig(), vault: full, appFolder, layout });
   config = loadConfig();
   return state();
 });
@@ -373,7 +461,9 @@ route('POST', '/api/entities', (b) => {
   const isNew = !b.originalId;
   const e = books.saveEntity(b, b.originalId);
   ensureKit(e, isNew);
-  return state();
+  // A California nonprofit corporation gets its state and federal filing reminders on the compliance calendar.
+  const added = ensureEntityReminders(ops, books.entity(e.id));
+  return { ...state(), notice: added ? `${added} filing reminder${added === 1 ? ' was' : 's were'} added to the Compliance Calendar.` : '' };
 });
 route('DELETE', '/api/entities/:id', (b, p) => {
   const id = decodeURIComponent(p.id);
@@ -391,13 +481,28 @@ route('DELETE', '/api/giving/:id', (b, p) => { org.deleteBatch(decodeURIComponen
 route('GET', '/api/gifts', (b, p, q) => org.gifts({ from: q.get('from') || undefined, to: q.get('to') || undefined, donor: q.get('donor') || undefined }));
 route('GET', '/api/statements', (b, p, q) => {
   const year = q.get('year') || today().slice(0, 4);
-  const ids = q.get('donor') ? [q.get('donor')] : org.donorsForYear(year);
-  return { year, settings: store.readSettings(), statements: ids.map(id => org.statement(id, year)) };
+  const entity = q.get('entity') && books.entity(q.get('entity')) ? q.get('entity') : 'main';
+  const ids = q.get('donor') ? [q.get('donor')] : org.donorsForYear(year, entity);
+  const settings = store.readSettings(), profile = books.entityProfile(entity);
+  // The church uses the wording in Settings. Another organization uses its own, or the IRS statement with no religious wording.
+  const wording = entity === 'main' ? settings.statement_text : profile.statement_text || 'No goods or services were provided in exchange for these contributions, except as listed above.';
+  return { year, settings, profile, wording, statements: ids.map(id => org.statement(id, year, entity)) };
 });
 route('GET', '/api/pledges', () => org.pledges());
 route('POST', '/api/pledges', (b) => org.savePledge(b, b.originalId));
 route('DELETE', '/api/pledges/:id', (b, p) => { org.deletePledge(decodeURIComponent(p.id)); return { ok: true }; });
 route('GET', '/api/officers', () => org.officers());
+// Correspondence: email imported from .eml and .mbox files saved on this computer. Nothing connects to a mail server.
+const correspondence = new Correspondence(store);
+route('GET', '/api/correspondence', (b, p, q) => correspondence.all(q.get('entity') || ''));
+route('GET', '/api/correspondence/:id', (b, p) => correspondence.get(decodeURIComponent(p.id)));
+route('POST', '/api/correspondence/import', (b) => correspondence.import(b.files, { entity: b.entity, direction: b.direction }));
+route('DELETE', '/api/correspondence/:id', (b, p) => correspondence.remove(decodeURIComponent(p.id)));
+// Vault browser: folders, notes and search across the vault, read only.
+const browser = () => new VaultBrowser(store.vault);
+route('GET', '/api/vault/list', (b, p, q) => browser().list(q.get('path') || ''));
+route('GET', '/api/vault/file', (b, p, q) => browser().read(q.get('path') || ''));
+route('GET', '/api/vault/search', (b, p, q) => browser().search(q.get('q') || ''));
 route('POST', '/api/officers', (b) => org.saveOfficer(b, b.originalId));
 route('DELETE', '/api/officers/:id', (b, p) => { org.deleteOfficer(decodeURIComponent(p.id)); return { ok: true }; });
 route('POST', '/api/officers/roster', (b) => ({ path: org.rosterToKit(b.entity) }));
@@ -443,6 +548,7 @@ route('POST', '/api/citator/statutes', (b) => citator.statutes(b.note ? citator.
 route('POST', '/api/citator/record', (b) => citator.saveRecord(b));
 route('POST', '/api/citator/statute-record', (b) => citator.saveStatuteRecord(b));
 route('GET', '/api/citator/records', () => citator.records());
+route('POST', '/api/citator/search', async (b) => citator.search(b));
 
 route('GET', '/api/journal', () => books.journal());
 route('POST', '/api/journal', (b) => books.saveEntry(b, b.originalId));
@@ -483,11 +589,41 @@ route('GET', '/api/reports/:type', (b, p, q) => {
         members: people.filter(c => /^member$/i.test(c.membership_status || '')).length, people: people.filter(c => ['member', 'donor'].includes(c.kind)).length,
         programs: books.programReport({ from, to, entity }).filter(p => p.status === 'active'), lowStock: org.items().filter(i => i.low && mine(i)).map(i => ({ id: i.id, name: i.name, location: i.location, quantity: i.quantity, unit: i.unit })), funds: books.fundBalances({ to, entity }), cash: (bal => books.accounts().filter(a => a.role === 'bank').map(a => ({ code: a.code, name: a.name, balance: (bal.get(a.id) || 0) / 100 })))(books.balances({ to, entity })),
         ar: books.aging('invoice', { to, entity }), ap: books.aging('bill', { to, entity }), recent: books.journal().filter(j => !entity || j.lines.some(l => l.entity === entity)).slice(-8).reverse(),
-        compliance: ops.compliance().filter(c => c.active && c.next_due && c.days <= 45 && mine(c)).slice(0, 10), waste: ops.wasteSummary({ from, to, entity }), legal: legal.upcoming(14) };
+        compliance: ops.compliance().filter(c => c.active && c.next_due && c.days <= 45 && mine(c)).slice(0, 10), waste: ops.wasteSummary({ from, to, entity }), legal: legal.upcoming(14),
+        executive: executiveSummary(entity, to) };
     }
   }
   throw new BookError('Unknown report.');
 });
+// The Executive summary at the top of the dashboard: six months of income and expenses, the project portfolio,
+// task completion, recent activity from the Audit Log, and the organizations and officers.
+function executiveSummary(entity, to) {
+  // Read the posted lines once for the six months (working out each month's full report took seconds).
+  const first = new Date(Date.UTC(Number(to.slice(0, 4)), Number(to.slice(5, 7)) - 6, 1)).toISOString().slice(0, 10);
+  const type = new Map(books.accounts().map(a => [a.id, a.type]));
+  const months = [];
+  for (let i = 5; i >= 0; i--) months.push({ month: new Date(Date.UTC(Number(to.slice(0, 4)), Number(to.slice(5, 7)) - 1 - i, 1)).toISOString().slice(0, 7), income: 0, expenses: 0 });
+  const byMonth = new Map(months.map(m => [m.month, m]));
+  for (const l of books.postedLines({ from: first, to, entity })) {
+    const m = byMonth.get(String(l.date).slice(0, 7)), t = type.get(l.account); if (!m) continue;
+    if (t === 'revenue') m.income += Number(l.credit || 0) - Number(l.debit || 0);
+    else if (t === 'expense') m.expenses += Number(l.debit || 0) - Number(l.credit || 0);
+  }
+  for (const m of months) { m.income = Math.round(m.income * 100) / 100; m.expenses = Math.round(m.expenses * 100) / 100; }
+  const projects = new Projects(store, books).overview(entity), soon = addDaysISO(to, 30);
+  const open = projects.filter(p => !['completed', 'closed'].includes(p.status));
+  const taskList = tasks.all(), done = taskList.filter(t => t.status === 'Done').length, counted = taskList.filter(t => t.status !== 'Cancelled').length;
+  let activity = [];
+  try { for (const m of audit.months()) { activity = activity.concat(audit.rows(m)); if (activity.length >= 40) break; } } catch {}
+  activity = activity.filter(r => !/^sign-in$/.test(r.area)).sort((a, b) => String(b.when).localeCompare(String(a.when))).slice(0, 8);
+  const officers = org.officers().filter(o => o.current && (!entity || o.entity === entity));
+  return { months,
+    portfolio: { active: projects.filter(p => p.status === 'active').length, upcoming: open.flatMap(p => p.milestones.filter(m => m.status !== 'completed' && m.due >= to && m.due <= soon)).length,
+      at_risk: open.filter(p => p.overdue || p.blocked || p.milestones.some(m => m.overdue)).length, completed: projects.filter(p => ['completed', 'closed'].includes(p.status)).length },
+    tasks: { done, counted, open: taskList.filter(t => t.open).length, overdue: taskList.filter(t => t.open && t.due && t.due < to).length },
+    activity, officers: officers.length, entities: books.entities().filter(e => e.active !== false).map(e => ({ id: e.id, name: e.name, kind: e.kind || '' })) };
+}
+const addDaysISO = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 route('POST', '/api/reports/save', (b) => {
   const name = `${fileSafe(b.title || 'Report')} ${today()}.md`;
   // A report is filed with the books of the organization it is for.
@@ -518,6 +654,25 @@ route('POST', '/api/close/reopen', () => budgets.reopen());
 
 // Audit log.
 route('GET', '/api/tokens', () => tokens.summary());
+// Who is signed in, for the app: their role, the corporation open now and the ones they may open.
+function meOf(u) {
+  u = u || { role: 'owner', ws: 'main' };
+  const may = u.role === 'owner' ? allEntityIds() : u.entities || [u.ws];
+  return { role: u.role, role_label: acct.ROLE_LABELS[u.role], name: u.name || '', email: u.email || accounts.ownerEmail(), ws: u.ws || 'main',
+    can_switch: ['owner', 'trustee', 'elder'].includes(u.role), may: may.map(id => ({ id, name: entityName(id) })) };
+}
+// A member's own page: their name and their giving statement for the year.
+route('GET', '/api/me', (b, p, q, u) => {
+  const me = meOf(u), person = u && u.person ? books.contact(u.person) : null, year = Number(q.get('year')) || new Date().getFullYear();
+  return { ...me, person: person ? { id: person.id, name: person.name } : null, year,
+    statement: person ? org.statement(person.id, year, 'main') : null };
+});
+// Accounts (owner only: see lib/accounts.js). The owner's own email is set here too.
+const accountsOr = f => { try { return f(); } catch (e) { if (e instanceof acct.AccountError) throw new BookError(e.message); throw e; } };
+route('GET', '/api/users', () => ({ owner_email: accounts.ownerEmail(), accounts: accounts.list(), roles: acct.ROLES, corporations: allEntityIds().map(id => ({ id, name: entityName(id) })) }));
+route('POST', '/api/users', b => accountsOr(() => { const a = accounts.save(b); if (b.id) sessions.endUser(a.id); return a; }));
+route('POST', '/api/users/:id/delete', (b, p) => accountsOr(() => { sessions.endUser(p.id); return accounts.remove(p.id); }));
+route('POST', '/api/users/owner-email', b => accountsOr(() => ({ owner_email: accounts.setOwnerEmail(b.email) })));
 route('GET', '/api/tokens/steps', () => STEPS);
 route('GET', '/api/audit', (b, p, q) => { const months = audit.months(); const month = q.get('month') || months[0] || ''; return { months, month, rows: month ? audit.rows(month) : [] }; });
 
@@ -538,8 +693,8 @@ const publishEvent = async e => {
   } catch (err) { return { published: false, warning: `Saved, but not put on the website: ${err.message}` }; }
 };
 route('GET', '/api/events', (b, p, q) => {
-  const from = q.get('from'), to = q.get('to');
-  return { events: from && to ? events.between(from, to) : events.all(), categories: store.readSettings().event_categories || [], website: !!(msgConfig().wp_url && msgConfig().wp_user && msgConfig().wp_app_password) };
+  const from = q.get('from'), to = q.get('to'), entity = q.get('entity') || 'main';
+  return { events: from && to ? events.between(from, to, entity) : events.all(entity), categories: store.readSettings().event_categories || [], website: entity === 'main' && !!(msgConfig().wp_url && msgConfig().wp_user && msgConfig().wp_app_password) };
 });
 route('GET', '/api/events/:id', (b, p) => { const e = events.event(decodeURIComponent(p.id)); if (!e) throw new BookError('Event not found.'); return e; });
 route('POST', '/api/events', async (b) => {
@@ -553,6 +708,20 @@ route('DELETE', '/api/events/:id', async (b, p) => {
   if (e.wp_id) { try { await wordpress.unpublishEvent(msgConfig(), e.wp_id); } catch (err) { return { ok: true, warning: `Deleted here, but still on the website: ${err.message}` }; } }
   return { ok: true };
 });
+// Calendars from other programs, as .ics files chosen on this computer.
+route('POST', '/api/events/import-ics', (b) => importIcs(events, b.text, { category: b.category, program: b.program, entity: b.entity }));
+// Astrological Calendar: astronomical events, planetary hours and periods, the officers' natal charts, and dates found for
+// a purpose and approved onto the Events Calendar.
+const astrology = new Astrology(events, () => council());
+route('GET', '/api/astrology', (b, p, q) => astrology.state(q.get('month') || astrology.months().find(m => m === today().slice(0, 7)) || astrology.months()[0], q.get('entity') || 'main'));
+route('GET', '/api/astrology/day', (b, p, q) => astrology.day(q.get('date'), Number(q.get('anchor') ?? 6)));
+route('POST', '/api/astrology/recommend', (b) => astrology.recommend({ ...b, entity: String(b.entity || 'main') }));
+route('POST', '/api/astrology/approve', (b) => astrology.approve({ ...b, entity: String(b.entity || 'main') }));
+route('POST', '/api/astrology/cancel', (b) => astrology.cancel(b, String(b.entity || 'main')));
+route('POST', '/api/astrology/convene', (b) => astrology.convene(b, String(b.entity || 'main')));
+route('POST', '/api/astrology/review', (b) => astrology.review(b, String(b.entity || 'main')));
+route('POST', '/api/astrology/proposal-approve', (b) => astrology.approveProposal(b, String(b.entity || 'main')));
+route('POST', '/api/astrology/proposal-dismiss', (b) => astrology.dismissProposal(b, String(b.entity || 'main')));
 route('POST', '/api/events/:id/register', (b, p) => events.register(decodeURIComponent(p.id), b));
 route('POST', '/api/events/:id/unregister', (b, p) => events.unregister(decodeURIComponent(p.id), Number(b.index)));
 route('POST', '/api/events/:id/checkin', (b, p) => events.checkIn(decodeURIComponent(p.id), Number(b.index), b.on !== false));
@@ -560,6 +729,7 @@ route('POST', '/api/events/:id/checkin-member', (b, p) => events.checkInMember(d
 route('POST', '/api/events/:id/publish', async (b, p) => {
   const e = events.event(decodeURIComponent(p.id));
   if (!e) throw new BookError('Event not found.');
+  if (e.entity !== 'main') throw new BookError('Only the church\'s events go on the website.');
   const r = await wordpress.publishEvent(msgConfig(), e, store.readSettings().name);
   if (r.id) events.setWpId(e.id, r.id);
   return { ...events.event(e.id), url: r.url };
@@ -571,7 +741,7 @@ const secretFlags = () => {
   return { twilio_sid: c.twilio_sid || '', twilio_from: c.twilio_from || '', twilio_service: c.twilio_service || '', twilio_token_set: !!c.twilio_token,
     smtp_host: c.smtp_host || '', smtp_port: c.smtp_port || '', smtp_security: c.smtp_security || '', smtp_user: c.smtp_user || '', smtp_from: c.smtp_from || '', smtp_from_name: c.smtp_from_name || '', smtp_pass_set: !!c.smtp_pass,
     wp_url: c.wp_url || '', wp_user: c.wp_user || '', wp_app_password_set: !!c.wp_app_password, wp_drma_key_set: !!c.wp_drma_key,
-    onesignal_app_id: c.onesignal_app_id || '', onesignal_key_set: !!c.onesignal_key, chat_webhook_set: !!c.chat_webhook, chat_app: c.chat_webhook ? chatKind(c.chat_webhook) : '', ready: messages.ready() };
+    chat_webhook_set: !!c.chat_webhook, chat_app: c.chat_webhook ? chatKind(c.chat_webhook) : '', ready: messages.ready() };
 };
 route('GET', '/api/messages', () => ({ log: messages.log().slice(0, 200), ready: messages.ready(), settings: messages.settings(), upcoming: messages.upcoming(30), households: [...new Set(books.contacts().map(c => c.household).filter(Boolean))].sort() }));
 route('GET', '/api/messages/:id', (b, p) => { const m = messages.entry(decodeURIComponent(p.id)); if (!m) throw new BookError('Message not found.'); return m; });
@@ -580,7 +750,7 @@ route('POST', '/api/messages/preview', (b) => {
   const text = list.filter(r => r.mobile && !r.no_texts).length, email = list.filter(r => r.email && !r.no_email).length;
   return { total: list.length, text, email, none: list.filter(r => !(r.mobile && !r.no_texts) && !(r.email && !r.no_email)).map(r => r.name) };
 });
-route('POST', '/api/messages/send', (b) => messages.send({ channel: b.channel, subject: String(b.subject || ''), body: String(b.body || ''), to: b.to, title: b.title, push: !!b.push, news: !!b.news, chat: !!b.chat }));
+route('POST', '/api/messages/send', (b) => messages.send({ channel: b.channel, subject: String(b.subject || ''), body: String(b.body || ''), to: b.to, title: b.title, news: !!b.news, chat: !!b.chat }));
 // Prayer requests from the members app on the website, into the Care Log.
 const fetchPrayers = () => pullPrayers(msgConfig, books, care);
 route('POST', '/api/care/pull-prayers', async () => {
@@ -595,16 +765,15 @@ route('POST', '/api/messages/run', async () => ({ sent: (await messages.tick()).
 route('GET', '/api/messaging/config', () => secretFlags());
 route('POST', '/api/messaging/config', (b) => {
   const raw = rawConfig(), c = { ...(raw.messaging || {}) };
-  for (const k of ['twilio_sid', 'twilio_from', 'twilio_service', 'smtp_host', 'smtp_port', 'smtp_security', 'smtp_user', 'smtp_from', 'smtp_from_name', 'wp_url', 'wp_user', 'onesignal_app_id']) if (b[k] !== undefined) c[k] = String(b[k]).trim();
+  for (const k of ['twilio_sid', 'twilio_from', 'twilio_service', 'smtp_host', 'smtp_port', 'smtp_security', 'smtp_user', 'smtp_from', 'smtp_from_name', 'wp_url', 'wp_user']) if (b[k] !== undefined) c[k] = String(b[k]).trim();
   // Passwords are only replaced when a new one is typed; "clear" removes it.
-  for (const k of ['twilio_token', 'smtp_pass', 'wp_app_password', 'wp_drma_key', 'onesignal_key', 'chat_webhook']) { if (b[k] === 'clear') delete c[k]; else if (b[k]) c[k] = String(b[k]).trim(); }
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...raw, messaging: c }, null, 2));
+  for (const k of ['twilio_token', 'smtp_pass', 'wp_app_password', 'wp_drma_key', 'chat_webhook']) { if (b[k] === 'clear') delete c[k]; else if (b[k]) c[k] = String(b[k]).trim(); }
+  saveConfig({ ...raw, messaging: c });
   return secretFlags();
 });
 route('POST', '/api/messaging/test', async (b) => {
   const c = msgConfig();
   if (b.channel === 'chat') { const r = await postChat(c, `Test from DRMA™ for ${store.readSettings().name || 'your church'}. Officer tasks and messages will be posted here.`); return { ok: true, app: r.app }; }
-  if (b.channel === 'push') { await sendPush(c, { title: store.readSettings().name || 'DRMA', body: 'Test notification from DRMA™. Notifications are working.' }); return { ok: true }; }
   if (b.channel === 'text') { await sendText(c, b.to, `Test message from DRMA™ for ${store.readSettings().name || 'your church'}.`); return { ok: true }; }
   const [r] = await sendEmails(c, [{ to: String(b.to || ''), subject: 'DRMA™ test email', text: `Test email from DRMA™ for ${store.readSettings().name || 'your church'}. Email is working.` }]);
   if (!r.ok) throw new BookError(r.error);
@@ -703,19 +872,18 @@ function send(res, code, body, type = 'application/json', extra = {}) {
   res.end(type === 'application/json' ? JSON.stringify(body) : body);
 }
 
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://localhost');
-  const pathname = decodeURIComponent(url.pathname);
-  try {
-    // Downloads
+// ---------- Exports: saved into the exports folder on this computer, never handed to the browser ----------
+// The browser's download goes wherever Windows puts it (often a cloud-synced Downloads folder). Instead, DRMA writes each
+// export into its own exports folder and says where. The old /export and ?download addresses no longer send files.
+function exportFor(pathname, url) {
     const exp = pathname.match(/^\/export\/(\w+)\.csv$/);
-    if (exp && EXPORTS[exp[1]]) return send(res, 200, '﻿' + EXPORTS[exp[1]](), 'text/csv; charset=utf-8', { 'Content-Disposition': `attachment; filename="${exp[1]}-${today()}.csv"` });
-    if (pathname === '/export/calendar.ics') return send(res, 200, legal.ics(), 'text/calendar; charset=utf-8', { 'Content-Disposition': `attachment; filename="calendar-${today()}.ics"` });
-    if (pathname === '/export/backup.zip') { try { audit.write('backup', 'downloaded', `drma-backup-${today()}.zip`); } catch {} return send(res, 200, backupZip(), 'application/zip', { 'Content-Disposition': `attachment; filename="drma-backup-${today()}.zip"` }); }
+    if (exp && EXPORTS[exp[1]]) { const en = url && url.searchParams.get('entity'); return { name: `${exp[1]}${en && en !== 'main' ? '-' + fileSafe(en) : ''}-${today()}.csv`, data: Buffer.from('﻿' + EXPORTS[exp[1]](en || '')) }; }
+    if (pathname === '/export/calendar.ics') return { name: `calendar-${today()}.ics`, data: Buffer.from(legal.ics()) };
+    if (pathname === '/export/backup.zip') return { name: `drma-backup-${today()}.zip`, data: backupZip() };
     // Calendar file of compliance due dates, for Thunderbird, Outlook, Apple Calendar or Google Calendar.
     if (pathname === '/export/compliance.ics') {
       const ids = url.searchParams.get('id') ? url.searchParams.getAll('id') : null;
-      return send(res, 200, ops.ics(ids), 'text/calendar; charset=utf-8', { 'Content-Disposition': `attachment; filename="${ids && ids.length === 1 ? fileSafe(ids[0]) : 'compliance-calendar'}.ics"` });
+      return { name: `${ids && ids.length === 1 ? fileSafe(ids[0]) : 'compliance-calendar'}.ics`, data: Buffer.from(ops.ics(ids)) };
     }
     // Members for printing ID cards in IDCreator (or any badge maker): a spreadsheet plus each person's photo.
     if (pathname === '/export/id-cards.zip') {
@@ -738,13 +906,146 @@ const server = http.createServer(async (req, res) => {
       const cols = ['Member ID', 'First Name', 'Last Name', 'Full Name', 'Title', 'Membership', 'Member Since', 'Household', 'Email', 'Phone', 'Birthday', 'Photo', 'QR Code', 'Organization'];
       files.unshift({ name: 'members.csv', data: Buffer.from('\ufeff' + toCSV(cols, rows)) });
       files.push({ name: 'README.txt', data: Buffer.from(`ID card data from DRMA(TM), ${today()}.\r\n\r\nmembers.csv has one row per member. The Photo column names the file in the photos folder.\r\nThe QR Code column holds the Member ID: point a QR code on your card design at that column, and the card can be scanned to check in at events.\r\n${people.length - files.filter(f => f.name.startsWith('photos/')).length} member(s) have no photo yet.\r\n`) });
-      return send(res, 200, createZip(files), 'application/zip', { 'Content-Disposition': `attachment; filename="id-cards-${today()}.zip"` });
+      return { name: `id-cards-${today()}.zip`, data: createZip(files) };
     }
     if (pathname === '/export/kit.zip') {
       const folder = url.searchParams.get('folder') || '';
-      try { audit.write('kit', 'exported', folder || 'Corporate Kit'); } catch {}
-      return send(res, 200, kit.exportZip(folder), 'application/zip', { 'Content-Disposition': `attachment; filename="${encodeURIComponent((folder || 'Corporate Kit').replace(/\//g, ' - '))}-${today()}.zip"` });
+      return { name: `${fileSafe((folder || 'Corporate Kit').replace(/\//g, ' - '))}-${today()}.zip`, data: kit.exportZip(folder) };
     }
+  if (pathname.startsWith('/vault/') && url.searchParams.has('download')) {
+    const full = store.safe(pathname.slice(7));
+    if (!fs.existsSync(full) || !fs.statSync(full).isFile()) throw new BookError('That file was not found.');
+    return { name: path.basename(full), data: fs.readFileSync(full) };
+  }
+  return null;
+}
+const exportsDir = () => rawConfig().exports_dir || path.join(require('os').homedir(), 'DRMA Exports', fileSafe(path.basename(store.vault)));
+function saveExport(name, data, what) {
+  const dir = exportsDir(); fs.mkdirSync(dir, { recursive: true });
+  const base = fileSafe(String(name || 'export').replace(/[\\/]/g, ' - ')) || 'export';
+  const ext = path.extname(base), stem = base.slice(0, base.length - ext.length);
+  let file = path.join(dir, base), i = 2;
+  while (fs.existsSync(file)) file = path.join(dir, `${stem} (${i++})${ext}`);
+  fs.writeFileSync(file, data);
+  try { audit.write('export', 'saved', `${what || base} → ${file}`); } catch {}
+  return { path: file, folder: dir, name: path.basename(file), synced: security.syncedPlace(dir) };
+}
+route('GET', '/api/exports/info', () => ({ folder: exportsDir(), synced: security.syncedPlace(exportsDir()), warnings: syncWarnings() }));
+route('POST', '/api/exports/save', (b, p, q, user) => {
+  const u = new URL(String(b.url || ''), 'http://localhost');
+  if (acct.namesOther(acct.visible(user), u.searchParams, null)) throw new BookError('This account may not open that corporation.');
+  const out = exportFor(decodeURIComponent(u.pathname), u);
+  if (!out) throw new BookError('There is no such export.');
+  // check: true builds the export and reports its name and size without writing anything (used by the click-through test).
+  if (b.check === true) return { name: out.name, bytes: out.data.length };
+  // deliver: true hands the file to the page, which asks where to save it (Save As), instead of writing it to the exports folder.
+  if (b.deliver === true) return { id: out.name, name: out.name, type: out.name.endsWith('.zip') ? 'application/zip' : out.name.endsWith('.ics') ? 'text/calendar' : 'text/csv', data: out.data.toString('base64') };
+  return saveExport(out.name, out.data, b.label);
+});
+// Files made in the page itself (a report's CSV, saved filings, council records).
+route('POST', '/api/exports/write', b => {
+  if (typeof b.data !== 'string' || !b.filename) throw new BookError('Nothing to save.');
+  const data = Buffer.from(b.data, 'base64');
+  if (data.length > 50e6) throw new BookError('That file is too large.');
+  return saveExport(b.filename, data, b.label);
+});
+// Folders DRMA uses that sit inside OneDrive, Dropbox or another syncing service: their files are uploaded to that company.
+function syncWarnings() {
+  const places = [['DRMA program folder', __dirname], ['Vault', store.vault], ['Automatic backups', backupDir()], ['Exports', exportsDir()]];
+  return places.map(([what, p]) => ({ what, path: p, service: security.syncedPlace(p) })).filter(x => x.service);
+}
+
+// The owner's sign-in. The password is set the first time DRMA is opened, and kept (hashed) in the secrets file.
+const sessions = new security.Sessions();
+const acct = require('./lib/accounts');
+const accounts = new acct.Accounts(secrets);
+const userOf = req => sessions.user(security.cookie(req, SESSION_COOKIE));
+// Every corporation's id, the church ('main') first, and their names, for the sign-in choice.
+const allEntityIds = () => ['main', ...books.entities().map(e => e.id)];
+const entityName = id => id === 'main' ? (store.readSettings().name || 'The church') : (books.entity(id)?.name || id);
+const SESSION_COOKIE = 'drma_session';
+const passwordSet = () => !!secrets.read().password_hash;
+const signedIn = req => sessions.valid(security.cookie(req, SESSION_COOKIE));
+const sessionCookie = t => `${SESSION_COOKIE}=${t}; HttpOnly; SameSite=Strict; Path=/`;
+const readBody = async req => { const chunks = []; let size = 0; for await (const c of req) { size += c.length; if (size > 1e5) throw new BookError('Request is too large.'); chunks.push(c); } return parseJson(chunks); };
+// A request body that is not valid JSON is the sender's mistake: answer 400, not a server error.
+function parseJson(chunks) { if (!chunks.length) return {}; try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new BookError('The request was not valid JSON.'); } }
+async function authRoute(req, res, pathname) {
+  if (pathname === '/api/auth/status' && req.method === 'GET') return send(res, 200, { setup: !passwordSet(), signed_in: signedIn(req), owner_email: !!accounts.ownerEmail(), name: (() => { try { return store.readSettings().name || ''; } catch { return ''; } })() });
+  if (req.method !== 'POST') return send(res, 404, { error: 'Not found' });
+  const b = await readBody(req);
+  if (pathname === '/api/auth/setup') {
+    if (passwordSet()) throw new BookError('A password is already set. Sign in instead.');
+    const problem = security.passwordProblem(b.password);
+    if (problem) throw new BookError(problem);
+    if (b.password !== b.confirm) throw new BookError('The two passwords do not match.');
+    secrets.write({ ...secrets.read(), password_hash: security.hashPassword(b.password) });
+    if (b.email) try { accounts.setOwnerEmail(b.email); } catch (e) { throw new BookError(e.message); }
+    try { audit.write('sign-in', 'password set', 'owner'); } catch {}
+    return send(res, 200, { ok: true }, 'application/json', { 'Set-Cookie': sessionCookie(sessions.create({ role: 'owner', email: accounts.ownerEmail(), name: 'Owner', entities: allEntityIds(), ws: 'main' })) });
+  }
+  if (pathname === '/api/auth/login') {
+    if (sessions.locked()) throw new BookError('Too many wrong passwords. Wait ten minutes, then try again.');
+    const who = passwordSet() && accounts.verify(b.email, b.password, allEntityIds());
+    if (!who) { sessions.failed(); throw new BookError('That email and password do not match an account.'); }
+    if (!who.entities.length) throw new BookError('This account has no corporation to open. Ask the owner.');
+    // The corporation to open: the one chosen, when this account may open it. With more than one to choose from, ask first.
+    const choices = who.entities.map(id => ({ id, name: entityName(id) }));
+    if (!b.ws && choices.length > 1) return send(res, 200, { choose: choices });
+    const ws = b.ws || choices[0].id;
+    if (!who.entities.includes(ws)) throw new BookError('This account may not open that corporation.');
+    try { audit.write('sign-in', 'signed in', `${acct.ROLE_LABELS[who.role]} ${who.email} · ${entityName(ws)}`); } catch {}
+    return send(res, 200, { ok: true, ws }, 'application/json', { 'Set-Cookie': sessionCookie(sessions.create({ ...who, ws })) });
+  }
+  if (pathname === '/api/auth/logout') {
+    sessions.end(security.cookie(req, SESSION_COOKIE));
+    return send(res, 200, { ok: true }, 'application/json', { 'Set-Cookie': `${SESSION_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0` });
+  }
+  // The owner, trustees and elders move between the corporations they may open; officers and members stay in the one they chose.
+  if (pathname === '/api/auth/workspace') {
+    const u = userOf(req);
+    if (!u) return send(res, 401, { error: 'Sign in first.' });
+    if (!['owner', 'trustee', 'elder'].includes(u.role)) throw new BookError('Sign out and sign in again to open another corporation.');
+    const all = u.role === 'owner' ? allEntityIds() : u.entities;
+    if (!all.includes(b.ws)) throw new BookError('This account may not open that corporation.');
+    u.ws = b.ws;
+    return send(res, 200, { ok: true, ws: u.ws });
+  }
+  if (pathname === '/api/auth/password' && userOf(req) && userOf(req).role !== 'owner') {
+    accounts.changePassword(userOf(req).id, b.current, b.password);
+    return send(res, 200, { ok: true });
+  }
+  if (pathname === '/api/auth/password') {
+    if (!signedIn(req)) return send(res, 401, { error: 'Sign in first.' });
+    if (!security.verifyPassword(b.current, secrets.read().password_hash)) throw new BookError('The current password is not right.');
+    const problem = security.passwordProblem(b.password);
+    if (problem) throw new BookError(problem);
+    if (b.password !== b.confirm) throw new BookError('The two new passwords do not match.');
+    secrets.write({ ...secrets.read(), password_hash: security.hashPassword(b.password) });
+    sessions.endAll();
+    try { audit.write('sign-in', 'password changed', 'owner'); } catch {}
+    return send(res, 200, { ok: true }, 'application/json', { 'Set-Cookie': sessionCookie(sessions.create()) });
+  }
+  return send(res, 404, { error: 'Not found' });
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const pathname = decodeURIComponent(url.pathname);
+  try {
+    // Requests must name this computer, and changes must come from DRMA's own pages.
+    if (!security.hostAllowed(req, config.port)) return send(res, 403, 'DRMA only answers at http://localhost:' + config.port, 'text/plain');
+    if (req.method !== 'GET' && req.method !== 'HEAD' && !security.originAllowed(req, config.port)) return send(res, 403, { error: 'Changes must come from DRMA itself.' });
+    if (pathname === '/login') return send(res, 200, fs.readFileSync(path.join(__dirname, 'public', 'login.html')), MIME['.html']);
+    if (pathname.startsWith('/api/auth/')) return await authRoute(req, res, pathname);
+    if (!signedIn(req)) return pathname.startsWith('/api/') ? send(res, 401, { error: 'Sign in to DRMA.', signin: true }) : send(res, 302, '', 'text/plain', { Location: '/login' });
+    // What this person may reach: by role, and only the corporations they may see.
+    const user = userOf(req), seen = acct.visible(user);
+    if (pathname.startsWith('/api/')) { const no = acct.allowed(user, req.method, pathname); if (no) return send(res, 403, { error: no }); if (acct.namesOther(seen, url.searchParams, null)) return send(res, 403, { error: 'This account may not open that corporation.' }); }
+    if (user && user.role !== 'owner' && (pathname.startsWith('/export/') || pathname.startsWith('/vault/'))) return send(res, 403, { error: 'Only the owner can open vault files directly.' });
+    // Files are not sent to the browser: exports are saved into the exports folder from inside DRMA.
+    if (pathname.startsWith('/export/') || (pathname.startsWith('/vault/') && url.searchParams.has('download')))
+      return send(res, 403, { error: 'Exports are saved into your exports folder from inside DRMA, not downloaded. See Guide 6, Activity 6.67.' });
     if (pathname.startsWith('/vault/')) {
       const full = store.safe(pathname.slice(7));
       if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return send(res, 404, { error: 'Not found' });
@@ -759,9 +1060,20 @@ const server = http.createServer(async (req, res) => {
         if (req.method !== 'GET') {
           const chunks = []; let size = 0;
           for await (const c of req) { size += c.length; if (size > 300e6) throw new BookError('Upload is too large.'); chunks.push(c); }
-          body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {};
+          body = parseJson(chunks);
+          if (acct.namesOther(seen, null, body)) return send(res, 403, { error: 'This account may not change that corporation\'s records.' });
         }
-        const result = await r.fn(body, m.groups || {}, url.searchParams);
+        let result = await r.fn(body, m.groups || {}, url.searchParams, user);
+        if (pathname === '/api/state') result = { ...result, entities: seen ? result.entities.filter(e => seen.includes(e.id)) : result.entities, me: meOf(user) };
+        // A member's app needs only the organization's name and look, not its contacts, accounts or files.
+        if (pathname === '/api/state' && user && user.role === 'member') { const st = result.settings || {};
+          result = { settings: { name: st.name, demonstration: st.demonstration, org_type: st.org_type, accent_color: st.accent_color, logo: st.logo }, config: {}, entities: [], contacts: [], accounts: [], programs: [], funds: [], matters: [], kitRoots: [], kitFolders: [], logos: result.logos, sync_warnings: [], today: result.today, me: result.me }; }
+        // Anyone but the owner and trustees sees only their own tokens: the awards made to their name, email, person or officer record.
+        if (pathname === '/api/tokens' && user && !['owner', 'trustee'].includes(user.role)) {
+          const mine = tokens.summary(tokenNames(user));
+          result = { people: mine.people, awards: mine.awards, total: mine.total };
+        }
+        result = acct.scope(result, seen);
         // Every change is written to the audit log; a failure to log never blocks the change.
         try { audit.record(req.method, pathname, body, result); } catch (e) { console.error('audit log:', e.message); }
         return send(res, 200, strip(result));
@@ -779,6 +1091,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+const backupDir = () => rawConfig().backup_dir || path.join(require('os').homedir(), 'DRMA Backups', fileSafe(path.basename(store.vault)));
+
 // Starts the web server. The demonstration (npm run demo) sends no reminders, wishes or messages.
 function start() {
   ensureKits();
@@ -790,6 +1104,15 @@ function start() {
     fetchPrayers().then(a => a.length && console.log(`Added ${a.length} prayer request(s) from the members app.`)).catch(e => console.error('prayer requests:', e.message));
   };
   if (!DEMO) { setTimeout(run, 20000); setInterval(run, 15 * 60000); }
+  // A backup zip of the vault's DRMA notes once a day, in the backup folder (Settings: backup_dir in config.json); the newest 30 are kept.
+  const backup = () => {
+    try { const r = security.dailyBackup(backupDir(), backupZip); if (r.made) { console.log(`Backup saved: ${r.file}`); try { audit.write('backup', 'automatic', path.basename(r.file)); } catch {} } }
+    catch (e) { console.error('automatic backup:', e.message); }
+  };
+  if (!DEMO) { setTimeout(backup, 10000); setInterval(backup, 3 * 3600e3); }
+  // Recurring council duties: queue due drafts every minute; draft one automatically when the local AI engine is running.
+  if (!DEMO) setInterval(() => { try { const c = council(); c.workflow.tick(); c.workflow.worker().catch(e => console.error('duties:', e.message)); } catch (e) { console.error('duties:', e.message); } }, 60000);
+  process.on('exit', () => { try { ai.process?.kill(); } catch {} });
   server.listen(config.port, '127.0.0.1', () => {
     console.log(`DRMA™ is running at http://localhost:${config.port}`);
     console.log(`Vault folder: ${path.join(store.vault, store.appFolder)}`);
@@ -797,4 +1120,4 @@ function start() {
   });
 }
 if (require.main === module) start();
-module.exports = { start, server, books, store, kit, org, ops, legal, citator, parseCSV };
+module.exports = { start, server, secrets, sessions, council, ai, books, store, kit, org, ops, legal, citator, parseCSV };

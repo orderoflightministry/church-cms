@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: DRMA Members App
- * Description: A members app at /app on your site: news, events, prayer requests, giving and push notifications. It installs on phones and is the start page of the church's Android app. Connects to DRMA™.
- * Version: 1.0.0
+ * Description: A members app at /app on your site: news, events, prayer requests and giving, with no third-party services or tracking. It installs on phones and is the start page of the church's Android app. Connects to DRMA™.
+ * Version: 1.1.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Ordo Lux Publishing
@@ -125,7 +125,8 @@ function drma_members_save_prayer() {
 		update_post_meta( $id, 'drma_user', $user->exists() ? $user->ID : 0 );
 		$to = drma_members_opt( 'notify_email' );
 		if ( $to ) {
-			wp_mail( $to, 'New prayer request from ' . $name, $request . "\n\n" . $name . ' ' . $email . ' ' . $phone . "\n\n" . admin_url( 'edit.php?post_type=drma_prayer' ) );
+			// The notice carries no name, contact details or request text: those stay on the website until DRMA collects them.
+			wp_mail( $to, 'A new prayer request has arrived', "A new prayer request was sent from the members app.\n\nRead it in DRMA, in the Care Log, once DRMA has collected it." );
 		}
 	}
 	wp_safe_redirect( add_query_arg( 'prayer', 'thanks', $back ) );
@@ -220,13 +221,13 @@ add_action( 'template_redirect', function () {
 	}
 } );
 
-// The app page loads only its own files and the push notification service, not the theme's.
+// The app page loads only its own files: no theme files, and no third-party scripts (no tracking, analytics or push services).
 add_action( 'wp_enqueue_scripts', function () {
 	if ( 'shell' !== get_query_var( 'drma_app' ) ) {
 		return;
 	}
 	global $wp_styles, $wp_scripts;
-	$keep = '/onesignal|drma-members/i';
+	$keep = '/^drma-members/i';
 	foreach ( (array) $wp_styles->queue as $h ) {
 		if ( ! preg_match( $keep, $h ) ) {
 			wp_dequeue_style( $h );
@@ -288,6 +289,12 @@ add_action( 'rest_api_init', function () {
 		'methods'             => 'GET',
 		'permission_callback' => 'drma_members_auth',
 		'callback'            => function () {
+			// Requests DRMA already holds are deleted from the website for good (older versions only marked them received).
+			$done = get_posts( array( 'post_type' => 'drma_prayer', 'post_status' => 'any', 'posts_per_page' => 200, 'fields' => 'ids',
+				'meta_query' => array( array( 'key' => 'drma_received', 'compare' => 'EXISTS' ) ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+			foreach ( $done as $old_id ) {
+				wp_delete_post( $old_id, true );
+			}
 			$posts = get_posts( array(
 				'post_type'      => 'drma_prayer',
 				'post_status'    => array( 'private', 'publish', 'draft' ),
@@ -317,8 +324,9 @@ add_action( 'rest_api_init', function () {
 			if ( ! $p || 'drma_prayer' !== $p->post_type ) {
 				return new WP_Error( 'not_found', 'Prayer request not found.', array( 'status' => 404 ) );
 			}
-			update_post_meta( $p->ID, 'drma_received', current_time( 'mysql' ) );
-			return array( 'ok' => true );
+			// DRMA has saved it in the Care Log: delete it from the website for good, with its details and revisions (no trash).
+			wp_delete_post( $p->ID, true );
+			return array( 'ok' => true, 'deleted' => true );
 		},
 	) );
 	register_rest_route( 'drma/v1', '/news', array(
@@ -398,13 +406,11 @@ add_action( 'admin_init', function () {
 function drma_members_settings_page() {
 	$o = drma_members_opt();
 	wp_enqueue_media();
-	$onesignal = defined( 'ONESIGNAL_PLUGIN_URL' ) || class_exists( 'OneSignal' ) || function_exists( 'onesignal_init' );
 	?>
 	<div class="wrap"><h1>DRMA Members App</h1>
 	<p>Your members app is at <a href="<?php echo esc_url( drma_members_app_url() ); ?>" target="_blank"><?php echo esc_html( drma_members_app_url() ); ?></a>. Members can add it to their home screen, and it is the page the Android app opens.</p>
 	<?php if ( ! drma_members_icon( 512 ) ) : ?><div class="notice notice-warning inline"><p>Choose an app icon below. Phones and the Android app need one.</p></div><?php endif; ?>
 	<?php if ( ! function_exists( 'tribe_get_events' ) ) : ?><div class="notice notice-warning inline"><p>The Events Calendar plugin is not active, so the app's Events tab will be empty.</p></div><?php endif; ?>
-	<?php if ( ! $onesignal ) : ?><div class="notice notice-info inline"><p>For push notifications, install the free <strong>OneSignal – Web Push Notifications</strong> plugin and connect it to a free OneSignal account. The app then offers a "Turn on notifications" button, and DRMA™ can send notifications.</p></div><?php endif; ?>
 	<form method="post" action="options.php"><?php settings_fields( 'drma_members' ); ?>
 	<table class="form-table" role="presentation">
 	<tr><th>App name</th><td><input class="regular-text" name="drma_members[name]" value="<?php echo esc_attr( $o['name'] ); ?>"></td></tr>

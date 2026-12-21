@@ -14,7 +14,7 @@ test('the demonstration vault is fictional, balanced per entity and marked as a 
   assert.equal(store.readSettings().demonstration, true);
   // No government identification numbers anywhere.
   assert.equal(store.readSettings().ein, '');
-  for (const e of books.entities()) { assert.equal(e.ein, ''); assert.match(e.name, /\(DEMO\)/); assert.equal(e.parent, 'none'); }
+  for (const e of books.entities()) { assert.equal(e.ein, ''); assert.doesNotMatch(e.name, /\(DEMO\)/); assert.equal(e.parent, 'none'); }
   const byEntity = {};
   for (const j of books.journal()) for (const l of j.lines) byEntity[l.entity] = Math.round(((byEntity[l.entity] || 0) + l.debit - l.credit) * 100) / 100;
   for (const v of Object.values(byEntity)) assert.equal(v, 0);

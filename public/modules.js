@@ -141,6 +141,8 @@ function giftRow(g = {}) {
     <td><select name="method">${METHODS.map(m => `<option ${m === (g.method || 'Check') ? 'selected' : ''}>${m}</option>`).join('')}</select></td>
     <td style="width:90px"><input name="check_no" value="${esc(g.check_no)}" placeholder="Check #"></td>
     <td style="width:110px"><input name="amount" type="number" step="0.01" value="${g.amount || ''}"></td>
+    <td style="width:150px"><input name="goods" value="${esc(g.goods)}" placeholder="Received: dinner…" title="Goods or services the donor received in return"></td>
+    <td style="width:90px"><input name="goods_value" type="number" step="0.01" min="0" value="${g.goods_value || ''}" placeholder="Value" title="Fair market value of what the donor received"></td>
     <td style="width:70px;text-align:center"><input type="checkbox" name="deductible" style="width:auto" ${g.deductible === false ? '' : 'checked'} title="Tax deductible"></td>
     <td><button class="small" type="button" onclick="this.closest('tr').remove(); batchTotal()">✕</button></td></tr>`;
 }
@@ -152,7 +154,7 @@ async function editBatch(id) {
     <label>Deposited to<select name="deposit_account">${banks.map(a => `<option value="${esc(a.id)}" ${a.id === g.deposit_account ? 'selected' : ''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</select></label>
     ${hasEntities() ? `<label>Received by<select name="entity">${entityOptions(g.entity || WS())}</select></label>` : ''}
     <label>Memo<input name="memo" value="${esc(g.memo)}" placeholder="e.g. Sunday 10/5 services"></label></div>
-    <table class="lines"><thead><tr><th>Donor</th><th>Envelope</th><th>Fund</th><th>Program</th><th>Method</th><th>Check no.</th><th class="n">Amount</th><th>Deductible</th><th></th></tr></thead>
+    <table class="lines"><thead><tr><th>Donor</th><th>Envelope</th><th>Fund</th><th>Program</th><th>Method</th><th>Check no.</th><th class="n">Amount</th><th>Received in return</th><th>Value</th><th>Deductible</th><th></th></tr></thead>
     <tbody id="gifts">${g.gifts.map(giftRow).join('')}</tbody>
     <tfoot><tr class="total"><td colspan="6"><button type="button" class="small" onclick="$('#gifts').insertAdjacentHTML('beforeend', giftRow())">Add gift</button> <span class="muted">Type an envelope number to fill in the donor.</span></td><td class="n" id="gtotal"></td><td colspan="2"></td></tr></tfoot></table>
     <div class="actions"><button class="primary">Save batch</button><button type="button" id="gbpost">Save and post to books</button><button type="button" onclick="closeModal()">Cancel</button></div></form>`);
@@ -184,7 +186,7 @@ async function showBatch(id) {
     ${g.status === 'posted' ? `<button class="danger" onclick="batchAction('${esc(g.id)}','void')">Void</button>` : ''}<button onclick="window.print()">Print deposit report</button></h1>
     <div class="doc"><div class="doc-head"><div><div class="doc-title">Deposit report ${esc(g.id)}</div><div>${esc(entityProfile(g.entity).legal_name)}</div><div class="muted">${esc(g.date)} · ${esc(g.memo)} · Deposited to ${esc(acctName(g.deposit_account))}</div></div>${logoImg(entityProfile(g.entity).logo)}</div>
     <table><tr><th>Donor</th><th>Fund</th><th>Program</th><th>Method</th><th>Check no.</th><th class="n">Amount</th></tr>
-      ${g.gifts.map(x => `<tr><td>${x.donor ? `<a href="#/person/${encodeURIComponent(x.donor)}">${esc(contactName(x.donor))}</a>` : 'Anonymous / loose'}${x.deductible ? '' : ' <span class="muted">(not deductible)</span>'}</td><td>${esc(fundName(x.fund))}</td><td>${esc(programName(x.program))}</td><td>${esc(x.method)}</td><td>${esc(x.check_no)}</td><td class="n">${money(x.amount)}</td></tr>`).join('')}
+      ${g.gifts.map(x => `<tr><td>${x.donor ? `<a href="#/person/${encodeURIComponent(x.donor)}">${esc(contactName(x.donor))}</a>` : 'Anonymous / loose'}${x.deductible ? '' : ' <span class="muted">(not deductible)</span>'}${x.goods_value > 0 ? `<br><small class="muted">Received ${esc(x.goods)}, value ${money(x.goods_value)}</small>${x.amount > 75 && g.status === 'posted' ? ` <button class="small no-print" onclick='quidProQuo(${JSON.stringify(g.id)},${JSON.stringify(g.gifts.indexOf(x))})'>Disclosure</button>` : ''}` : ''}</td><td>${esc(fundName(x.fund))}</td><td>${esc(programName(x.program))}</td><td>${esc(x.method)}</td><td>${esc(x.check_no)}</td><td class="n">${money(x.amount)}</td></tr>`).join('')}
       <tr class="total"><td colspan="5">Total deposit</td><td class="n">${money(g.total)}</td></tr></table>
     <div class="grid" style="margin-top:16px"><table><tr><th>By fund</th><th class="n">Amount</th></tr>${Object.entries(byFund).map(([f, v]) => `<tr><td>${esc(fundName(f))}</td><td class="n">${money(v)}</td></tr>`).join('')}</table>
       <table><tr><th>By method</th><th class="n">Amount</th></tr>${Object.entries(byMethod).map(([m, v]) => `<tr><td>${esc(m)}</td><td class="n">${money(v)}</td></tr>`).join('')}</table></div>
@@ -197,9 +199,19 @@ async function batchAction(id, what) {
   await act(() => post(`/api/giving/${encodeURIComponent(id)}/${what}`), what === 'post' ? 'Posted to the books' : 'Voided'); render();
 }
 
+// Written disclosure for a payment over $75 that is partly a gift and partly for goods or services (IRS quid pro quo rules).
+async function quidProQuo(batchId, i) {
+  const g = (await get('/api/giving')).find(x => x.id === batchId), x = g.gifts[i], p = entityProfile(g.entity);
+  modal(`<div class="doc"><div class="doc-head"><div>${logoImg(p.logo)}<div style="margin-top:8px"><strong>${esc(p.legal_name || p.name)}</strong><br>${esc(p.address)}<br>${esc(p.city_state_zip)}${p.ein ? '<br>EIN ' + esc(p.ein) : ''}</div></div><div class="right"><div class="doc-title">Contribution Receipt</div><div>${esc(g.date)}</div></div></div>
+    <p><strong>${esc(x.donor ? contactName(x.donor) : 'Donor')}</strong></p>
+    <p>Thank you for your payment of ${money(x.amount)} received ${esc(g.date)}.</p>
+    <p>In return you received ${esc(x.goods)}, with an estimated fair market value of ${money(x.goods_value)}. The amount of your contribution that is deductible for federal income tax purposes is limited to the excess of your payment over that value: ${money(Math.max(0, x.amount - x.goods_value))}.</p>
+    <p class="muted no-print">Required for a payment of more than $75 made partly as a contribution and partly for goods or services. <a href="https://www.irs.gov/charities-non-profits/charitable-organizations/charitable-contributions-quid-pro-quo-contributions" target="_blank" rel="noopener">IRS</a></p>
+    <div class="actions no-print"><button class="primary" onclick="window.print()">Print</button><button onclick="closeModal()">Close</button></div></div>`);
+}
 views.statements = async (year, donor) => {
-  const r = await get(`/api/statements?year=${encodeURIComponent(year)}${donor ? '&donor=' + encodeURIComponent(donor) : ''}`);
-  const s = S.settings;
+  const r = await get(`/api/statements?year=${encodeURIComponent(year)}&entity=${encodeURIComponent(WS())}${donor ? '&donor=' + encodeURIComponent(donor) : ''}`);
+  const s = { ...r.profile, logo: r.profile.logo };
   main(`<h1 class="no-print"><a href="#/giving">Giving</a> / ${esc(r.year)} statements (${r.statements.length})<span class="grow"></span><button class="primary" onclick="window.print()">Print or save PDF</button></h1>
     ${r.statements.length ? '' : '<p class="muted">No posted gifts for that year.</p>'}
     ${r.statements.map(st => `<div class="doc" style="margin-bottom:24px;page-break-after:always">
@@ -208,11 +220,11 @@ views.statements = async (year, donor) => {
       <p><strong>${esc(st.donor.name)}</strong>${st.donor.address ? '<br>' + esc(st.donor.address).replace(/\n/g, '<br>') : ''}</p>
       <p>Thank you for your faithful giving. This statement lists the contributions we received from you in ${esc(r.year)}.</p>
       <table><tr><th>Date</th><th>Fund</th><th>Method</th><th class="n">Amount</th></tr>
-        ${st.gifts.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.fund)}${x.deductible ? '' : ' (not deductible)'}</td><td>${esc(x.method)} ${esc(x.check_no)}</td><td class="n">${money(x.amount)}</td></tr>`).join('')}
+        ${st.gifts.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.fund)}${x.deductible ? '' : ' (not deductible)'}${x.goods_value > 0 ? `<br><small>Received in return: ${esc(x.goods)}, estimated value ${money(x.goods_value)}</small>` : ''}</td><td>${esc(x.method)} ${esc(x.check_no)}</td><td class="n">${money(x.amount)}</td></tr>`).join('')}
         ${st.byFund.map(f => `<tr class="sub"><td colspan="3">Total ${esc(f.fund)}</td><td class="n">${money(f.total)}</td></tr>`).join('')}
         <tr class="total"><td colspan="3">Total contributions</td><td class="n">${money(st.total)}</td></tr>
         ${st.deductible !== st.total ? `<tr><td colspan="3">Tax-deductible portion</td><td class="n">${money(st.deductible)}</td></tr>` : ''}</table>
-      <p style="margin-top:20px">${esc(s.statement_text)}</p>
+      <p style="margin-top:20px">${esc(r.wording)}</p>
       <p style="margin-top:30px">______________________<br>Treasurer</p></div>`).join('')}`);
 };
 
@@ -245,6 +257,7 @@ function editProgram(id) {
       <label>Main fund<select name="fund"><option value="">—</option>${fundOptions(p.fund)}</select></label></div>
     <div class="row"><label>Annual budget (spending)<input type="number" step="0.01" name="budget" value="${p.budget || ''}"></label><label>Start<input type="date" name="start" value="${esc(p.start)}"></label><label>End<input type="date" name="end" value="${esc(p.end)}"></label></div>
     <label>Goal<input name="goal" value="${esc(p.goal)}" placeholder="e.g. Raise $250,000 for the new fellowship hall"></label>
+    <label>Waits on (another project that must finish first)<select name="depends"><option value="">—</option>${S.programs.filter(x => x.id !== id).map(x => `<option value="${esc(x.id)}" ${x.id === p.depends ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
     <label>Description<textarea name="description">${esc(p.description)}</textarea></label>
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="prdel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   $('#prf').onsubmit = async e => { e.preventDefault(); S = await act(() => post('/api/programs', { ...form($('#prf')), originalId: id }), 'Saved'); render(); };
@@ -283,7 +296,7 @@ views.officers = async () => {
   const ents = [WS()];
   main(`<h1>${esc(navLabel('officers', 'Officers and Directors'))}<span class="grow"></span><button onclick="showPastOfficers=!showPastOfficers;render()">${showPastOfficers ? 'Current only' : 'Show past terms'}</button><button onclick="window.print()">Print</button><button onclick="location.hash='#/tasks'">Officer Tasks</button><button class="primary" onclick="editOfficer()">Add</button></h1>
     ${ents.map(e => { const r = rows.filter(o => o.entity === e); return `<h2>${esc(entityName(e))} <button class="small no-print" onclick="rosterToKit('${esc(e)}')">Save roster to corporate kit</button></h2>
-      ${r.length ? `<div class="cards people">${r.map(o => `<div class="card profile click ${o.current ? '' : 'void'}" onclick='editOfficer(${JSON.stringify(o.id)})'>
+      ${r.length ? `<div class="cards people">${r.map(o => `<div class="card profile click ${o.current ? '' : 'void'}" onclick="location.hash='#/officer/${encodeURIComponent(o.id)}'">
         <div class="profile-top">${avatar(o.photo_shown, o.display, 56)}<div><div class="name">${esc(o.title)}</div>
           <div>${o.person ? `<a href="#/person/${encodeURIComponent(o.person)}" onclick="event.stopPropagation()">${esc(o.display)}</a>` : esc(o.display)}</div></div></div>
         <div class="muted small">${[o.body, o.member_id_shown].filter(Boolean).map(esc).join(' · ')}</div>
@@ -302,6 +315,14 @@ async function editOfficer(id) {
       <label>Body<select name="body">${chipList('officer_bodies').map(x => `<option ${x === o.body ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
       ${hasEntities() ? `<label>Entity<select name="entity">${entityOptions(o.entity)}</select></label>` : ''}</div>
     <div class="row"><label>Term start<input type="date" name="term_start" value="${esc(o.term_start)}"></label><label>Term end<input type="date" name="term_end" value="${esc(o.term_end)}"></label><label>Elected or appointed by<input name="resolution" value="${esc(o.resolution)}" placeholder="e.g. Annual meeting 2026-01-12, Resolution 2026-03"></label></div>
+    <h2>Profile page</h2>
+    <div class="row"><label>Badge number<input name="badge_no" value="${esc(o.badge_no)}" placeholder="TOL-0013"></label><label>Badge issued<input type="date" name="badge_issued" value="${esc(o.badge_issued)}"></label><label>Badge expires<input type="date" name="badge_expires" value="${esc(o.badge_expires)}"></label></div>
+    <label>Legal office (when the title does not say)<select name="legal_office">${[['', 'Use the title'], ['president', 'President'], ['chair', 'Chair of the board'], ['secretary', 'Secretary'], ['treasurer', 'Treasurer'], ['cfo', 'Chief financial officer'], ['other', 'None of these']].map(([v, l]) => `<option value="${v}" ${(o.legal_office || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <p class="muted" style="margin-top:-6px">For a title such as Presiding Elder or Office of the Overseer, choose the office California law requires that it fills. In a California nonprofit or church, the secretary, treasurer or chief financial officer cannot also be the president or chair (Corporations Code 5213, 9213).</p>
+    <div class="row"><label>Department<input name="department" value="${esc(o.department)}"></label><label>Reports to<input name="reports_to" value="${esc(o.reports_to)}" placeholder="Board of Directors, the President…"></label></div>
+    <label>Profile (a short paragraph shown at the top of the page)<textarea name="summary" rows="3">${esc(o.summary)}</textarea></label>
+    <label>Full biography (opens with Full bio)<textarea name="bio" rows="6">${esc(o.bio)}</textarea></label>
+    <label>Role and duties, one per line<textarea name="duties" rows="5">${esc(o.duties)}</textarea></label>
     <label>Notes<textarea name="notes">${esc(o.notes)}</textarea></label>
     <div class="actions"><button class="primary">Save</button>${id ? `<button type="button" onclick='closeModal();editTask(null, ${JSON.stringify(id)})'>Give a task</button><button type="button" class="danger" id="odel">Delete</button>` : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   bindImageFields($('#of'), () => $('#of [name=name]').value || $('#of [name=person]').selectedOptions[0]?.text || 'officer');
@@ -358,7 +379,9 @@ function editEntity(id) {
     ${imageField('logo', e.logo, 'Corporate logo', 'logo')}
     <div class="row">${f('name', 'Short name')}${f('legal_name', 'Legal name')}<label>Type<select name="kind">${(e.kind && !ENTITY_TYPES.some(([, l]) => l === e.kind) ? [e.kind] : []).concat(ENTITY_TYPES.filter(([t]) => t !== 'ministry').map(([, l]) => l)).map(x => `<option ${x === e.kind ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div>
     <div class="row">${f('ein', 'EIN')}${f('state', 'State of incorporation')}${f('incorporated', 'Date incorporated', 'date')}<label>Parent<select name="parent"><option value="none" ${e.parent === 'none' ? 'selected' : ''}>Independent (no parent)</option>${entityOptions(e.parent || 'main').replace(`value="${esc(id)}"`, `value="${esc(id)}" disabled`)}</select></label></div>
-    <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}${f('registered_agent', 'Registered agent')}</div>
+    <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}${f('registered_agent', 'Registered agent')}<label>Fiscal year ends (month-day)<input name="fiscal_year_end" value="${esc(e.fiscal_year_end || '12-31')}" pattern="(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])" placeholder="12-31"></label></div>
+    <p class="muted" style="margin-top:-6px">A California nonprofit (Type Non-Profit, state CA) gets its state and federal filing reminders on the Compliance Calendar, dated from the incorporation date and the fiscal year end.</p>
+    <label>Giving statement wording (blank: "No goods or services were provided in exchange for these contributions, except as listed above.")<textarea name="statement_text" rows="2">${esc(e.statement_text || '')}</textarea></label>
     <div class="row">${f('contact_name', 'Contact person')}${f('phone', 'Phone')}${f('email', 'Email', 'email')}${f('website', 'Website')}</div>
     <p class="muted" style="margin-top:-6px">The logo prints on this corporation's invoices and reports. Without one, the church logo is used.</p>
     <label>Payment instructions (on its invoices)<textarea name="payment_instructions">${esc(e.payment_instructions || '')}</textarea></label>
@@ -374,7 +397,7 @@ function editEntity(id) {
       $('#ekithelp').textContent = `Kit folders: ${k.folders.join(' · ')}. ${$('#ef [name=folder]').value ? 'They are added to the folder above where missing; nothing there is moved.' : `New folder: 003. ENTITIES/${k.dir ? k.dir + '/' : ''}${nm}.`}`; };
     $('#ekit').onchange = help; $('#ef [name=name]').addEventListener('input', help); $('#ef [name=folder]').addEventListener('input', help); help();
   }
-  $('#ef').onsubmit = async ev => { ev.preventDefault(); const v = form($('#ef')); S = await act(() => post('/api/entities', { ...v, active: !!v.active, kitchen: !!v.kitchen, originalId: id }), 'Saved'); render(); };
+  $('#ef').onsubmit = async ev => { ev.preventDefault(); const v = form($('#ef')); S = await act(() => post('/api/entities', { ...v, active: !!v.active, kitchen: !!v.kitchen, originalId: id }), 'Saved'); if (S.notice) toast(S.notice); render(); };
   if (id) $('#edel').onclick = async () => { if (confirm(`Delete ${e.name}?`)) { S = await act(() => api('DELETE', `/api/entities/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
 }
 
@@ -397,7 +420,7 @@ views.inventory = async (scope) => {
   if (!locs.includes(invLocation)) invLocation = '';
   main(`<h1>${kitchen ? 'Kitchen Inventory' : ent ? `${esc(entityName(ent))} Inventory` : 'Inventory'}<span class="grow"></span><button onclick="window.print()">Print count sheet</button>${kitchen ? '<button onclick="receiveFromFarm()">Receive from farm</button><button onclick="editWaste()">Record waste</button>' : ''}<button class="primary" onclick="editItem()">Add item</button></h1>
     ${kitchen ? '<p class="muted">Live counts for the kitchen. Use Receive from farm when the farm brings produce in: the kitchen goes up and the farm goes down by the same amount. Recording waste lowers the count and posts the loss to the journal.</p>'
-      : ent ? '<p class="muted">Use Transfer on a row to send stock to the kitchen: the farm goes down and the kitchen goes up by the same amount.</p>' : `<p class="muted">The church's own stock. Kitchen inventory is in Corporate Kit / Kitchen / Inventory Management, and each sub-corporation's (such as the farm's) is on its page under Sub-Corporations.</p>${tabs('itabs', [['', 'All'], ...locs.map(l => [l, l])], invLocation)}`}
+      : ent ? '<p class="muted">Use Transfer on a row to send stock to the kitchen: the farm goes down and the kitchen goes up by the same amount.</p>' : `<p class="muted">The church's own stock. Kitchen inventory is in <a href="#/kit">Governance › Corporate Kit</a> › Kitchen › Inventory Management, and each sub-corporation's (such as the farm's) is on its page under <a href="#/entities">Governance › Sub-Corporations</a>.</p>${tabs('itabs', [['', 'All'], ...locs.map(l => [l, l])], invLocation)}`}
     <div class="panel row no-print"><label>Search<input id="iq"></label><label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="ilow" style="width:auto"> Low stock only</label></div><div id="iout"></div>`);
   const draw = () => {
     const q = $('#iq').value.toLowerCase();

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · DRMA™</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f4f2ee; color: #1d2330;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .card { width: min(380px, 92vw); background: #fff; border: 1px solid #e2ddd4; border-radius: 10px; padding: 32px 30px 28px; box-shadow: 0 6px 24px rgba(20,24,35,.06); }
+  .mark { font: 600 13px/1 system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #8a6d3b; }
+  h1 { font: 600 22px/1.25 Georgia, "Times New Roman", serif; margin: 10px 0 4px; }
+  p.sub { margin: 0 0 22px; color: #5b6170; font-size: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid #cfc8bb; border-radius: 6px; font: inherit; }
+  input:focus, select:focus { outline: 2px solid #1d2330; outline-offset: 1px; border-color: #1d2330; }
+  button { margin-top: 22px; width: 100%; padding: 11px; border: 0; border-radius: 6px; background: #1d2330; color: #fff; font: 600 15px/1 system-ui, sans-serif; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  .err { margin-top: 14px; color: #a12b2b; font-size: 14px; min-height: 1.2em; }
+  .hint { margin-top: 14px; font-size: 12.5px; color: #6b7080; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="mark">DRMA™</div>
+  <h1 id="title">Sign in</h1>
+  <p class="sub" id="sub">Loading…</p>
+  <form id="form" class="hidden" autocomplete="on">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <div id="confirm-row" class="hidden">
+      <label for="confirm">Type it again</label>
+      <input id="confirm" type="password" autocomplete="new-password">
+    </div>
+    <div id="ws-row" class="hidden">
+      <label for="ws">Corporation</label>
+      <select id="ws"></select>
+    </div>
+    <button id="go" type="submit">Sign in</button>
+    <div class="err" id="err" role="alert"></div>
+    <div class="hint hidden" id="hint">At least 10 characters. DRMA keeps only a scrambled (hashed) copy, in the secrets file in your home folder. There is no reset by email: if it is lost, delete the line <code>password_hash</code> from that file to set a new one.</div>
+  </form>
+</main>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const st = await fetch('/api/auth/status').then(r => r.json());
+  if (st.signed_in) return location.replace('/');
+  const setup = st.setup;
+  $('sub').textContent = setup ? `Create the owner's sign-in for ${st.name || 'this DRMA'}.` : (st.name || 'Sign in with your email and password.');
+  if (setup) { $('title').textContent = 'Create your password'; $('confirm-row').classList.remove('hidden'); $('hint').classList.remove('hidden'); $('go').textContent = 'Create password'; $('password').autocomplete = 'new-password'; }
+  $('form').classList.remove('hidden');
+  $('email').focus();
+  // After the email and password, an account that may open more than one corporation chooses one here.
+  let choosing = false;
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('err').textContent = ''; $('go').disabled = true;
+    try {
+      const body = setup ? { email: $('email').value, password: $('password').value, confirm: $('confirm').value }
+        : { email: $('email').value, password: $('password').value, ...(choosing ? { ws: $('ws').value } : {}) };
+      const r = await fetch(setup ? '/api/auth/setup' : '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
+      if (d.choose) {
+        choosing = true;
+        $('ws').innerHTML = d.choose.map(c => `<option value="${c.id.replace(/"/g, '&quot;')}">${c.name.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[x])}</option>`).join('');
+        $('ws-row').classList.remove('hidden'); $('go').textContent = 'Open'; $('go').disabled = false; $('ws').focus();
+        return;
+      }
+      try { localStorage.setItem('drma.workspace', d.ws || 'main'); } catch {}
+      location.replace('/');
+    } catch (err) { $('err').textContent = err.message; $('go').disabled = false; if (!choosing) $('password').select(); }
+  });
+})();
+</script>
+</body>
+</html>

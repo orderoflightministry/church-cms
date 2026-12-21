@@ -65,8 +65,11 @@ function editTrademark(id) {
   if ($('#tmdel')) $('#tmdel').onclick = async () => { if (confirm(`Delete ${x.mark}?`)) { await act(() => api('DELETE', `/api/marks/trademarks/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
 }
 // ---------- tokens ----------
-const TOKEN_TABS = [['awards', 'Awards'], ['index', 'Token Index']];
-views.tokens = async (tab = 'awards') => {
+// The Token Index tab is for the owner and trustees only; the server sends no index to anyone else.
+views.tokens = async (tab = 'awards', who = '') => {
+  if (tab === 'person') return tokensPerson(who);
+  const TOKEN_TABS = ['owner', 'trustee'].includes(ME().role) ? [['awards', 'Awards'], ['index', 'Token Index']] : [['awards', 'Awards']];
+  if (!TOKEN_TABS.some(([k]) => k === tab)) tab = 'awards';
   const d = await get('/api/tokens');
   const tabs = `<div class="tabs">${TOKEN_TABS.map(([k, l]) => `<a href="#/tokens/${k}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>`;
   const head = `<h1>Tokens<span class="grow"></span><button onclick="window.print()">Print</button></h1>${tabs}`;
@@ -74,7 +77,9 @@ views.tokens = async (tab = 'awards') => {
     ${d.byCode.map(c => `<tr><td>${esc(c.code)}</td><td>${esc(c.activity)}</td><td class="num">${c.tokens}</td><td class="num">${c.limit || ''}</td><td class="num">${c.count}</td><td class="num">${c.total}</td></tr>`).join('')}</table>
     <h2>Steps on the Compliance Item</h2>
     <table><tr><th>Step</th><th>Frequency</th><th>Code</th></tr>${d.steps.map(x => `<tr><td>${esc(x.step)}</td><td>${esc(x.frequency)}</td><td>${esc(x.code)}</td></tr>`).join('')}</table>`);
-  main(`${head}<div class="cards">${d.people.map(p => `<div class="card"><div class="muted">${esc(p.who)}</div><div style="font-size:24px;font-weight:600">${p.total} DRMA</div><div class="muted">${p.count} awards</div></div>`).join('') || '<p class="muted">No tokens awarded yet.</p>'}</div>
+  // Someone who is not the owner or a trustee sees only their own tokens, so their page opens straight away.
+  if (!['owner', 'trustee'].includes(ME().role)) return tokensPerson(d.people[0]?.who || '', d);
+  main(`${head}<div class="cards">${d.people.map(p => `<div class="card click" onclick='location.hash="#/tokens/person/"+encodeURIComponent(${JSON.stringify(p.who)})'><div class="muted">${esc(p.who)}</div><div style="font-size:24px;font-weight:600">${p.total} DRMA</div><div class="muted">${p.count} awards</div></div>`).join('') || '<p class="muted">No tokens awarded yet.</p>'}</div>
     ${d.awards.length ? `<table><tr><th>When</th><th>Who</th><th>Code</th><th>Activity</th><th>Record</th><th class="num">Tokens</th></tr>${d.awards.map(a => `<tr><td>${esc(a.when)}</td><td>${esc(a.who)}</td><td>${esc(a.code)}</td><td>${esc(a.activity)}</td><td>${esc(a.record)}</td><td class="num">${a.tokens}</td></tr>`).join('')}</table>` : '<p class="muted">No awards yet.</p>'}`);
 };
 
@@ -84,10 +89,10 @@ views.shares = async () => {
   SH = await get(`/api/shares?entity=${encodeURIComponent(WS())}`);
   const rows = SH.entries.filter(mine).slice().reverse();
   main(`<h1>Share Ledger<span class="grow"></span><button onclick="shareEntry('transfer')">Record transfer</button><button class="primary" onclick="shareEntry('issue')">Issue shares or units</button></h1>
-    <h2>Holders</h2>
+    <h2>Holders now</h2>
     ${SH.holdings.length ? `<table><tr><th>Holder</th><th>Class</th><th class="num">Shares or units</th></tr>${SH.holdings.map(h => `<tr><td>${esc(h.holder)}</td><td>${esc(h.class)}</td><td class="num">${h.units}</td></tr>`).join('')}</table>` : '<p class="muted">No shares or units issued.</p>'}
     <h2>Ledger</h2>
-    ${rows.length ? `<table><tr><th>Date</th><th>Entry</th><th>Holder</th><th>From</th><th>Class</th><th class="num">Shares or units</th><th>Certificate no.</th><th class="num">Consideration</th><th></th></tr>
+    ${rows.length ? `<table><tr><th>Date</th><th>Entry</th><th>To</th><th>From</th><th>Class</th><th class="num">Shares or units</th><th>Certificate no.</th><th class="num">Consideration</th><th></th></tr>
     ${rows.map(x => `<tr><td>${esc(x.date)}</td><td>${x.kind === 'issue' ? 'Issue' : 'Transfer'}</td><td>${esc(x.holder)}</td><td>${esc(x.from)}</td><td>${esc(x.class)}</td><td class="num">${x.units}</td><td>${esc(x.certificate)}</td><td class="num">${x.consideration ? money(x.consideration) : ''}</td>
       <td><button class="small" onclick='deleteShare(${JSON.stringify(x.id)})'>Delete</button></td></tr>`).join('')}</table>` : ''}`);
 };
@@ -108,17 +113,29 @@ views.assets = async () => {
   FA = await get('/api/fixed-assets');
   const rows = FA.filter(mine);
   main(`<h1>Fixed Assets<span class="grow"></span><button class="primary" onclick="editAsset()">Add asset</button></h1>
-    ${rows.length ? `<table><tr><th>Asset</th><th>Placed in service</th><th class="num">Cost</th><th class="num">Useful life (years)</th><th class="num">Yearly depreciation</th><th>Account</th></tr>
-    ${rows.map(x => `<tr><td class="click" onclick='editAsset(${JSON.stringify(x.id)})'>${esc(x.name)}</td><td>${esc(x.in_service)}</td><td class="num">${money(x.cost)}</td><td class="num">${x.life_years}</td><td class="num">${money(x.yearly)}</td><td>${x.account ? esc(acctName(x.account)) : ''}</td></tr>`).join('')}</table>` : '<p class="muted">No assets recorded.</p>'}`);
+    ${rows.length ? `<table><tr><th>Asset</th><th>Placed in service</th><th class="num">Cost</th><th class="num">Useful life (years)</th><th class="num">Yearly depreciation</th><th>Account</th><th>Journal entry</th></tr>
+    ${rows.map(x => `<tr><td class="click" onclick='editAsset(${JSON.stringify(x.id)})'>${esc(x.name)}</td><td>${esc(x.in_service)}</td><td class="num">${money(x.cost)}</td><td class="num">${x.life_years}</td><td class="num">${money(x.yearly)}</td><td>${x.account ? esc(acctName(x.account)) : ''}</td><td>${x.journal ? `<a href="#" onclick='event.preventDefault();viewEntry(${JSON.stringify(x.journal)})'>${esc(x.journal)}</a>` : ''}</td></tr>`).join('')}</table>` : '<p class="muted">No assets recorded.</p>'}`);
 };
 function editAsset(id) {
   const x = id ? FA.find(a => a.id === id) : {};
   modal(`<h1>${id ? esc(x.name) : 'Add asset'}</h1><form id="faf">${mkEntity(x.entity)}
     <div class="row"><label>Asset<input name="name" value="${esc(x.name)}" required></label><label>Serial no.<input name="serial" value="${esc(x.serial)}"></label><label>Location<input name="location" value="${esc(x.location)}"></label></div>
     <div class="row"><label>Cost<input type="number" step="0.01" name="cost" value="${esc(x.cost)}" required></label><label>Placed in service<input type="date" name="in_service" value="${esc(x.in_service)}" required></label><label>Useful life (years)<input type="number" step="any" name="life_years" value="${esc(x.life_years)}" required></label><label>Salvage value<input type="number" step="0.01" name="salvage" value="${esc(x.salvage)}"></label></div>
-    <label>Asset account<select name="account"><option value="">—</option>${accountOptions(x.account || '', ['asset'])}</select></label>
+    <div class="row"><label>Asset account<select name="account">${accountOptions(x.account || '1510', ['asset'])}</select></label>
+    <label>Paid from<select name="paid_from">${accountOptions(x.paid_from || (S.accounts.find(a => a.role === 'bank' && a.active !== false) || {}).id || '', ['asset', 'liability'])}</select></label></div>
     <label>Notes<textarea name="notes">${esc(x.notes)}</textarea></label>
     <div class="actions"><button class="primary">Save</button>${id ? '<button type="button" class="danger" id="fadel">Delete</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   $('#faf').onsubmit = e => { e.preventDefault(); mkSave('/api/fixed-assets', { ...form($('#faf')), originalId: id }, 'Saved'); };
   if ($('#fadel')) $('#fadel').onclick = async () => { if (confirm(`Delete ${x.name}?`)) { await act(() => api('DELETE', `/api/fixed-assets/${encodeURIComponent(id)}`), 'Deleted'); render(); } };
+}
+
+// One person's tokens: their total and every award made to them.
+async function tokensPerson(who, data) {
+  const d = data || await get('/api/tokens');
+  const mine = (d.awards || []).filter(a => a.who === who);
+  const total = mine.reduce((t, a) => t + a.tokens, 0);
+  const back = ['owner', 'trustee'].includes(ME().role) ? '<a href="#/tokens">All people</a>' : '';
+  main(`<h1>${esc(who || 'My tokens')}<span class="grow"></span><button onclick="window.print()">Print</button></h1>${back}
+    <div class="cards"><div class="card"><div style="font-size:24px;font-weight:600">${total} DRMA</div><div class="muted">${mine.length} awards</div></div></div>
+    ${mine.length ? `<table><tr><th>When</th><th>Code</th><th>Activity</th><th>Record</th><th class="num">Tokens</th></tr>${mine.map(a => `<tr><td>${esc(a.when)}</td><td>${esc(a.code)}</td><td>${esc(a.activity)}</td><td>${esc(a.record)}</td><td class="num">${a.tokens}</td></tr>`).join('')}</table>` : '<p class="muted">No awards yet.</p>'}`);
 }

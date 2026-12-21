@@ -5,7 +5,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <!-- Form 1120 - Corporate -->
           <div onclick="selectFilingType('1120')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="1120">
-            <div class="text-4xl mb-3">🏢</div>
+            <div class="text-4xl mb-3"></div>
             <h3 class="text-lg font-bold text-blue-400">Form 1120</h3>
             <p class="text-sm text-gray-400 mt-2">Consolidated Corporate Tax Return</p>
             <div class="mt-3">
@@ -15,7 +15,7 @@
 
           <!-- Form 990 - Nonprofit -->
           <div onclick="selectFilingType('990')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="990">
-            <div class="text-4xl mb-3">🤝</div>
+            <div class="text-4xl mb-3"></div>
             <h3 class="text-lg font-bold text-purple-400">Form 990/990-EZ</h3>
             <p class="text-sm text-gray-400 mt-2">Nonprofit Organization Return</p>
             <div class="mt-3">
@@ -25,7 +25,7 @@
 
           <!-- Form 1041 - Trust/Estate -->
           <div onclick="selectFilingType('1041')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="1041">
-            <div class="text-4xl mb-3">🏛️</div>
+            <div class="text-4xl mb-3"></div>
             <h3 class="text-lg font-bold text-amber-400">Form 1041</h3>
             <p class="text-sm text-gray-400 mt-2">Trust & Estate Income Tax Return</p>
             <div class="mt-3">
@@ -35,7 +35,7 @@
 
           <!-- Form 1041-ES - Estimated Tax -->
           <div onclick="selectFilingType('1041-ES')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="1041-ES">
-            <div class="text-4xl mb-3">📅</div>
+            <div class="text-4xl mb-3"></div>
             <h3 class="text-lg font-bold text-cyan-400">Form 1041-ES</h3>
             <p class="text-sm text-gray-400 mt-2">Estimated Tax for Trusts</p>
             <div class="mt-3">
@@ -45,7 +45,7 @@
 
           <!-- Form 1040 - Individual -->
           <div onclick="selectFilingType('1040')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="1040">
-            <div class="text-4xl mb-3">👤</div>
+            <div class="text-4xl mb-3"></div>
             <h3 class="text-lg font-bold text-green-400">Form 1040</h3>
             <p class="text-sm text-gray-400 mt-2">U.S. Individual Income Tax Return</p>
             <div class="mt-3">
@@ -55,7 +55,7 @@
 
           <!-- Form 1040-ES - Individual Estimated -->
           <div onclick="selectFilingType('1040-ES')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="1040-ES">
-            <div class="text-4xl mb-3">📆</div>
+            <div class="text-4xl mb-3"></div>
             <h3 class="text-lg font-bold text-teal-400">Form 1040-ES</h3>
             <p class="text-sm text-gray-400 mt-2">Estimated Tax for Individuals</p>
             <div class="mt-3">
@@ -65,7 +65,7 @@
 
           <!-- Schedule C - Sole Proprietorship -->
           <div onclick="selectFilingType('SchC')" class="filing-card glass-card p-6 rounded-xl border-2 border-transparent" data-filing="SchC">
-            <div class="text-4xl mb-3">💼</div>
+            <div class="text-4xl mb-3"></div>
             <h3 class="text-lg font-bold text-orange-400">Schedule C</h3>
             <p class="text-sm text-gray-400 mt-2">Profit or Loss From Business</p>
             <div class="mt-3">
@@ -79,20 +79,20 @@
       <div id="form1120" class="filing-form glass-card p-6 rounded-xl hidden">
         <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
           <h2 class="text-2xl font-bold flex items-center gap-3">
-            <span class="text-4xl">🏢</span>
+            <span class="text-4xl"></span>
             Form 1120 - Consolidated Corporate Tax Return
           </h2>
           <p class="text-sm text-gray-400 mt-2">U.S. Corporation Income Tax Return</p>
         </div>
       <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
-        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+        <span style="color:#10b981;font-weight:700;">IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
       </div>
 
 
         <form id="form1120Form" class="space-y-6">
           <!-- Entity Information -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-blue-400 mb-4">📋 Corporate Information</h3>
+            <h3 class="text-lg font-semibold text-blue-400 mb-4">Corporate Information</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Corporation Name</label>
@@ -130,7 +130,7 @@
 
           <!-- Consolidated Group -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-blue-400 mb-4">🔗 Consolidated Group Members</h3>
+            <h3 class="text-lg font-semibold text-blue-400 mb-4">Consolidated Group Members</h3>
             <div id="subsidiaryList" class="space-y-3">
               <div class="subsidiary-entry grid grid-cols-1 md:grid-cols-4 gap-3 p-3 bg-gray-700/50 rounded-lg">
                 <input type="text" placeholder="Subsidiary Name" class="border border-gray-600 p-2 rounded-lg bg-gray-700 text-white" />
@@ -146,7 +146,7 @@
 
           <!-- Income Section -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-green-400 mb-4">💰 Income</h3>
+            <h3 class="text-lg font-semibold text-green-400 mb-4">Income</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">1a. Gross Receipts/Sales</label>
@@ -185,7 +185,7 @@
 
           <!-- Deductions Section -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-red-400 mb-4">📉 Deductions</h3>
+            <h3 class="text-lg font-semibold text-red-400 mb-4">Deductions</h3>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">12. Compensation of Officers</label>
@@ -228,7 +228,7 @@
 
           <!-- Tax & Payments -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-amber-400 mb-4">🧮 Tax & Payments</h3>
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">Tax & Payments</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">31. Total Tax</label>
@@ -243,13 +243,13 @@
 
           <div class="flex flex-wrap gap-3">
             <button type="button" onclick="calculate1120()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
-              🧮 Calculate Tax
+              Calculate Tax
             </button>
             <button type="button" onclick="saveFiling('1120')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
-              💾 Save Filing
+              Save Filing
             </button>
             <button type="button" onclick="exportFiling('1120')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
-              📄 Export Data
+              Export Data
             </button>
           </div>
         </form>
@@ -259,20 +259,20 @@
       <div id="form990" class="filing-form glass-card p-6 rounded-xl hidden">
         <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
           <h2 class="text-2xl font-bold flex items-center gap-3">
-            <span class="text-4xl">🤝</span>
+            <span class="text-4xl"></span>
             Form 990 - Nonprofit Organization Return
           </h2>
           <p class="text-sm text-gray-400 mt-2">Return of Organization Exempt From Income Tax</p>
         </div>
       <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
-        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+        <span style="color:#10b981;font-weight:700;">IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
       </div>
 
 
         <form id="form990Form" class="space-y-6">
           <!-- Organization Info -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-purple-400 mb-4">📋 Organization Information</h3>
+            <h3 class="text-lg font-semibold text-purple-400 mb-4">Organization Information</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Organization Name</label>
@@ -328,7 +328,7 @@
 
           <!-- Part I: Revenue -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-green-400 mb-4">💰 Part I: Revenue</h3>
+            <h3 class="text-lg font-semibold text-green-400 mb-4">Part I: Revenue</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">1. Contributions & Grants</label>
@@ -373,7 +373,7 @@
 
           <!-- Part II: Expenses -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-red-400 mb-4">📉 Part II: Expenses</h3>
+            <h3 class="text-lg font-semibold text-red-400 mb-4">Part II: Expenses</h3>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">13. Grants & Similar Amounts</label>
@@ -422,7 +422,7 @@
 
           <!-- Part III: Net Assets -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-amber-400 mb-4">📊 Part III: Net Assets</h3>
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">Part III: Net Assets</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Beginning of Year Net Assets</label>
@@ -437,13 +437,13 @@
 
           <div class="flex flex-wrap gap-3">
             <button type="button" onclick="calculate990()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
-              🧮 Calculate Totals
+              Calculate Totals
             </button>
             <button type="button" onclick="saveFiling('990')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
-              💾 Save Filing
+              Save Filing
             </button>
             <button type="button" onclick="exportFiling('990')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
-              📄 Export Data
+              Export Data
             </button>
           </div>
         </form>
@@ -453,20 +453,20 @@
       <div id="form1041" class="filing-form glass-card p-6 rounded-xl hidden">
         <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
           <h2 class="text-2xl font-bold flex items-center gap-3">
-            <span class="text-4xl">🏛️</span>
+            <span class="text-4xl"></span>
             Form 1041 - Trust & Estate Income Tax Return
           </h2>
           <p class="text-sm text-gray-400 mt-2">U.S. Income Tax Return for Estates and Trusts</p>
         </div>
       <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
-        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+        <span style="color:#10b981;font-weight:700;">IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
       </div>
 
 
         <form id="form1041Form" class="space-y-6">
           <!-- Entity Information -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-amber-400 mb-4">📋 Trust/Estate Information</h3>
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">Trust/Estate Information</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Name of Estate or Trust</label>
@@ -532,7 +532,7 @@
 
           <!-- Income Section -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-green-400 mb-4">💰 Income</h3>
+            <h3 class="text-lg font-semibold text-green-400 mb-4">Income</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">1. Interest Income</label>
@@ -577,7 +577,7 @@
 
           <!-- Deductions Section -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-red-400 mb-4">📉 Deductions</h3>
+            <h3 class="text-lg font-semibold text-red-400 mb-4">Deductions</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">10. Interest Expense</label>
@@ -608,7 +608,7 @@
 
           <!-- Distributions to Beneficiaries -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-purple-400 mb-4">👥 Distributions to Beneficiaries</h3>
+            <h3 class="text-lg font-semibold text-purple-400 mb-4">Distributions to Beneficiaries</h3>
             <div id="beneficiaryList" class="space-y-3">
               <div class="beneficiary-entry grid grid-cols-1 md:grid-cols-4 gap-3 p-3 bg-gray-700/50 rounded-lg">
                 <input type="text" placeholder="Beneficiary Name" class="border border-gray-600 p-2 rounded-lg bg-gray-700 text-white" />
@@ -630,7 +630,7 @@
 
           <!-- Tax Computation -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-amber-400 mb-4">🧮 Tax Computation</h3>
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">Tax Computation</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Taxable Income (Line 22)</label>
@@ -653,13 +653,13 @@
 
           <div class="flex flex-wrap gap-3">
             <button type="button" onclick="calculate1041()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
-              🧮 Calculate Tax
+              Calculate Tax
             </button>
             <button type="button" onclick="saveFiling('1041')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
-              💾 Save Filing
+              Save Filing
             </button>
             <button type="button" onclick="exportFiling('1041')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
-              📄 Export Data
+              Export Data
             </button>
           </div>
         </form>
@@ -669,20 +669,20 @@
       <div id="form1041ES" class="filing-form glass-card p-6 rounded-xl hidden">
         <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
           <h2 class="text-2xl font-bold flex items-center gap-3">
-            <span class="text-4xl">📅</span>
+            <span class="text-4xl"></span>
             Form 1041-ES - Estimated Tax for Trusts
           </h2>
           <p class="text-sm text-gray-400 mt-2">Estimated Income Tax for Estates and Trusts</p>
         </div>
       <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
-        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+        <span style="color:#10b981;font-weight:700;">IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
       </div>
 
 
         <form id="form1041ESForm" class="space-y-6">
           <!-- Entity Information -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-cyan-400 mb-4">📋 Trust/Estate Information</h3>
+            <h3 class="text-lg font-semibold text-cyan-400 mb-4">Trust/Estate Information</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Name of Estate or Trust</label>
@@ -709,7 +709,7 @@
 
           <!-- Estimated Tax Worksheet -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-green-400 mb-4">📊 Estimated Tax Worksheet</h3>
+            <h3 class="text-lg font-semibold text-green-400 mb-4">Estimated Tax Worksheet</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">1. Expected Adjusted Gross Income</label>
@@ -744,7 +744,7 @@
 
           <!-- Quarterly Payments -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-amber-400 mb-4">📅 Quarterly Payment Schedule</h3>
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">Quarterly Payment Schedule</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div class="p-4 bg-gray-700/50 rounded-lg text-center">
                 <div class="text-sm text-gray-400 mb-2">Q1 - Apr 15</div>
@@ -789,13 +789,13 @@
 
           <div class="flex flex-wrap gap-3">
             <button type="button" onclick="calculate1041ES()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
-              🧮 Calculate Payments
+              Calculate Payments
             </button>
             <button type="button" onclick="saveFiling('1041-ES')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
-              💾 Save Filing
+              Save Filing
             </button>
             <button type="button" onclick="exportFiling('1041-ES')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
-              📄 Export Data
+              Export Data
             </button>
           </div>
         </form>
@@ -805,20 +805,20 @@
       <div id="form1040" class="filing-form glass-card p-6 rounded-xl hidden">
         <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
           <h2 class="text-2xl font-bold flex items-center gap-3">
-            <span class="text-4xl">👤</span>
+            <span class="text-4xl"></span>
             Form 1040 - U.S. Individual Income Tax Return
           </h2>
           <p class="text-sm text-gray-400 mt-2">Individual Income Tax Return for Tax Year</p>
         </div>
       <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
-        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+        <span style="color:#10b981;font-weight:700;">IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
       </div>
 
 
         <form id="form1040Form" class="space-y-6">
           <!-- Personal Information -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-green-400 mb-4">📋 Personal Information</h3>
+            <h3 class="text-lg font-semibold text-green-400 mb-4">Personal Information</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">First Name & Middle Initial</label>
@@ -866,7 +866,7 @@
 
           <!-- Income Section -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-green-400 mb-4">💰 Income</h3>
+            <h3 class="text-lg font-semibold text-green-400 mb-4">Income</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">1a. Total W-2 Wages</label>
@@ -939,7 +939,7 @@
 
           <!-- Adjustments to Income -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-blue-400 mb-4">📉 Adjustments to Income (Schedule 1)</h3>
+            <h3 class="text-lg font-semibold text-blue-400 mb-4">Adjustments to Income (Schedule 1)</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Educator Expenses</label>
@@ -976,7 +976,7 @@
 
           <!-- Deductions -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-purple-400 mb-4">📝 Deductions</h3>
+            <h3 class="text-lg font-semibold text-purple-400 mb-4">Deductions</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Deduction Type</label>
@@ -1016,7 +1016,7 @@
 
           <!-- Tax & Payments -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-amber-400 mb-4">🧮 Tax Computation</h3>
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">Tax Computation</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Taxable Income (Line 15)</label>
@@ -1047,7 +1047,7 @@
 
           <!-- Payments -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-cyan-400 mb-4">💵 Payments</h3>
+            <h3 class="text-lg font-semibold text-cyan-400 mb-4">Payments</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Federal Tax Withheld (W-2s)</label>
@@ -1070,13 +1070,13 @@
 
           <div class="flex flex-wrap gap-3">
             <button type="button" onclick="calculate1040()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
-              🧮 Calculate Tax
+              Calculate Tax
             </button>
             <button type="button" onclick="saveFiling('1040')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
-              💾 Save Filing
+              Save Filing
             </button>
             <button type="button" onclick="exportFiling('1040')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
-              📄 Export Data
+              Export Data
             </button>
           </div>
         </form>
@@ -1086,20 +1086,20 @@
       <div id="form1040ES" class="filing-form glass-card p-6 rounded-xl hidden">
         <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
           <h2 class="text-2xl font-bold flex items-center gap-3">
-            <span class="text-4xl">📆</span>
+            <span class="text-4xl"></span>
             Form 1040-ES - Estimated Tax for Individuals
           </h2>
           <p class="text-sm text-gray-400 mt-2">Estimated Income Tax for Individuals</p>
         </div>
       <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
-        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+        <span style="color:#10b981;font-weight:700;">IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
       </div>
 
 
         <form id="form1040ESForm" class="space-y-6">
           <!-- Personal Information -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-teal-400 mb-4">📋 Taxpayer Information</h3>
+            <h3 class="text-lg font-semibold text-teal-400 mb-4">Taxpayer Information</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Name</label>
@@ -1131,7 +1131,7 @@
 
           <!-- Estimated Tax Worksheet -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-green-400 mb-4">📊 Estimated Tax Worksheet</h3>
+            <h3 class="text-lg font-semibold text-green-400 mb-4">Estimated Tax Worksheet</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">1. Expected AGI</label>
@@ -1175,7 +1175,7 @@
 
           <!-- Quarterly Payments -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-amber-400 mb-4">📅 Quarterly Payment Schedule</h3>
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">Quarterly Payment Schedule</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div class="p-4 bg-gray-700/50 rounded-lg text-center">
                 <div class="text-sm text-gray-400 mb-2">Q1 - Apr 15</div>
@@ -1220,13 +1220,13 @@
 
           <div class="flex flex-wrap gap-3">
             <button type="button" onclick="calculate1040ES()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
-              🧮 Calculate Payments
+              Calculate Payments
             </button>
             <button type="button" onclick="saveFiling('1040-ES')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
-              💾 Save Filing
+              Save Filing
             </button>
             <button type="button" onclick="exportFiling('1040-ES')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
-              📄 Export Data
+              Export Data
             </button>
           </div>
         </form>
@@ -1236,20 +1236,20 @@
       <div id="formSchC" class="filing-form glass-card p-6 rounded-xl hidden">
         <div class="filing-header rounded-t-xl p-4 -m-6 mb-6">
           <h2 class="text-2xl font-bold flex items-center gap-3">
-            <span class="text-4xl">💼</span>
+            <span class="text-4xl"></span>
             Schedule C - Profit or Loss From Business
           </h2>
           <p class="text-sm text-gray-400 mt-2">Sole Proprietorship (Form 1040)</p>
         </div>
       <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:#94a3b8;line-height:1.5;">
-        <span style="color:#10b981;font-weight:700;">📋 IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
+        <span style="color:#10b981;font-weight:700;">IRS FORM REFERENCE:</span> Field labels match the official IRS fillable PDF line numbers. Placeholder text shows what to enter and where to find the data on your tax documents. All totals calculate automatically as you type. <span style="color:#fbbf24;">Calculations use current-year tax tables.</span>
       </div>
 
 
         <form id="formSchCForm" class="space-y-6">
           <!-- Business Information -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-orange-400 mb-4">📋 Business Information</h3>
+            <h3 class="text-lg font-semibold text-orange-400 mb-4">Business Information</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Proprietor Name</label>
@@ -1296,7 +1296,7 @@
 
           <!-- Part I: Income -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-green-400 mb-4">💰 Part I: Income</h3>
+            <h3 class="text-lg font-semibold text-green-400 mb-4">Part I: Income</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">1. Gross Receipts or Sales</label>
@@ -1325,7 +1325,7 @@
 
           <!-- Part II: Expenses -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-red-400 mb-4">📉 Part II: Expenses</h3>
+            <h3 class="text-lg font-semibold text-red-400 mb-4">Part II: Expenses</h3>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">8. Advertising</label>
@@ -1426,7 +1426,7 @@
 
           <!-- Home Office Deduction -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-purple-400 mb-4">🏠 Line 30: Home Office Deduction (Form 8829)</h3>
+            <h3 class="text-lg font-semibold text-purple-400 mb-4">Line 30: Home Office Deduction (Form 8829)</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">Method</label>
@@ -1449,7 +1449,7 @@
 
           <!-- Net Profit/Loss -->
           <div class="border border-gray-600 rounded-lg p-4">
-            <h3 class="text-lg font-semibold text-amber-400 mb-4">📊 Net Profit or Loss</h3>
+            <h3 class="text-lg font-semibold text-amber-400 mb-4">Net Profit or Loss</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1 text-gray-400">30. Home Office Deduction</label>
@@ -1469,13 +1469,13 @@
 
           <div class="flex flex-wrap gap-3">
             <button type="button" onclick="calculateSchC()" class="bg-green-500 hover:bg-green-600 text-black px-6 py-3 rounded-lg font-bold">
-              🧮 Calculate Profit/Loss
+              Calculate Profit/Loss
             </button>
             <button type="button" onclick="saveFiling('SchC')" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
-              💾 Save Filing
+              Save Filing
             </button>
             <button type="button" onclick="exportFiling('SchC')" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold">
-              📄 Export Data
+              Export Data
             </button>
           </div>
         </form>
@@ -1483,7 +1483,7 @@
 
       <!-- Saved Filings List -->
       <div id="savedFilings" class="glass-card p-6 rounded-xl mt-6">
-        <h3 class="text-xl font-bold mb-4">📁 Saved Filings</h3>
+        <h3 class="text-xl font-bold mb-4">Saved Filings</h3>
         <div id="filingsListContainer" class="space-y-3">
           <p class="text-gray-400 text-center py-4">No saved filings yet</p>
         </div>

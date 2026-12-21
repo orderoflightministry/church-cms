@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-labelledby="t">
+  <title id="t">DRMA™</title>
+  <!-- The DRMA mark: the gold crown over navy lettering, for light backgrounds. Same design as the menu wordmark (drma-wordmark.svg). -->
+  <g transform="translate(300 6) scale(0.62) translate(-300 -138)" fill="#a8854a">
+    <path d="M232 222 L246 168 L272 200 L300 150 L328 200 L354 168 L368 222 Z"/>
+    <path d="M228 230 H372" fill="none" stroke="#a8854a" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="246" cy="162" r="6"/><circle cx="300" cy="144" r="7"/><circle cx="354" cy="162" r="6"/>
+  </g>
+  <text x="300" y="240" text-anchor="middle" font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif" font-size="140" letter-spacing="22" fill="#14213d">DRMA</text>
+  <path d="M170 272 H430" fill="none" stroke="#a8854a" stroke-width="2"/>
+</svg>

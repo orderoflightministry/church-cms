@@ -29,8 +29,7 @@ const MSG_VIEWS = {
         ${ev.events.length || pre ? `<optgroup label="Everyone registered for">${ev.events.map(e => `<option value="event|${esc(e.id)}" ${e.id === pre ? 'selected' : ''}>${esc(e.date)} ${esc(e.title)}</option>`).join('')}${pre && !ev.events.some(e => e.id === pre) ? `<option value="event|${esc(pre)}" selected>${esc(pre)}</option>` : ''}</optgroup>` : ''}
         <option value="people">People I choose…</option></select></label>
         <label>Send by<select name="channel" id="mch">${[...CHANNELS, ['app', 'Only the members app'], ['chat', "Only the officers' chat"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label></div>
-      <div class="row"><label class="fit"><span>Also send an app notification</span><input type="checkbox" name="push" ${d.ready.push ? '' : 'disabled title="Set up OneSignal in Set up first"'}></label>
-        <label class="fit"><span>Also post it on the app's news</span><input type="checkbox" name="news" ${d.ready.app ? '' : 'disabled title="Connect the members app in Set up first"'}></label>
+      <div class="row">        <label class="fit"><span>Also post it on the app's news</span><input type="checkbox" name="news" ${d.ready.app ? '' : 'disabled title="Connect the members app in Set up first"'}></label>
         <label class="fit"><span>Also post it in the officers' chat</span><input type="checkbox" name="chat" ${d.ready.chat ? '' : 'disabled title="Set up the officers\' chat in Set up first"'}></label></div>
       <div id="mpick" class="chips" style="display:none;max-height:180px;overflow:auto">${people.map(c => `<label style="display:inline-flex;gap:4px;align-items:center;margin:0 12px 6px 0"><input type="checkbox" name="ids" value="${esc(c.id)}" style="width:auto">${esc(c.name)}</label>`).join('')}</div>
       <label>Subject (for email)<input name="subject" placeholder="This Sunday at ${esc(S.settings.name || 'church')}"></label>
@@ -44,19 +43,19 @@ const MSG_VIEWS = {
       const [group, id] = g.split('|'); return { group, id };
     };
     $('#mg').onchange = () => $('#mpick').style.display = $('#mg').value === 'people' && $('#mch').value !== 'app' ? '' : 'none';
-    $('#mch').onchange = () => { const app = ['app', 'chat'].includes($('#mch').value); $('#mg').closest('label').style.display = app ? 'none' : ''; $('#mg').onchange(); if ($('#mch').value === 'app' && d.ready.push) $('#mf [name=push]').checked = true; };
+    $('#mch').onchange = () => { const app = ['app', 'chat'].includes($('#mch').value); $('#mg').closest('label').style.display = app ? 'none' : ''; $('#mg').onchange(); };
     $('#mbody').oninput = () => { const n = $('#mbody').value.length; $('#mcount').textContent = n ? `${n} characters${n > 160 ? `, sent as ${Math.ceil(n / 153)} texts each` : ''}` : ''; };
     const preview = async () => {
       if ($('#mch').value === 'chat') { $('#mwho').innerHTML = "<p>Posted in the officers' chat only.</p>"; return { total: "the officers' chat", app: true, chat: true }; }
-      if ($('#mch').value === 'app') { $('#mwho').innerHTML = '<p>Everyone who has the members app (as a notification and/or on its news page).</p>'; return { total: 'everyone with the app', app: true }; }
+      if ($('#mch').value === 'app') { $('#mwho').innerHTML = '<p>Everyone who has the members app, on its news page.</p>'; return { total: 'everyone with the app', app: true }; }
       const p = await act(() => post('/api/messages/preview', { to: to() })); $('#mwho').innerHTML = `<p>${p.total} ${p.total === 1 ? 'person' : 'people'}: ${p.text} can get texts, ${p.email} can get email.${p.none.length ? ` <span class="warn">No way to reach: ${esc(p.none.join(', '))}.</span>` : ''}</p>`; return p; };
     $('#mprev').onclick = preview;
     $('#mf').onsubmit = async e => {
       e.preventDefault();
       const v = form($('#mf'));
       const p = await preview();
-      if (!confirm(p.chat ? "Post this in the officers' chat now?" : p.app ? 'Send this to everyone with the members app now?' : `Send this to ${p.total} ${p.total === 1 ? 'person' : 'people'} now${v.push || v.news ? ', and to the members app' : ''}?`)) return;
-      const r = await act(() => post('/api/messages/send', { channel: v.channel, subject: v.subject, body: v.body, to: to(), push: !!v.push, news: !!v.news, chat: !!v.chat }));
+      if (!confirm(p.chat ? "Post this in the officers' chat now?" : p.app ? 'Send this to everyone with the members app now?' : `Send this to ${p.total} ${p.total === 1 ? 'person' : 'people'} now${v.news ? ', and post it on the members app' : ''}?`)) return;
+      const r = await act(() => post('/api/messages/send', { channel: v.channel, subject: v.subject, body: v.body, to: to(), news: !!v.news, chat: !!v.chat }));
       toast(`Reached ${r.reached} of ${r.total}`, r.reached < r.total);
       msgTab = 'sent'; location.hash = '#/messages'; render();
     };
@@ -97,11 +96,10 @@ const MSG_VIEWS = {
       <div class="panel"><h2 style="margin-top:0">Website (WordPress)</h2>
         <p class="muted">Puts events on the site's calendar through The Events Calendar plugin. In WordPress, open Users, your profile, Application Passwords, add one named DRMA, and paste it here.</p>
         <div class="row">${f('wp_url', 'Site address', 'text', 'https://www.ordolux.org')}${f('wp_user', 'WordPress user name')}${secret('wp_app_password', 'Application password', c.wp_app_password_set)}</div></div>
-      <div class="panel"><h2 style="margin-top:0">Members app ${c.ready.app ? '<span class="pill paid">connected</span>' : ''} ${c.ready.push ? '<span class="pill paid">notifications ready</span>' : ''}</h2>
+      <div class="panel"><h2 style="margin-top:0">Members app ${c.ready.app ? '<span class="pill paid">connected</span>' : ''}</h2>
         <p class="muted">The members app is the DRMA Members App plugin on your WordPress site (the site address above). Paste its connection key from WordPress, Settings, DRMA Members App. Prayer requests sent in the app then come into the Care Log, and messages can be posted on the app's news.</p>
         <div class="row">${secret('wp_drma_key', 'DRMA connection key', c.wp_drma_key_set)}<div class="fit"><button type="button" onclick="testApp()">Check the connection</button></div></div>
-        <p class="muted">App notifications go through a free <a href="https://onesignal.com/" target="_blank" rel="noopener">OneSignal</a> account (the same one the OneSignal plugin on your site uses). In OneSignal, open Settings, Keys and IDs.</p>
-        <div class="row">${f('onesignal_app_id', 'OneSignal App ID')}${secret('onesignal_key', 'OneSignal App API key', c.onesignal_key_set)}<div class="fit"><button type="button" onclick="testSend('push')">Test notification</button></div></div></div>
+</div>
       <div class="panel"><h2 style="margin-top:0">Officers' chat ${c.ready.chat ? `<span class="pill paid">${esc(c.chat_app)}</span>` : ''}</h2>
         <p class="muted">Officer tasks and messages can be posted in a channel your officers share. In <strong>Slack</strong> (free plan works): make a channel such as #officers, then go to api.slack.com/apps, Create New App, From scratch, turn on Incoming Webhooks, Add New Webhook to Workspace, pick the channel and copy the webhook URL. <strong>Microsoft Teams</strong>: in the channel, Workflows, "Post to a channel when a webhook request is received". <strong>Discord</strong>: channel settings, Integrations, Webhooks. <strong>Google Chat</strong>: the space's Apps and integrations, Webhooks.</p>
         <div class="row">${secret('chat_webhook', 'Webhook URL', c.chat_webhook_set)}<div class="fit"><button type="button" onclick="testSend('chat')">Test post</button></div></div>
@@ -114,11 +112,11 @@ const MSG_VIEWS = {
 };
 
 async function testSend(channel) {
-  const to = ['push', 'chat'].includes(channel) ? '' : $('#tto').value.trim();
-  if (!['push', 'chat'].includes(channel) && !to) return toast('Enter where to send the test.', true);
+  const to = channel === 'chat' ? '' : $('#tto').value.trim();
+  if (channel !== 'chat' && !to) return toast('Enter where to send the test.', true);
   // Save what was typed first, so the test uses it without a separate click on Save.
   if ($('#cf')) await act(() => post('/api/messaging/config', form($('#cf'))));
-  await act(() => post('/api/messaging/test', { channel, to }), { text: 'Test text sent', email: 'Test email sent', push: 'Test notification sent', chat: 'Test posted in the chat' }[channel]);
+  await act(() => post('/api/messaging/test', { channel, to }), { text: 'Test text sent', email: 'Test email sent', chat: 'Test posted in the chat' }[channel]);
 }
 async function testApp() {
   if ($('#cf')) await act(() => post('/api/messaging/config', form($('#cf'))));

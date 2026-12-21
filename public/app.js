@@ -12,11 +12,62 @@ const ROLE_LABEL = { '': 'None', bank: 'Bank or cash', receivable: 'Accounts rec
 
 async function api(method, url, body) {
   const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (r.status === 401) { location.href = '/login'; throw Object.assign(new Error('Sign in to DRMA.'), { shown: true }); }
   const data = await r.json().catch(() => ({ error: `Request failed (${r.status})` }));
   if (!r.ok) throw new Error(data.error || `Request failed (${r.status})`);
   return data;
 }
 const get = url => api('GET', url);
+// ---------- Exports ----------
+// Nothing is handed to the browser's downloads (Windows may put it in a cloud-synced folder). Every export asks first,
+// then DRMA saves it into its exports folder on this computer and says exactly where.
+async function confirmExport(label) {
+  const info = await get('/api/exports/info');
+  return new Promise(resolve => {
+    window._exportAnswer = ok => { closeModal(); resolve(ok); };
+    modal(`<h1>Save ${esc(label)}?</h1>
+      <p>This file may contain the congregation's personal information. It will be saved on this computer, in:</p>
+      <p><code>${esc(info.folder)}</code></p>
+      ${info.synced ? `<div class="panel bad">That folder is inside <strong>${esc(info.synced)}</strong>, so the file would be uploaded to ${esc(info.synced)}. Set a local exports folder first (Guide 6, Activity 6.67).</div>` : '<p class="muted">That folder is not synced to any cloud service.</p>'}
+      <div class="actions"><button class="primary" onclick="_exportAnswer(true)" ${info.synced ? 'disabled' : ''}>Save it</button><button onclick="_exportAnswer(false)">Cancel</button></div>`);
+  });
+}
+const exportDone = r => toast(`Saved: ${r.path}${r.synced ? `\nWarning: this folder is synced to ${r.synced}.` : ''}`);
+// Exports open the browser's Save As window, so you choose where each file goes. Where the browser has no Save As window,
+// the file is downloaded the ordinary way.
+async function saveBlob(filename, blob) {
+  if (window.showSaveFilePicker) {
+    const ext = (filename.match(/\.[^.]+$/) || [''])[0];
+    let handle = null;
+    // A slow export can outlast the click that asked for it; the browser then refuses the window and the file is downloaded instead.
+    try { handle = await window.showSaveFilePicker({ suggestedName: filename, ...(ext ? { types: [{ description: ext.slice(1).toUpperCase() + ' file', accept: { [blob.type || 'application/octet-stream']: [ext] } }] } : {}) }); }
+    catch (e) { if (e && e.name === 'AbortError') return false; }
+    if (handle) { const w = await handle.createWritable(); await w.write(blob); await w.close(); toast(`Saved: ${handle.name}`); return true; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast(`Downloaded: ${filename}`); return true;
+}
+async function exportTo(url, label) {
+  const r = await act(() => post('/api/exports/save', { url, label, deliver: true }));
+  const bytes = Uint8Array.from(atob(r.data), c => c.charCodeAt(0));
+  await saveBlob(r.name, new Blob([bytes], { type: r.type }));
+}
+async function exportData(filename, content, label) {
+  const blob = content instanceof Blob ? content : new Blob([content]);
+  await saveBlob(filename, blob);
+}
+// Export links and kit "Download" buttons go through the same step.
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+  const h = a.getAttribute('href');
+  if (/^\/export\//.test(h) || (/^\/vault\//.test(h) && /[?&]download\b/.test(h))) {
+    // The button's own words, without a leading Save, Download or Export, name the file: "Save backup" asks "Save backup?".
+    const words = (a.dataset.label || a.textContent || a.title || 'this export').trim().replace(/\s+/g, ' ').replace(/^(save|download|export)\s+/i, '');
+    e.preventDefault(); exportTo(h, words || 'this export');
+  }
+});
+async function signOut() { await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {}); location.href = '/login'; }
 const post = (url, body = {}) => api('POST', url, body);
 
 function toast(msg, err = false) {
@@ -107,37 +158,56 @@ function bindImageFields(root, nameFor) {
 // ---------- layout ----------
 // The workspace: the one organization being worked on (the church or one sub-corporation). The menu, the
 // dashboard and the lists show that organization only, and new records default to it.
-const WS = () => { let w = 'main'; try { w = localStorage.getItem('drma.workspace') || 'main'; } catch {} return w === 'main' || (S.entities || []).some(e => e.id === w) ? w : 'main'; };
+// The corporation open now. Officers and members stay in the one they chose at sign-in; the owner, trustees and elders
+// may move among the ones they may open (S.me.may).
+const ME = () => S.me || { role: 'owner', ws: 'main', can_switch: true, may: [] };
+const WS = () => {
+  const me = ME(); if (!me.can_switch) return me.ws;
+  let w = me.ws || 'main'; try { w = localStorage.getItem('drma.workspace') || w; } catch {}
+  const may = me.may.length ? me.may.map(m => m.id) : ['main', ...(S.entities || []).map(e => e.id)];
+  return may.includes(w) ? w : may[0] || 'main';
+};
 const wsName = () => WS() === 'main' ? S.settings.name : (S.entities.find(e => e.id === WS()) || {}).name;
 const wsLogo = () => WS() === 'main' ? S.settings.logo : (S.entities.find(e => e.id === WS()) || {}).logo;
-function setWorkspace(id) { try { localStorage.setItem('drma.workspace', id); } catch {} location.hash = '#/dashboard'; render(); }
+async function setWorkspace(id) { try { await api('POST', '/api/auth/workspace', { ws: id }); if (S.me) S.me.ws = id; } catch (e) { return toast(e.message, true); } try { localStorage.setItem('drma.workspace', id); } catch {} location.hash = '#/dashboard'; render(); }
 // Screens for the church's own work, left out of a sub-corporation's menu. Messages stays in a business's own menu,
 // because the officers' email and chat accounts that Officer Tasks sends through are set up there.
-const CHURCH_ONLY = new Set(['giving', 'events', 'messages', 'volunteers', 'care', 'entities']);
+const CHURCH_ONLY = new Set(['giving', 'events', 'astrology', 'messages', 'volunteers', 'care', 'entities']);
+// The menu, in the twelve sections of the OrdoApp plan. Settings stays at the bottom.
 const NAV = [
-  ['dashboard', 'Dashboard'],
-  ['sep', 'Money'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['budgets', 'Budgets and Year-End'], ['shares', 'Share Ledger'], ['assets', 'Fixed Assets'], ['reports', 'Reports'],
-  ['sep', 'People and work'], ['people', 'People'], ['membership', 'Membership and Consents'], ['events', 'Events Calendar'], ['messages', 'Messages'], ['programs', 'Ministries and Projects'], ['volunteers', 'Volunteers'], ['care', 'Care Log'], ['inventory', 'Inventory'], ['officers', 'Officers and Directors'], ['tasks', 'Officer Tasks'],
-  ['sep', 'Cases'], ['matters', 'Matters'], ['calendar', 'Calendar'], ['time', 'Time and Billing'], ['trust', 'Client Trust Ledger'], ['citator', 'Citator'],
-  ['sep', 'Organization'], ['enterprise', 'Enterprise Administration'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['marks', 'Marks'], ['compliance', 'Compliance Calendar'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'],
-  ['sep', ''], ['guides', 'Guides'], ['lexicon', 'Lexicon'], ['data', 'Import and Export'], ['audit', 'Audit Log'], ['tokens', 'Tokens'], ['settings', 'Settings'],
+  ['sep', 'Executive'], ['dashboard', 'Dashboard'], ['strategy', 'Strategy'], ['enterprise', 'Enterprise Administration'],
+  ['sep', 'Finance'], ['giving', 'Giving'], ['invoices', 'Invoices'], ['bills', 'Bills'], ['journal', 'Journal'], ['reconcile', 'Bank Reconciliation'], ['receipts', 'Receipts'], ['payroll', 'Payroll'], ['tax', 'Tax Filings'], ['budgets', 'Budgets and Year-End'], ['shares', 'Share Ledger'], ['assets', 'Fixed Assets'], ['accounts', 'Chart of Accounts'], ['funds', 'Funds'], ['reports', 'Reports'],
+  ['sep', 'Projects'], ['programs', 'Ministries and Projects'], ['projectboard', 'Project Board'],
+  ['sep', 'Operations'], ['sops', 'SOPs and Workflows'], ['volunteers', 'Volunteers'], ['care', 'Care Log'],
+  ['sep', 'Personnel'], ['people', 'People'], ['membership', 'Membership and Consents'], ['officers', 'Officers and Directors'], ['orgchart', 'Organizational Chart'], ['tasks', 'Officer Tasks'],
+  ['sep', 'Governance'], ['entities', 'Sub-Corporations'], ['kit', 'Corporate Kit'], ['marks', 'Marks'], ['matters', 'Matters'], ['calendar', 'Case Calendar'], ['time', 'Time and Billing'], ['trust', 'Client Trust Ledger'], ['citator', 'Citator'],
+  ['sep', 'Records'], ['vault', 'Vault Browser'], ['forms', 'Forms'], ['audit', 'Audit Log'], ['data', 'Import and Export'], ['lexicon', 'Lexicon'], ['guides', 'Guides'],
+  ['sep', 'Inventory'], ['inventory', 'Inventory'], ['purchasing', 'Purchase Orders'],
+  ['sep', 'Communications'], ['messages', 'Messages'], ['correspondence', 'Correspondence'],
+  ['sep', 'Calendar'], ['events', 'Events Calendar'], ['astrology', 'Astrological Calendar'], ['compliance', 'Compliance Calendar'],
+  ['sep', 'Intelligence'], ['council', 'Council'], ['meetings', 'Meetings'], ['aitasks', 'Council Tasks'], ['duties', 'Recurring Duties'],
+  ['sep', 'Rewards'], ['tokens', 'Tokens'],
+  ['sep', ''], ['useraccounts', 'Sign-in Accounts'], ['settings', 'Settings'],
 ];
+// Cases (the curia's matters, court calendar, time, client trust and citator) belong to the church, whose ICC is the curia,
+// and to an estate. Other kinds of organization do not show them.
+const CASES = new Set(['matters', 'calendar', 'time', 'trust', 'citator']);
 // The kinds of organization a workspace can be. Each kind has its own sidebar: the screens below plus the shared ones.
 const ENTITY_TYPES = [['ministry', 'Ministry'], ['estate', 'Estate'], ['trust', 'Trust'], ['ccorp', 'C-Corporation'], ['scorp', 'S-Corporation'], ['nonprofit', 'Non-Profit'],
   ['llc', 'LLC'], ['sole', 'Sole Proprietor'], ['pma', 'Private Membership Association'], ['pha', 'Private Health Association'], ['pmina', 'Private Ministerial Association']];
-const SHARED_NAV = ['dashboard', 'invoices', 'bills', 'journal', 'reconcile', 'receipts', 'reports', 'kit', 'compliance', 'accounts', 'guides', 'lexicon', 'data', 'audit', 'tokens', 'settings'];
+const SHARED_NAV = ['useraccounts', 'dashboard', 'invoices', 'bills', 'journal', 'reconcile', 'receipts', 'reports', 'kit', 'vault', 'correspondence', 'orgchart', 'events', 'astrology', 'compliance', 'accounts', 'projectboard', 'strategy', 'sops', 'purchasing', 'council', 'meetings', 'aitasks', 'duties', 'guides', 'lexicon', 'data', 'audit', 'tokens', 'settings'];
 const ASSOCIATION_NAV = ['people', 'membership', 'officers', 'inventory'];
 const SIDEBARS = {
-  estate: ['tax', 'assets', 'officers'],
+  estate: ['tax', 'assets', 'officers', 'matters', 'calendar', 'time', 'trust', 'citator'],
   trust: ['tax', 'assets', 'officers'],
   ccorp: ['tax', 'shares', 'officers', 'payroll'],
   scorp: ['tax', 'shares', 'officers', 'payroll'],
-  nonprofit: ['tax', 'giving', 'funds', 'budgets', 'events', 'volunteers', 'officers', 'payroll'],
+  nonprofit: ['tax', 'giving', 'funds', 'budgets', 'events', 'astrology', 'volunteers', 'officers', 'payroll'],
   llc: ['tax', 'shares', 'officers', 'payroll', 'inventory'],
   sole: ['tax', 'payroll', 'inventory'],
   pma: ASSOCIATION_NAV,
   pha: [...ASSOCIATION_NAV, 'care'],
-  pmina: [...ASSOCIATION_NAV, 'giving', 'funds', 'events', 'care'],
+  pmina: [...ASSOCIATION_NAV, 'giving', 'funds', 'events', 'astrology', 'care'],
 };
 const NAV_LABELS = {
   estate: { officers: 'Executor or Personal Representative' }, trust: { officers: 'Trustees' }, llc: { officers: 'Members and Managers' },
@@ -160,42 +230,63 @@ function wsType(ws = WS()) {
   return { llc: 'llc', corporation: 'ccorp', sole: 'sole', trust: 'trust', nonprofit: 'nonprofit', pha: 'pha', pma: 'pma' }[e.kit_type] || '';
 }
 const navLabel = (k, l) => (NAV_LABELS[wsType()] || {})[k] || l;
-const NAV_ALIAS = { waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events', matter: 'matters', refunds: 'tax' };
+const NAV_ALIAS = { officer: 'officers', agent: 'council', meeting: 'meetings', waste: 'kit', entity: 'entities', item: 'inventory', invoice: 'invoices', bill: 'bills', program: 'programs', person: 'people', contacts: 'people', statements: 'giving', payrun: 'payroll', event: 'events', matter: 'matters', refunds: 'tax' };
 function chrome() {
-  document.documentElement.style.setProperty('--accent', S.settings.accent_color || '#3b5bdb');
+  // The organization's own accent color (Settings), or the house gold. The old default blue counts as no choice.
+  const accent = S.settings.accent_color && S.settings.accent_color.toLowerCase() !== '#3b5bdb' ? S.settings.accent_color : '';
+  if (accent) document.documentElement.style.setProperty('--accent', accent); else document.documentElement.style.removeProperty('--accent');
   const logo = logoImg(wsLogo());
-  $('#brand').innerHTML = `<div><div class="app-name"><img class="wordmark" src="/assets/drma-wordmark.png" alt="DRMA" onerror="this.replaceWith('DRMA')"><sup>™</sup></div><div class="org-name">${esc(wsName() || '')}</div></div>${logo ? `<span class="org-logo">${logo}</span>` : ''}`;
+  $('#brand').innerHTML = `<div><div class="app-name"><img class="wordmark" src="/assets/drma-wordmark.svg" alt="DRMA" onerror="this.replaceWith('DRMA')"><sup>™</sup></div><div class="org-name">${esc(wsName() || '')}</div></div>${logo ? `<span class="org-logo">${logo}</span>` : ''}`;
   const cur = location.hash.slice(2).split(/[/?]/)[0] || 'dashboard';
   // The menu: a workspace picker, then each section as a dropdown that opens on a click and stays as you left it.
   const ws = WS(), church = ws === 'main' && S.settings.org_type !== 'business';
   let open = {}; try { open = JSON.parse(localStorage.getItem('drma.navopen') || '{}'); } catch {}
   const groups = []; let g = { label: '', items: [] }; groups.push(g);
-  const type = wsType(ws), only = type && type !== 'ministry' ? new Set([...SHARED_NAV, ...SIDEBARS[type]]) : null;
-  for (const [k, l] of NAV) { if (k === 'sep') { g = { label: l, items: [] }; groups.push(g); } else if (only ? only.has(k) : k !== 'membership' && (church || !CHURCH_ONLY.has(k) || (k === 'messages' && ws === 'main'))) g.items.push([k, k === 'programs' && !church ? 'Projects' : navLabel(k, l)]); }
+  const type = wsType(ws), role = ME().role;
+  let only = type && type !== 'ministry' ? new Set([...SHARED_NAV, ...SIDEBARS[type]]) : null;
+  // Members: their own page and the shared reading. Everyone but the owner: no Settings, imports or exports.
+  if (role === 'member') only = new Set(['me', 'lexicon', 'guides']);
+  const hidden = role === 'owner' ? new Set() : new Set(['settings', 'useraccounts', 'data', ...(role === 'officer' ? ['audit'] : [])]);
+  if (role === 'member' && !NAV.some(([k]) => k === 'me')) NAV.unshift(['me', 'My Page']);
+  for (const [k, l] of NAV) { if (k === 'sep') { g = { label: l, items: [] }; groups.push(g); } else if (hidden.has(k)) continue; else if (only ? only.has(k) : k !== 'membership' && !(CASES.has(k) && !church) && (church || !CHURCH_ONLY.has(k) || (k === 'messages' && ws === 'main') || (ws !== 'main' && (k === 'events' || k === 'astrology')))) g.items.push([k, k === 'programs' && !church ? 'Projects' : navLabel(k, l)]); }
   const link = ([k, l]) => `<a href="#/${k}" class="${cur === k || NAV_ALIAS[cur] === k ? 'on' : ''}">${l}</a>`;
-  const picker = (S.entities || []).length ? `<label class="ws">Working in<select id="wsel">${[['main', S.settings.name, { business: 'Business', nonprofit: 'Nonprofit' }[S.settings.org_type] || 'Church'], ...S.entities.filter(e => e.active || e.id === ws).map(e => [e.id, e.name, e.kind || ''])].map(([id, n, t]) => `<option value="${esc(id)}" ${id === ws ? 'selected' : ''}>${esc(n)}${t ? ` (${esc(t)})` : ''}</option>`).join('')}</select></label>` : '';
+  const mayIds = ME().may.length ? ME().may.map(m => m.id) : null;
+  const picker = !ME().can_switch ? `<div class="ws">Signed in as ${esc(ME().role_label || 'Owner')}<br><strong>${esc(wsName() || '')}</strong></div>`
+    : (S.entities || []).length ? `<label class="ws">Working in<select id="wsel">${[['main', S.settings.name, { business: 'Business', nonprofit: 'Nonprofit' }[S.settings.org_type] || 'Church'], ...S.entities.filter(e => e.active || e.id === ws).map(e => [e.id, e.name, e.kind || ''])].filter(([id]) => !mayIds || mayIds.includes(id)).map(([id, n, t]) => `<option value="${esc(id)}" ${id === ws ? 'selected' : ''}>${esc(n)}${t ? ` (${esc(t)})` : ''}</option>`).join('')}</select></label>` : '';
   $('#nav').innerHTML = picker + groups.filter(x => x.items.length).map(x => !x.label ? x.items.map(link).join('') : (() => { const here = x.items.some(([k]) => cur === k || NAV_ALIAS[cur] === k); return `<details class="navgrp" data-g="${esc(x.label)}" ${here || open[x.label] ? 'open' : ''}><summary>${esc(x.label)}</summary>${x.items.map(link).join('')}</details>`; })()).join('');
   $('#nav').querySelectorAll('details.navgrp').forEach(d => d.addEventListener('toggle', () => { open[d.dataset.g] = d.open; try { localStorage.setItem('drma.navopen', JSON.stringify(open)); } catch {} }));
   if ($('#wsel')) $('#wsel').onchange = e => setWorkspace(e.target.value);
-  $('#vault-hint').textContent = S.config.layout === 'numbered' ? `Vault: ${S.config.vault} (numbered sections)` : `Vault: ${S.config.vault}/${S.config.appFolder}`;
+  $('#vault-hint').textContent = !S.config.vault ? '' : S.config.layout === 'numbered' ? `Vault: ${S.config.vault} (numbered sections)` : `Vault: ${S.config.vault}/${S.config.appFolder}`;
   document.title = `${S.settings.demonstration ? 'DEMONSTRATION · ' : ''}DRMA™ · ${S.settings.name || ''}`;
   // A demonstration vault holds fictional records only; say so on every screen.
   let bar = $('#demo-bar');
   if (S.settings.demonstration && !bar) { bar = document.createElement('div'); bar.id = 'demo-bar'; document.body.append(bar); }
   if (bar) bar.textContent = S.settings.demonstration ? 'Demonstration vault: every name, number and transaction here is fictional. Nothing here reaches your live books.' : '';
   if (bar) bar.hidden = !S.settings.demonstration;
+
 }
 async function refresh() { S = await get('/api/state'); chrome(); }
 
 const views = {};
 async function render() {
   closeModal();
-  const [name, ...args] = (location.hash.slice(2).split('?')[0] || 'dashboard').split('/').map(decodeURIComponent);
+  let [name, ...args] = (location.hash.slice(2).split('?')[0] || (ME().role === 'member' ? 'me' : 'dashboard')).split('/').map(decodeURIComponent);
+  // A member opens only their own page and the shared reading.
+  if (ME().role === 'member' && !['me', 'lexicon', 'guides'].includes(name)) { name = 'me'; args = []; }
   chrome();
-  const view = views[name] || views.dashboard;
-  try { await view(...args); addGuideButton(views[name] ? name : 'dashboard'); } catch (e) { $('#main').innerHTML = `<div class="panel bad">${esc(e.message)}</div>`; }
+  const view = views[name] || views.dashboard, startedOn = location.hash;
+  try { await view(...args); } catch (e) { if (location.hash === startedOn) $('#main').innerHTML = `<div class="panel bad">${esc(e.message)}</div>`; }
+  // A slow screen that finishes after the user has moved on must not cover the newer one: draw the current screen again.
+  if (location.hash !== startedOn) return render();
+  addGuideButton(views[name] ? name : 'dashboard'); syncBar();
 }
 window.addEventListener('hashchange', render);
+// At the top of every screen while a DRMA folder sits inside OneDrive, Dropbox or another syncing service.
+function syncBar() {
+  const w = S && S.sync_warnings || [];
+  if (!w.length || $('#main #sync-bar')) return;
+  $('#main').insertAdjacentHTML('afterbegin', `<div id="sync-bar" class="no-print"><strong>Cloud sync:</strong> ${w.map(x => `${esc(x.what)} is inside ${esc(x.service)} (<code>${esc(x.path)}</code>)`).join('; ')}. Files there are uploaded to that company. <a href="#/guides/6?activity=6.68">How to move it</a></div>`);
+}
 // A screen can be drawn inside another one (the kitchen tools inside the Corporate Kit) by pointing mainTarget at a container.
 let mainTarget = null;
 const main = html => { (mainTarget || $('#main')).innerHTML = html; };
@@ -208,7 +299,7 @@ const KEEP_TABLE_VIEWS = new Set(['tax', 'refunds', 'reports', 'statements', 'bu
 function cardify(root) {
   if (KEEP_TABLE_VIEWS.has(location.hash.slice(2).split(/[/?]/)[0])) return;
   for (const t of root.querySelectorAll('table:not(.cardlist):not(.keep-table)')) {
-    if (t.closest('.doc, #printable, #taxws, .modal-box, .keep-table, .lines') || t.querySelector('input, select, textarea')) continue;
+    if (t.closest('.doc, #printable, #taxws, .modal-box, .keep-table, .lines, .psec') || t.querySelector('input, select, textarea')) continue;
     const rows = [...t.rows];
     const head = rows[0] && rows[0].querySelector('th') && !rows[0].querySelector('td') ? rows[0] : null;
     if (!head || rows.length < 2) continue;
@@ -233,11 +324,53 @@ function welcome() {
   </form>`);
   $('#wf').onsubmit = async e => { e.preventDefault(); S = await post('/api/setup', Object.fromEntries(new FormData(e.target))); chrome(); location.hash = '#/dashboard'; views.dashboard(); };
 }
+// The approved Executive summary: greeting, four figures, six months of income and expenses, recent activity,
+// the project portfolio, officer task completion and the organizations. The rest of the dashboard follows below it.
+function executiveSummary(d) {
+  const x = d.executive; if (!x) return '';
+  const now = new Date(), h = now.getHours();
+  const hello = h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.';
+  const day = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const income = Number(d.activities.revenue.total || 0), net = Number(d.activities.change || 0);
+  const kept = income ? Math.round(net / income * 1000) / 10 : 0;
+  const top = Math.max(1, ...x.months.flatMap(m => [m.income, m.expenses]));
+  const pct = v => Math.max(0, Math.round(v / top * 100));
+  const mon = m => new Date(m + '-01T00:00:00').toLocaleString(undefined, { month: 'short' });
+  const what = r => `<b>${esc(r.area)}</b> ${esc(r.action)}${r.record ? ` · ${esc(String(r.record).split('→')[0].slice(0, 70))}` : ''}`;
+  const t = x.tasks, done = t.counted ? Math.round(t.done / t.counted * 100) : 0;
+  const ents = [{ id: 'main', name: S.settings.name, kind: '' }, ...x.entities];
+  return `<div class="exec-head"><div><div class="eyebrow">Executive summary</div><h1>${hello}</h1><div class="when">${esc(day)}</div></div>
+    <div class="actions"><a class="btn" href="#/entities">Entities</a><a class="btn" href="#/officers">Officers</a><a class="btn" href="#/reports">Reports</a></div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Ledger income</div><div class="v">${money(income)}</div><div class="d">Posted since ${esc(d.from)}</div></div>
+    <div class="kpi"><div class="l">Net income</div><div class="v">${money(net)}</div><div class="d">${income ? `<span class="${net < 0 ? 'neg' : 'pos'}">${kept}%</span> retained` : 'No income yet'}</div></div>
+    <div class="kpi"><div class="l">Entities</div><div class="v"><a href="#/entities">${ents.length}</a></div><div class="d">Separate books</div></div>
+    <div class="kpi"><div class="l">Officers</div><div class="v"><a href="#/officers">${x.officers}</a></div><div class="d">Serving now</div></div>
+  </div>
+  <div class="exec-grid"><div>
+    <section><h2>Financial performance <a href="#/reports">Reports</a></h2>
+      <div class="bars">${x.months.map(m => `<div class="bar" title="${esc(mon(m.month))}: income ${money(m.income)}, expenses ${money(m.expenses)}"><span class="inc" style="height:${pct(m.income)}%"></span><span class="exp" style="height:${pct(m.expenses)}%"></span></div>`).join('')}</div>
+      <div class="axis">${x.months.map(m => `<div>${esc(mon(m.month))}</div>`).join('')}</div>
+      <div class="legend"><span><i class="inc"></i>Income</span><span><i class="exp"></i>Expenses</span></div></section>
+    <section><h2>Activity <a href="#/audit">Audit Log</a></h2>${x.activity.length ? `<ul class="clean timeline">${x.activity.map(r => `<li><span class="muted">${esc(String(r.when).slice(5, 16))}</span><span>${what(r)}</span></li>`).join('')}</ul>` : '<p class="muted">Nothing recorded yet.</p>'}</section>
+  </div><div>
+    <section><h2>Project portfolio <a href="#/projectboard">Project Board</a></h2><ul class="clean">
+      <li><span>Active projects</span><span class="tag">${x.portfolio.active}</span></li>
+      <li><span>Milestones due in the next 30 days</span><span class="tag">${x.portfolio.upcoming}</span></li>
+      <li><span>At risk (overdue or waiting)</span><span class="tag ${x.portfolio.at_risk ? 'bad' : ''}">${x.portfolio.at_risk}</span></li>
+      <li><span>Completed</span><span class="tag">${x.portfolio.completed}</span></li></ul></section>
+    <section><h2>Task completion <a href="#/tasks">Officer Tasks</a></h2><ul class="clean">
+      <li><span>Done</span><span class="tag">${t.done} of ${t.counted}${t.counted ? ` · ${done}%` : ''}</span></li>
+      <li><span>Open</span><span class="tag">${t.open}</span></li>
+      <li><span>Overdue</span><span class="tag ${t.overdue ? 'bad' : ''}">${t.overdue}</span></li></ul></section>
+    <section><h2>Entities</h2><ul class="clean">${ents.map(e => `<li><a href="${e.id === 'main' ? '#/settings' : '#/entity/' + encodeURIComponent(e.id)}">${esc(e.name)}</a>${e.kind ? `<span class="tag">${esc(e.kind)}</span>` : ''}</li>`).join('')}</ul></section>
+  </div></div>`;
+}
 views.dashboard = async () => {
   const d = await get(`/api/reports/dashboard?entity=${encodeURIComponent(WS())}`);
   const cash = d.cash.reduce((t, a) => t + a.balance, 0);
   if (WS() === 'main' && S.settings.name === 'Your Organization' && !S.settings.org_type) return welcome();
-  main(`<h1>${esc(wsName())}<span class="grow"></span>
+  main(`${executiveSummary(d)}<h1>${esc(wsName())}<span class="grow"></span>
     ${WS() === 'main' && S.settings.org_type !== 'business' ? '<button onclick="editBatch()">Enter giving</button>' : ''}<button onclick="editEntry()">New journal entry</button><button onclick="editDoc('invoice')">New invoice</button><button onclick="editDoc('bill')">New bill</button></h1>
   <div class="grid">
     <div class="panel stat"><div class="label">Cash and bank</div><div class="value">${money(cash)}</div></div>
@@ -645,8 +778,7 @@ function tableData() {
 function reportCSV() {
   const cell = s => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   const csv = tableData().map(t => t.map(r => r.map(cell).join(',')).join('\n')).join('\n\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
-  a.download = `${$('#rtitle').innerText} ${S.today}.csv`; a.click();
+  exportData(`${$('#rtitle').innerText} ${S.today}.csv`, '﻿' + csv, `${$('#rtitle').innerText} (CSV)`);
 }
 async function reportSave() {
   const title = $('#rtitle').innerText;
@@ -722,7 +854,7 @@ views.kit = async (folder) => {
         <span class="muted small">${esc(d.name)}</span>
         ${here && d.folder === here ? '' : `<span class="muted small">${esc(root ? short(d.folder) || root.label : d.folder)}</span>`}
         <span class="meta">${[d.category, d.date, d.tags.join(', ')].filter(Boolean).map(esc).join(' · ')}${d.category || d.date || d.tags.length ? ' · ' : ''}${(d.size / 1024).toFixed(0)} KB</span>
-        <span class="acts"><a class="btn small" href="${vaultUrl(d.path)}?download">Download</a> <button class="small" onclick='kitEdit(${JSON.stringify(d).replace(/'/g, '&#39;')})'>Edit</button> <button class="small danger" onclick='kitDelete(${JSON.stringify(d.path).replace(/'/g, '&#39;')})'>Delete</button></span>
+        <span class="acts"><a class="btn small" href="${vaultUrl(d.path)}?download">Save a copy</a> <button class="small" onclick='kitEdit(${JSON.stringify(d).replace(/'/g, '&#39;')})'>Edit</button> <button class="small danger" onclick='kitDelete(${JSON.stringify(d.path).replace(/'/g, '&#39;')})'>Delete</button></span>
       </div>`).join('')}</div>`
       : `<div class="panel muted">No documents ${here ? 'in this folder' : 'in this kit'} yet. Use Add document to upload files, import a .zip, or create one from a template.</div>`;
   };
@@ -784,11 +916,11 @@ views.data = async () => {
     <div class="panel"><h2 style="margin-top:0">Import from CSV</h2>
       <form id="imp"><div class="row"><label>What<select name="kind" id="ikind"><option value="accounts">Chart of accounts</option><option value="funds">Funds</option><option value="contacts">People (members, donors, vendors)</option><option value="officers">Officers and directors (or Slack's member list)</option><option value="gifts">Gifts (from another church system)</option><option value="programs">Ministries and projects</option><option value="journal">Journal entries</option></select></label>
       <label>File<input type="file" accept=".csv,text/csv" name="file" required></label></div>
-      <div class="actions"><button class="primary">Import</button><button type="button" onclick="sampleCSV()">Download sample file</button></div></form>
+      <div class="actions"><button class="primary">Import</button><button type="button" onclick="sampleCSV()">Save sample file</button></div></form>
       <div id="impout"></div></div>
     <div class="panel"><h2 style="margin-top:0">Full backup</h2>
       <p class="muted">Everything in the app folder of your vault (books, kit, logos, settings) as one .zip.</p>
-      <a class="btn primary" href="/export/backup.zip">Download backup</a>
+      <a class="btn primary" href="/export/backup.zip">Save backup</a>
       <h2>Restore</h2><p class="muted">Files in the backup replace files with the same name. A safety copy of the current data is saved to the Backups folder first.</p>
       <label class="btn">Restore from backup .zip<input type="file" accept=".zip" id="restore" class="hidden"></label></div>
   </div>`);
@@ -807,7 +939,7 @@ views.data = async () => {
 };
 function sampleCSV() {
   const k = $('#ikind').value;
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([SAMPLES[k]], { type: 'text/csv' })); a.download = `sample-${k}.csv`; a.click();
+  exportData(`sample-${k}.csv`, SAMPLES[k], `the sample ${k} file`);
 }
 
 // ---------- settings ----------
@@ -820,13 +952,13 @@ views.settings = async () => {
   <div class="panel"><h2 style="margin-top:0">Organization</h2>
     <div class="row">${f('name', 'Display name')}${f('legal_name', 'Legal name (on invoices and reports)')}${f('ein', 'EIN')}
       <label>Kind of organization<select name="org_type">${[['church', 'Church or ministry'], ['nonprofit', 'Nonprofit'], ['business', 'Business (LLC, corporation or sole proprietor)']].map(([v, l]) => `<option value="${v}" ${(s.org_type || 'church') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
-    <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}</div>
+    <div class="row">${f('address', 'Street address')}${f('city_state_zip', 'City, state, ZIP')}<label>Date incorporated<input type="date" name="incorporated" value="${esc(s.incorporated || '')}"></label></div>
     <div class="row">${f('phone', 'Phone')}${f('email', 'Email')}${f('website', 'Website')}</div></div>
   <div class="panel"><h2 style="margin-top:0">Logos and color</h2>
     <div class="logos">${S.logos.map(l => `<div class="logo ${l === s.logo ? 'on' : ''}"><img src="${vaultUrl('Assets/Logos/' + l)}" alt=""><div style="font-size:11px;word-break:break-all">${esc(l)}</div>
       <div class="actions" style="justify-content:center">${l === s.logo ? '<span class="pill paid">Primary</span>' : `<button type="button" class="small" onclick='setLogo(${JSON.stringify(l)})'>Use</button>`}<button type="button" class="small danger" onclick='delLogo(${JSON.stringify(l)})'>✕</button></div></div>`).join('')}
       <label class="logo btn" style="display:flex;align-items:center;justify-content:center;min-height:110px">Upload logo<input type="file" accept="image/*" id="logoup" class="hidden"></label></div>
-    <div class="row" style="margin-top:12px"><label class="fit">Accent color<input type="color" name="accent_color" value="${esc(s.accent_color || '#3b5bdb')}" style="width:80px;height:36px"></label></div></div>
+    <div class="row" style="margin-top:12px"><label class="fit">Accent color<input type="color" name="accent_color" value="${esc(s.accent_color && s.accent_color.toLowerCase() !== '#3b5bdb' ? s.accent_color : '#a8854a')}" style="width:80px;height:36px"></label></div></div>
   <div class="panel"><h2 style="margin-top:0">Invoices, bills and numbering</h2>
     <div class="row">${f('invoice_prefix', 'Invoice prefix')}${f('next_invoice_number', 'Next invoice number', 'number')}${f('bill_prefix', 'Bill prefix')}${f('next_bill_number', 'Next bill number', 'number')}</div>
     <div class="row">${f('journal_prefix', 'Journal prefix')}${f('next_journal_number', 'Next journal number', 'number')}${f('default_terms_days', 'Payment terms (days)', 'number')}${f('currency_symbol', 'Currency symbol')}</div>
@@ -843,7 +975,7 @@ views.settings = async () => {
     <p class="muted">Each waste entry moves its value out of the credited account (kitchen food costs, or Inventory if you carry food on the balance sheet) into the waste expense account.</p></div>
   <div class="panel"><h2 style="margin-top:0">Payroll rates</h2>
     <div class="row">${f('payroll_ss_rate', 'Social Security rate %', 'number')}${f('payroll_ss_wage_base', 'Social Security wage base', 'number')}${f('payroll_medicare_rate', 'Medicare rate %', 'number')}${f('payroll_addl_medicare_threshold', 'Additional Medicare threshold', 'number')}</div>
-    <div class="row">${f('payroll_futa_rate', 'FUTA rate % (churches are usually exempt: 0)', 'number')}${f('payroll_suta_rate', 'State unemployment rate %', 'number')}${f('form1099_threshold', '1099-NEC reporting threshold', 'number')}</div>
+    <div class="row">${f('payroll_futa_rate', 'FUTA rate % (churches are usually exempt: 0)', 'number')}${f('payroll_suta_rate', 'State unemployment rate %', 'number')}${f('form1099_threshold', '1099-NEC threshold for years after 2027 (2025 and before $600, 2026 $2,000, 2027 $2,100 are built in)', 'number')}</div>
     <div class="row">${(s.payroll_futa_wage_base = s.payroll_futa_wage_base || 7000, f('payroll_futa_wage_base', 'FUTA wage base', 'number'))}${f('payroll_suta_wage_base', 'State unemployment wage base (0 = none)', 'number')}</div>
     <p class="muted">Check these each January against the IRS and your state. Federal and state income tax withholding is entered per employee from their W-4.</p></div>
   <div class="panel"><h2 style="margin-top:0">Case management</h2>
@@ -873,7 +1005,7 @@ views.settings = async () => {
   $('#sf').onsubmit = async e => {
     e.preventDefault();
     const v = form($('#sf'));
-    S = await act(() => post('/api/settings', { ...v, require_fund_balance: !!v.require_fund_balance, ...Object.fromEntries(CHIP_KEYS.map(k => [k, S.settings[k] || []])) }), 'Settings saved');
+    S = await act(() => post('/api/settings', { ...v, require_fund_balance: !!v.require_fund_balance, ...Object.fromEntries(CHIP_KEYS.map(k => [k, S.settings[k] || []])) }), 'Settings saved'); if (S.notice) toast(S.notice);
     render();
   };
   $('#logoup').onchange = async e => { const file = e.target.files[0]; if (!file) return; S = await act(async () => post('/api/logos', { filename: file.name, data: await fileB64(file) }), 'Logo uploaded'); keepForm(render); };
@@ -900,3 +1032,58 @@ async function keepForm(redraw) {
 }
 
 
+
+// ---------- a member's own page ----------
+// Their name and their giving statement for the year, from the account the owner linked to their record in People.
+views.me = async () => {
+  const year = Number(new URLSearchParams(location.hash.split('?')[1] || '').get('year')) || new Date().getFullYear();
+  const d = await get('/api/me?year=' + year), st = d.statement;
+  const gifts = st && (st.gifts || st.lines || []);
+  main(`<h1>My Page</h1>
+    <div class="panel"><strong>${esc(d.person ? d.person.name : d.name || d.email)}</strong> · ${esc(d.role_label)} · ${esc((d.may.find(m => m.id === d.ws) || {}).name || '')}<br>
+      <small class="muted">${esc(d.email)}</small></div>
+    <h2>My giving in ${year} <small><a href="#/me?year=${year - 1}">${year - 1}</a>${year < new Date().getFullYear() ? ` · <a href="#/me?year=${year + 1}">${year + 1}</a>` : ''}</small></h2>
+    ${!d.person ? '<p class="muted">Your account is not linked to your record in People yet. Ask the owner to link it.</p>'
+      : gifts && gifts.length ? `<table><tr><th>Date</th><th>Fund</th><th class="num">Amount</th></tr>${gifts.map(g => `<tr><td>${esc(g.date || '')}</td><td>${esc(g.fund_name || g.fund || '')}</td><td class="num">${money(g.amount)}</td></tr>`).join('')}
+        <tr><th colspan="2">Total</th><th class="num">${money(st.total != null ? st.total : gifts.reduce((t, g) => t + Number(g.amount || 0), 0))}</th></tr></table>`
+      : '<p class="muted">No gifts recorded for this year.</p>'}
+    <h2>Reading</h2><p><a href="#/lexicon">Lexicon</a> · <a href="#/guides">Guides</a></p>
+    <h2>Password</h2><form id="mypw" class="panel"><div class="row"><label>Current password<input type="password" name="current" required></label>
+      <label>New password<input type="password" name="password" required minlength="10"></label></div><button>Change password</button></form>`);
+  $('#mypw').addEventListener('submit', async e => { e.preventDefault(); try { await api('POST', '/api/auth/password', form(e.target)); toast('Password changed.'); e.target.reset(); } catch (err) { toast(err.message, true); } });
+};
+
+// ---------- sign-in accounts (owner only) ----------
+// Trustees and elders see every record of the corporations ticked for them; officers, the one they open; members, their own page,
+// the Lexicon and the Guides. Passwords are kept hashed in the secrets file, never in the vault.
+const ROLE_HELP = { trustee: 'Every record of the corporations ticked', elder: 'Every record of the corporations ticked', officer: 'The records of the one corporation they open', member: 'Their own page, the Lexicon and the Guides' };
+views.useraccounts = async (id) => {
+  const d = await get('/api/users'), people = (S.contacts || []).filter(c => c.kind !== 'vendor');
+  const name = x => (d.corporations.find(c => c.id === x) || {}).name || x;
+  const a = id === 'new' ? { role: 'member', entities: ['main'], active: true } : d.accounts.find(x => x.id === id);
+  if (a) {
+    main(`<h1>${id === 'new' ? 'New account' : esc(a.email)}</h1><p><a href="#/useraccounts">← Sign-in Accounts</a></p>
+      <form id="accf" class="panel">
+        <div class="row"><label>Email<input name="email" type="email" required value="${esc(a.email || '')}"></label><label>Name<input name="name" value="${esc(a.name || '')}"></label></div>
+        <div class="row"><label>Role<select name="role">${d.roles.map(r => `<option value="${r}" ${a.role === r ? 'selected' : ''}>${r[0].toUpperCase() + r.slice(1)}: ${esc(ROLE_HELP[r])}</option>`).join('')}</select></label>
+          <label>Person in People (for a member's giving)<select name="person"><option value="">None</option>${people.map(p => `<option value="${esc(p.id)}" ${a.person === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label></div>
+        <fieldset><legend>Corporations this account may open</legend>${d.corporations.map(c => `<label class="inline"><input type="checkbox" name="entities" value="${esc(c.id)}" ${(a.entities || []).includes(c.id) ? 'checked' : ''}> ${esc(c.name)}</label>`).join('<br>')}</fieldset>
+        <div class="row"><label>${id === 'new' ? 'Starting password' : 'New password (leave empty to keep)'}<input name="password" type="password" minlength="10" ${id === 'new' ? 'required' : ''}></label>
+          <label class="inline"><input type="checkbox" name="active" ${a.active !== false ? 'checked' : ''}> Can sign in</label></div>
+        <button>Save</button> ${id !== 'new' ? '<button type="button" class="danger" id="accdel">Remove account</button>' : ''}
+      </form><p class="muted">Tell the person their starting password yourself; DRMA sends no email. Saving changes signs that person out.</p>`);
+    $('#accf').addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.target, v = form(f);
+      v.entities = [...f.querySelectorAll('[name=entities]:checked')].map(x => x.value); v.active = f.active.checked; if (id !== 'new') v.id = id;
+      try { await api('POST', '/api/users', v); toast('Account saved.'); location.hash = '#/useraccounts'; } catch (err) { toast(err.message, true); }
+    });
+    $('#accdel')?.addEventListener('click', async () => { if (!confirm(`Remove the account ${a.email}? They will no longer be able to sign in.`)) return; try { await api('POST', `/api/users/${encodeURIComponent(id)}/delete`, {}); location.hash = '#/useraccounts'; } catch (err) { toast(err.message, true); } });
+    return;
+  }
+  main(`<h1>Sign-in Accounts<span class="grow"></span><a class="button" href="#/useraccounts/new">Add account</a></h1>
+    <p class="muted">You, the owner, are the only one who sees everything. Each other account signs in with its email and password and opens only the corporations given to it.</p>
+    <form id="ownf" class="panel"><label>Your sign-in email (owner)<input name="email" type="email" required value="${esc(d.owner_email)}"></label><button>Save</button></form>
+    <table><tr><th>Email</th><th>Name</th><th>Role</th><th>Corporations</th><th>Can sign in</th></tr>
+    ${d.accounts.map(x => `<tr class="click" onclick="location.hash='#/useraccounts/${esc(x.id)}'"><td>${esc(x.email)}</td><td>${esc(x.name)}</td><td>${esc(x.role[0].toUpperCase() + x.role.slice(1))}</td><td>${x.entities.map(e => esc(name(e))).join(', ')}</td><td>${x.active !== false ? 'Yes' : 'No'}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No accounts yet.</td></tr>'}</table>`);
+  $('#ownf').addEventListener('submit', async e => { e.preventDefault(); try { await api('POST', '/api/users/owner-email', form(e.target)); toast('Saved. Sign in with this email from now on.'); } catch (err) { toast(err.message, true); } });
+};

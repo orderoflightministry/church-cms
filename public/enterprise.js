@@ -53,6 +53,29 @@ async function drawEnterprise() {
   }
 }
 
+// Records, Forms: the Volume III forms under the category names of the Master Forms and Registers Index, categories and
+// forms in alphabetical order. Each opens the same record and Prepare document steps as Enterprise Administration.
+const FORM_CATEGORIES = {
+  ADM: 'Foundational and administrative instruments', SVC: 'Professional services and performance', LIA: 'Financial liabilities and obligations',
+  FIN: 'Financial instruments, property rights and collateral', EXP: 'Operating expenditures and resource utilization', ACC: 'Accounting, ledgering and financial administration',
+  RND: 'Research and development', CRD: 'Federal and state credits and incentives', HWL: 'Health, wellness and occupational performance',
+  LEG: 'Contractual protections and legal risk assessment', ARB: 'Private arbitration and dispute resolution', EVD: 'Documentary evidence and authentication',
+  TEC: 'Intellectual property, software and blockchain', ENT: 'Institutional and inter-entity administration', ARC: 'Historical, ecclesiastical and archival records',
+  ADV: 'Adversarial review and game-theory analysis',
+};
+views.forms = async () => {
+  entForms = await get('/api/enterprise/forms');
+  const groups = {};
+  for (const [k, f] of Object.entries(entForms)) (groups[FORM_CATEGORIES[k.split('-')[0]] || k.split('-')[0]] ||= []).push([k, f]);
+  const byName = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' });
+  main(`<h1>Forms</h1>
+    ${Object.keys(groups).sort(byName).map(cat => `<h2>${esc(cat)}</h2>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:18px">${groups[cat].sort((a, b) => byName(a[1].title, b[1].title)).map(([k, f]) => `
+        <div class="panel click" style="display:flex;align-items:center;gap:12px;margin:0;padding:10px 14px" onclick="editEnterprise(null, '${esc(k)}')">
+          <div style="flex:1"><div style="font-size:17px;font-weight:600;line-height:1.3">${esc(f.title)}</div><div class="muted" style="font-size:11px;margin-top:2px">${esc(k)}</div></div>
+          <button class="small" onclick="event.stopPropagation();editEnterprise(null, '${esc(k)}')">Use</button></div>`).join('')}</div>`).join('')}`);
+};
+
 async function setupVolumes() {
   const r = await act(() => post('/api/enterprise/volumes/setup'));
   toast(r.made.length ? `Made ${r.made.length} folders in ${r.root}` : 'The six folders were already there');

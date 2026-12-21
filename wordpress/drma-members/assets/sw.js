@@ -1,4 +1,4 @@
-/* DRMA Members App service worker: keeps the app page for offline use. Push notifications are handled by OneSignal's own worker. */
+/* DRMA Members App service worker: keeps the app page for offline use. It sends nothing anywhere. */
 var CACHE = 'drma-app-__VERSION__';
 var APP = '__APP_URL__';
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.add(APP); }).catch(function () {})); self.skipWaiting(); });
