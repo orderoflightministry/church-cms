@@ -33,7 +33,7 @@ test('wikilinks: labels, headings, embeds and paths, not code', () => {
 
 test('links: resolved as Obsidian does, one level only, and only what is ticked', async t => {
   const s = setup(t, {
-    'Officers/Irene.md': 'Study [[Herbal Basics|the basics]], [[Shelf/Remedies.txt]], [[Notes/Seasons#Spring]] and [[Missing Book]].',
+    'Officers/Irene.md': 'Study [[Herbal Basics|the basics]], [[Shelf/Remedies.txt]], [[Notes/Seasons]] and [[Missing Book]].',
     'Library/Herbal Basics.md': 'fictional basics, which link [[Deeper]]',
     'Library/Deeper.md': 'fictional deeper note',
     'Library/Shelf/Remedies.txt': 'fictional remedies',
@@ -119,4 +119,31 @@ test('links: a granted folder follows the links in its notes, without repeating 
   assert.deepEqual(p.linked.map(i => i.path), ['c.md']);
   const g = await s.call('silo-grant', { ...p, consent: true });
   assert.equal(g.count, 2);
+});
+
+test('links: a heading link brings only that section, and an ordinary note is not taken for a book card', async t => {
+  const long = '# CANON BOOK\n\nIntro text.\n\n## CHAPTER IX\nfictional chapter nine\n\n## CHAPTER X: Of Officers\nfictional chapter ten\n### Article 1\nfictional article one\n```\n# not a heading\n```\n## CHAPTER XI\nfictional chapter eleven\n\n' +
+    'See [[Figure.png]] and [[Appendix.pdf]].\n' + 'filler text '.repeat(100);
+  const s = setup(t, {
+    'Officers/Irene.md': 'Read [[Canons#CHAPTER X: Of Officers|chapter ten]] and [[Canons#Missing Heading]] and [[Rules#Part 2]] and [[Rules]].',
+    'Library/Canons.md': long,
+    'Library/Figure.png': 'png', 'Library/Appendix.pdf': '%PDF',
+    'Library/Rules.md': '# Rules\n## Part 1\nfictional one\n## Part 2\nfictional two',
+  });
+  const p = await s.call('silo-preview', { path: 'Officers/Irene.md', kind: 'file' });
+  assert.deepEqual(p.linked.map(i => [i.path, i.section]), [
+    ['Library/Canons.md#CHAPTER X: Of Officers', 'CHAPTER X: Of Officers'], ['Library/Rules.md', '']]);
+  assert.deepEqual(p.unreadable.map(u => [u.link, u.reason]), [['Canons#Missing Heading', 'Heading not found']]);
+  const g = await s.call('silo-grant', { ...p, consent: true, include: ['Library/Canons.md#CHAPTER X: Of Officers'] });
+  assert.equal(g.count, 2);
+  assert.equal((await s.call('silo-state'))[0].items.find(i => i.path.includes('#')).path, 'Library/Canons.md#CHAPTER X: Of Officers');
+  const c = ctx(s.c, 'fictional chapter');
+  assert.match(c, /fictional chapter ten/); assert.match(c, /fictional article one/); assert.match(c, /not a heading/);
+  assert.doesNotMatch(c, /fictional chapter nine/); assert.doesNotMatch(c, /fictional chapter eleven/);
+});
+
+test('links: a section of a note that comes in whole is not listed twice', async t => {
+  const s = setup(t, { 'n.md': '[[Rules#Part 2]] [[Rules]]', 'Rules.md': '# Rules\n## Part 1\nfictional one\n## Part 2\nfictional two' });
+  const p = await s.call('silo-preview', { path: 'n.md', kind: 'file' });
+  assert.deepEqual(p.linked.map(i => i.path), ['Rules.md']);
 });
