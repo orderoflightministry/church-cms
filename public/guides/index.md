@@ -120,6 +120,11 @@ DRMA™ · Ordo Lux Publishing
 | 3.14 | Add an officer's documents | [[3. Officers]] |
 | 3.15 | Print an officer's page | [[3. Officers]] |
 | 3.16 | Read or print the organizational chart | [[3. Officers]] |
+| 3.17 | Draw the organizational chart | [[3. Officers]] |
+| 3.18 | Join boxes with lines | [[3. Officers]] |
+| 3.19 | Link a box to its wiki note | [[3. Officers]] |
+| 3.20 | Move an officer to another box | [[3. Officers]] |
+| 3.21 | Remove a box from the chart | [[3. Officers]] |
 | 4.1 | Add a person or organization | [[4. Registers]] |
 | 4.2 | Add a church member's details | [[4. Registers]] |
 | 4.3 | Find people and print the directory | [[4. Registers]] |

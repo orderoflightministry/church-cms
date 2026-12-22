@@ -67,27 +67,9 @@ function importMailDialog() {
   };
 }
 
-// ---------- Organizational chart ----------
-views.orgchart = async () => {
-  const all = (await get('/api/officers')).filter(o => o.current && o.entity === WS());
-  const key = s => String(s || '').trim().toLowerCase();
-  // "Reports to" names an office (Treasurer), a person (Casey Placeholder) or a body (Board of Directors).
-  const boss = o => { const k = key(o.reports_to); if (!k) return null; return all.find(x => x !== o && (key(x.title) === k || key(x.display) === k || key(`${x.title} ${x.display}`) === k)) || null; };
-  const kids = new Map(all.map(o => [o.id, []])), tops = [];
-  for (const o of all) { const b = boss(o); b ? kids.get(b.id).push(o) : tops.push(o); }
-  const box = o => `<li><a class="ocard" href="#/officer/${encodeURIComponent(o.id)}"><strong>${esc(o.title)}</strong><span>${esc(o.display || '—')}</span>${o.department ? `<small>${esc(o.department)}</small>` : ''}</a>
-    ${kids.get(o.id).length ? `<ul>${kids.get(o.id).map(box).join('')}</ul>` : ''}</li>`;
-  const groups = new Map();
-  for (const o of tops) { const g = o.reports_to ? String(o.reports_to).trim() : o.body || 'Officers'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(o); }
-  main(`<h1>Organizational Chart<span class="grow"></span><button onclick="window.print()">Print</button><a class="btn no-print" href="#/officers">Officers and Directors</a></h1>
-    <p class="muted">Drawn from each current officer's <strong>Reports to</strong> on their profile page. Name an office, a person or a body there (for example Treasurer, or Board of Directors).</p>
-    ${all.length ? `<div class="orgchart">${[...groups].map(([g, list]) => `<ul><li><span class="ocard body"><strong>${esc(g)}</strong></span><ul>${list.map(box).join('')}</ul></li></ul>`).join('')}</div>`
-      : '<p class="muted">No current officers in this workspace yet.</p>'}`);
-};
-
 // A chart wider than the page is printed smaller so it fits across the paper.
-window.addEventListener('beforeprint', () => { const c = document.querySelector('.orgchart'); if (!c) return; const w = c.scrollWidth, fit = 1000; c.style.zoom = w > fit ? (fit / w).toFixed(3) : ''; });
-window.addEventListener('afterprint', () => { const c = document.querySelector('.orgchart'); if (c) c.style.zoom = ''; });
+window.addEventListener('beforeprint', () => { const c = document.querySelector('#ocanvas'); if (!c) return; const w = c.scrollWidth, fit = 1000; c.style.zoom = w > fit ? (fit / w).toFixed(3) : ''; });
+window.addEventListener('afterprint', () => { const c = document.querySelector('#ocanvas'); if (c) c.style.zoom = ''; });
 
 // ---------- Vault browser (read only) ----------
 views.vault = async () => {
