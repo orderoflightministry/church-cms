@@ -15,12 +15,8 @@
       window._confirmCallback = onConfirm;
       modal(`<h1>${esc(title)}</h1><p>${esc(message)}</p><div class="actions"><button type="button" onclick="closeModal()">Cancel</button><button class="danger" onclick="closeModal(); window._confirmCallback();">Confirm</button></div>`);
     }
-    function saveAs(blob, name) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    }
+    // Saved into DRMA's exports folder after confirming, not handed to the browser's downloads.
+    function saveAs(blob, name) { return exportData(name, blob, name); }
     const appData = { filings: { '1120': [], '990': [], '1041': [], '1041-ES': [], '1040': [], '1040-ES': [], 'SchC': [] } };
 
     // Filing Type Selection

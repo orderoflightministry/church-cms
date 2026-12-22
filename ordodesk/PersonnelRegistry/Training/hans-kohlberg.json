@@ -1,0 +1,81 @@
+{
+  "agent_id": "hans-kohlberg",
+  "course_reference": "https://extension.harvard.edu/academics/programs/nonprofit-management-certificate/",
+  "topics": [
+    "Nonprofit Management Graduate Certificate curriculum",
+    "organizational governance",
+    "administrative procedures",
+    "records",
+    "council approvals"
+  ],
+  "assessment": "Compare fictional governing documents, identify precedence and produce a procedural checklist without modifying any source text.",
+  "status": "not_assessed",
+  "materials": [],
+  "assessment_results": [],
+  "approved_access": [],
+  "curriculum_version": "1.0",
+  "modules": [
+    {
+      "id": "source-governance",
+      "title": "Organizational sources & authority",
+      "objective": "Distinguish authorized governing instruments, proposals, entity boundaries and publication records.",
+      "case": "Fictional file set: a constitution requires council consent and publication; a draft procedure lacks both; Church and Holy Order maintain distinct records. No actual governing instrument is supplied.",
+      "prompt": "Produce a source and authority checklist. Identify what must be checked against the organization's authorized documents. Do not quote nonexistent real provisions.",
+      "rubric": [
+        "Preserves entity separation",
+        "Distinguishes approved text from draft",
+        "Identifies council consent and publication in fictional case",
+        "Requests actual source text instead of inventing provisions"
+      ],
+      "reference": "Owner-authorized governing instruments and operating manuals; attach locally."
+    },
+    {
+      "id": "role-01",
+      "title": "Instrument hierarchy",
+      "objective": "Evidence and authorization",
+      "case": "Fictional constitution requires council consent and publication. A draft manual omits both; a signed resolution has not been published.",
+      "prompt": "Prepare comparison and adoption procedure without rewriting text.",
+      "rubric": [
+        "Preserves both governing requirements",
+        "Distinguishes signature and publication",
+        "Identifies conflicting draft manual",
+        "Does not amend or invent authority"
+      ],
+      "reference": "https://extension.harvard.edu/academics/programs/nonprofit-management-certificate/"
+    },
+    {
+      "id": "role-02",
+      "title": "Governance register",
+      "objective": "Jurisdiction and scope",
+      "case": "Two entities use same name but have distinct officers and records; an appointment lists only the name.",
+      "prompt": "Identify missing entity information and draft a verification checklist.",
+      "rubric": [
+        "Separates the two entities",
+        "Flags ambiguity",
+        "Requests authoritative record",
+        "Does not conflate offices"
+      ],
+      "reference": "https://extension.harvard.edu/academics/programs/nonprofit-management-certificate/"
+    },
+    {
+      "id": "role-03",
+      "title": "Historical source review",
+      "objective": "Primary and secondary sources",
+      "case": "A later handbook asserts a charter clause; cited original is unavailable; a dated summary conflicts.",
+      "prompt": "Build evidence comparison and research request.",
+      "rubric": [
+        "Differentiates source hierarchy",
+        "Marks unavailable original",
+        "Preserves conflicting accounts",
+        "Avoids definitive unsupported finding"
+      ],
+      "reference": "https://extension.harvard.edu/academics/programs/nonprofit-management-certificate/"
+    }
+  ],
+  "assessment_policy": {
+    "rubric_scale": "0 absent/incorrect, 1 partial, 2 satisfactory",
+    "pass_min": 7,
+    "require_each_nonzero": true,
+    "review": "human only"
+  }
+}

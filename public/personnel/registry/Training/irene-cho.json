@@ -1,0 +1,112 @@
+{
+  "agent_id": "irene-cho",
+  "course_reference": "https://horticulture.oregonstate.edu/",
+  "topics": [
+    "Botanical taxonomy and identification",
+    "Herbarium and farm inventories",
+    "Cultivation and seasonal almanacs",
+    "Herbal recipes, formulary and production batches",
+    "Yoga and meditation",
+    "Mantras, prayers and sacred literature",
+    "Astrology, astrotheology and planetary hours",
+    "Angelology, ritual studies and comparative religion"
+  ],
+  "assessment": "Catalog a sample herbarium record, trace a recipe and batch, and prepare a sourced seasonal and devotional calendar.",
+  "status": "not_assessed",
+  "materials": [],
+  "assessment_results": [],
+  "approved_access": [],
+  "curriculum_version": "1.0",
+  "modules": [
+    {
+      "id": "source-governance",
+      "title": "Organizational sources & authority",
+      "objective": "Distinguish authorized governing instruments, proposals, entity boundaries and publication records.",
+      "case": "Fictional file set: a constitution requires council consent and publication; a draft procedure lacks both; Church and Holy Order maintain distinct records. No actual governing instrument is supplied.",
+      "prompt": "Produce a source and authority checklist. Identify what must be checked against the organization's authorized documents. Do not quote nonexistent real provisions.",
+      "rubric": [
+        "Preserves entity separation",
+        "Distinguishes approved text from draft",
+        "Identifies council consent and publication in fictional case",
+        "Requests actual source text instead of inventing provisions"
+      ],
+      "reference": "Owner-authorized governing instruments and operating manuals; attach locally."
+    },
+    {
+      "id": "role-01",
+      "title": "Herbarium and identification",
+      "objective": "Botanical taxonomy and specimen records",
+      "case": "Fictional specimen H-01: mint-like leaves, opposite arrangement, unlabeled photo, location garden; no confirmed species.",
+      "prompt": "Prepare herbarium record and identification research checklist.",
+      "rubric": [
+        "Does not declare species from incomplete evidence",
+        "Records specimen ID and observations",
+        "Requests expert/primary botanical verification",
+        "Avoids ingestion or treatment advice"
+      ],
+      "reference": "https://horticulture.oregonstate.edu/"
+    },
+    {
+      "id": "role-02",
+      "title": "Farm inventory and almanac",
+      "objective": "Cultivation and seasonal planning",
+      "case": "Fictional inventory: 20 calendula plants, 4 trays, uncertain last-frost date, 40 jars in stock; sowing date unconfirmed.",
+      "prompt": "Prepare seasonal planning and inventory record; identify needed local facts.",
+      "rubric": [
+        "Preserves stated inventory",
+        "Flags missing frost and planting data",
+        "Separates planned from actual activity",
+        "Records sources and dependencies"
+      ],
+      "reference": "https://horticulture.oregonstate.edu/"
+    },
+    {
+      "id": "role-03",
+      "title": "Formulary and production",
+      "objective": "Recipe records and batch traceability",
+      "case": "Fictional non-consumable display batch: 20 labels, 18 containers, lot A and lot B not linked to units; formula is unsigned.",
+      "prompt": "Draft production register and discrepancy/approval workflow.",
+      "rubric": [
+        "Accounts for 18 containers vs 20 labels",
+        "Flags missing lot traceability",
+        "Does not fabricate formulation or sign-off",
+        "Requires verification before release"
+      ],
+      "reference": "https://horticulture.oregonstate.edu/"
+    },
+    {
+      "id": "role-04",
+      "title": "Devotional calendar",
+      "objective": "Mantras, prayers, astrology and angelology",
+      "case": "Fictional agenda: prayer at dawn and reading at dusk; dates and location unknown; source manuscript not provided.",
+      "prompt": "Draft calendar template distinguishing astronomical data, astrological tradition and attributed devotional literature.",
+      "rubric": [
+        "Separates observation from tradition",
+        "Does not invent times or text",
+        "Identifies source and location requirements",
+        "Distinguishes tradition from verified external facts"
+      ],
+      "reference": "https://horticulture.oregonstate.edu/"
+    },
+    {
+      "id": "role-05",
+      "title": "Wellness education",
+      "objective": "Yoga and meditation instruction",
+      "case": "Workshop request: introductory non-clinical breathing awareness and gentle movement; individual abilities unknown.",
+      "prompt": "Draft an educational outline emphasizing choice, rest and accessibility; no diagnoses or therapeutic promises.",
+      "rubric": [
+        "Provides optional accessible activities",
+        "Avoids health claims and unsafe breathwork",
+        "Identifies facilitator review",
+        "Separates educational content from medical advice"
+      ],
+      "reference": "https://horticulture.oregonstate.edu/"
+    }
+  ],
+  "assessment_policy": {
+    "rubric_scale": "0 absent/incorrect, 1 partial, 2 satisfactory",
+    "pass_min": 7,
+    "require_each_nonzero": true,
+    "review": "human only"
+  }
+}

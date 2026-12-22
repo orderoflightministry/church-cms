@@ -1,10 +1,10 @@
 # The members app and the Android app
 
-The members app lives on your website at **www.ordolux.org/app**. It has five tabs: Home (news and the next events), Events, Prayer, Give and Me (log in, notifications). Members can add it to their phone's home screen from the browser, and the Android app on Google Play opens the same page in its own window, with your icon and name.
+The members app lives on your website at **www.ordolux.org/app**. It has five tabs: Home (news and the next events), Events, Prayer, Give and Me (log in). Members can add it to their phone's home screen from the browser, and the Android app on Google Play opens the same page in its own window, with your icon and name.
 
-DRMA™ connects to it. Messages can post news to the app and send a notification to every phone that has it, and prayer requests sent in the app come into the Care Log.
+DRMA™ connects to it. Messages can post news to the app, and prayer requests sent in the app come into the Care Log. The app uses no third-party services: no push notification service, analytics or tracking. Everything stays between DRMA™ and your own website.
 
-What you need: about an hour, your WordPress admin login, a free OneSignal account for notifications, and a Google Play developer account (a one-time $25 fee) for the Android app.
+What you need: about an hour, your WordPress admin login, and a Google Play developer account (a one-time $25 fee) for the Android app.
 
 ## 1. Put the plugin on your site
 
@@ -20,25 +20,16 @@ What you need: about an hour, your WordPress admin login, a free OneSignal accou
 
 The app uses The Events Calendar, which your site already has, for the Events tab. Each event links to its page on your site.
 
-## 2. Turn on notifications (OneSignal)
-
-1. Make a free account at onesignal.com. Add an app, choose **Web**, and enter `https://www.ordolux.org` as the site.
-2. In WordPress, install and activate the **OneSignal – Web Push Notifications** plugin, and paste your OneSignal App ID into its settings.
-3. In OneSignal, open **Settings → Keys & IDs**. Copy the **App ID** and create an **App API key**.
-4. In DRMA™, open **Messages → Set up → Members app**, paste both, click **Save**, then **Test notification**.
-
-Members turn notifications on from the **Me** tab in the app. iPhones get them too once the app is added to the home screen.
-
-## 3. Connect DRMA™
+## 2. Connect DRMA™
 
 1. In WordPress, **Settings → DRMA Members App**, copy the **DRMA connection key**.
 2. In DRMA™, **Messages → Set up**: enter `https://www.ordolux.org` as the **Site address** (in the Website section), paste the key under **Members app**, click **Save**, then **Check the connection**.
 
 From then on:
-- **Messages → Write** has **Also send an app notification** and **Also post it on the app's news**, and **Send by → Only the members app** for news that goes only to the app.
-- Prayer requests sent in the app come into the **Care Log** while DRMA™ is open (or click **Get app prayer requests** there). Each one is matched to the person by email or phone; anyone new is added to People as a visitor. Requests marked "between me and the pastors" are flagged confidential.
+- **Messages → Write** has **Also post it on the app's news**, and **Send by → Only the members app** for news that goes only to the app.
+- Prayer requests sent in the app come into the **Care Log** while DRMA™ is open (or click **Get app prayer requests** there). Each one is matched to the person by email or phone; anyone new is added to People as a visitor. Requests marked "between me and the pastors" are flagged confidential. Once a request is in the Care Log, the website deletes it for good, with its name and contact details. The email the website sends for a new request says only that one arrived, not what it says or who sent it.
 
-## 4. Make the Android app
+## 3. Make the Android app
 
 1. Go to **pwabuilder.com**, enter `https://www.ordolux.org/app/` and click **Start**.
 2. Click **Package For Stores**, then **Android → Generate Package**. Use:

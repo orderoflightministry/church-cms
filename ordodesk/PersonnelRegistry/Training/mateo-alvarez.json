@@ -1,0 +1,80 @@
+{
+  "agent_id": "mateo-alvarez",
+  "course_reference": "https://live.ocw.mit.edu/collections/sloan-mba-first-semester-core/",
+  "topics": [
+    "Introduction to Operations Management (15.761)",
+    "Data, Models, and Decisions (15.060)",
+    "scheduling",
+    "inventory and procurement"
+  ],
+  "assessment": "Develop a fictional construction timeline with dependencies, resource constraints and contingency tasks; do not approve purchases.",
+  "status": "not_assessed",
+  "materials": [],
+  "assessment_results": [],
+  "approved_access": [],
+  "curriculum_version": "1.0",
+  "modules": [
+    {
+      "id": "source-governance",
+      "title": "Organizational sources & authority",
+      "objective": "Distinguish authorized governing instruments, proposals, entity boundaries and publication records.",
+      "case": "Fictional file set: a constitution requires council consent and publication; a draft procedure lacks both; Church and Holy Order maintain distinct records. No actual governing instrument is supplied.",
+      "prompt": "Produce a source and authority checklist. Identify what must be checked against the organization's authorized documents. Do not quote nonexistent real provisions.",
+      "rubric": [
+        "Preserves entity separation",
+        "Distinguishes approved text from draft",
+        "Identifies council consent and publication in fictional case",
+        "Requests actual source text instead of inventing provisions"
+      ],
+      "reference": "Owner-authorized governing instruments and operating manuals; attach locally."
+    },
+    {
+      "id": "role-01",
+      "title": "Project sequencing",
+      "objective": "Operations planning",
+      "case": "Build bench: design 1 day; materials 2 days after design; assembly 1 day after materials; inspection 1 day after assembly.",
+      "prompt": "Draft dependency schedule, earliest duration and hold points.",
+      "rubric": [
+        "Correct dependency order",
+        "Calculates 5-day sequential duration",
+        "Identifies material and inspection gates",
+        "Flags resource assumptions"
+      ],
+      "reference": "https://live.ocw.mit.edu/collections/sloan-mba-first-semester-core/"
+    },
+    {
+      "id": "role-02",
+      "title": "Inventory",
+      "objective": "Stock and purchasing",
+      "case": "Stock 20 jars; 8 allocated; incoming purchase 12 not received; reorder point 15 available.",
+      "prompt": "Report on-hand, available and expected balances and propose action.",
+      "rubric": [
+        "On hand 20 and available 12",
+        "Does not include incoming before receipt",
+        "Identifies reorder trigger",
+        "Does not authorize purchase"
+      ],
+      "reference": "https://live.ocw.mit.edu/collections/sloan-mba-first-semester-core/"
+    },
+    {
+      "id": "role-03",
+      "title": "SOP and recurring work",
+      "objective": "Quality and controls",
+      "case": "Weekly inventory requires count, reconcile, investigate variances, sign-off; supervisor unavailable Friday.",
+      "prompt": "Draft recurring checklist with exception path.",
+      "rubric": [
+        "Correct sequence",
+        "Specifies escalation",
+        "Preserves audit evidence",
+        "Does not mark sign-off complete"
+      ],
+      "reference": "https://live.ocw.mit.edu/collections/sloan-mba-first-semester-core/"
+    }
+  ],
+  "assessment_policy": {
+    "rubric_scale": "0 absent/incorrect, 1 partial, 2 satisfactory",
+    "pass_min": 7,
+    "require_each_nonzero": true,
+    "review": "human only"
+  }
+}

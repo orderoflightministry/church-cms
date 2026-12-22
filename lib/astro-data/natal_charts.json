@@ -1,0 +1,3271 @@
+{
+ "helena-ward": {
+  "agent": "helena-ward",
+  "name": "Helena Ward",
+  "profile_sign": "Capricorn",
+  "birth_local": "2002-01-08T08:20:00-08:00",
+  "birth_utc": "2002-01-08T16:20:00+00:00",
+  "birthplace": "Portland, Oregon",
+  "latitude": 45.5152,
+  "longitude": -122.6784,
+  "timezone": "America/Los_Angeles",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 288.2109411,
+    "latitude": 0.0001603,
+    "speed": 1.0193124,
+    "retrograde": false,
+    "sign": "Capricorn",
+    "house": 12
+   },
+   "Moon": {
+    "longitude": 230.203989,
+    "latitude": 3.1604703,
+    "speed": 13.4246885,
+    "retrograde": false,
+    "sign": "Scorpio",
+    "house": 9
+   },
+   "Mercury": {
+    "longitude": 306.7137384,
+    "latitude": -1.2773133,
+    "speed": 1.2910109,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 1
+   },
+   "Venus": {
+    "longitude": 286.8254318,
+    "latitude": -0.6844878,
+    "speed": 1.2582352,
+    "retrograde": false,
+    "sign": "Capricorn",
+    "house": 12
+   },
+   "Mars": {
+    "longitude": 352.499218,
+    "latitude": -0.552446,
+    "speed": 0.7310147,
+    "retrograde": false,
+    "sign": "Pisces",
+    "house": 2
+   },
+   "Jupiter": {
+    "longitude": 99.6334732,
+    "latitude": 0.020501,
+    "speed": -0.132567,
+    "retrograde": true,
+    "sign": "Cancer",
+    "house": 6
+   },
+   "Saturn": {
+    "longitude": 68.8730335,
+    "latitude": -1.779248,
+    "speed": -0.0533562,
+    "retrograde": true,
+    "sign": "Gemini",
+    "house": 4
+   },
+   "Uranus": {
+    "longitude": 322.8285168,
+    "latitude": -0.6998945,
+    "speed": 0.0499962,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 1
+   },
+   "Neptune": {
+    "longitude": 307.7167894,
+    "latitude": 0.1035969,
+    "speed": 0.0362309,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 1
+   },
+   "Pluto": {
+    "longitude": 256.3048324,
+    "latitude": 9.7697138,
+    "speed": 0.0339063,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 11
+   },
+   "North Node": {
+    "longitude": 87.0837161,
+    "latitude": 0.0,
+    "speed": 0.0262586,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 5
+   },
+   "South Node": {
+    "longitude": 267.0837161,
+    "latitude": -0.0,
+    "speed": 0.0262586,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 11
+   }
+  },
+  "houses": [
+   295.3016451,
+   345.215205,
+   25.6543686,
+   52.7651485,
+   73.4791807,
+   92.6838494,
+   115.3016451,
+   165.215205,
+   205.6543686,
+   232.7651485,
+   253.4791807,
+   272.6838494
+  ],
+  "angles": {
+   "Ascendant": 295.3016451,
+   "Midheaven": 232.7651485,
+   "Descendant": 115.3016451,
+   "IC": 52.7651485
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Uranus",
+    "b": "Midheaven",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.063
+   },
+   {
+    "a": "Mars",
+    "b": "Midheaven",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 0.266
+   },
+   {
+    "a": "Mercury",
+    "b": "Neptune",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 1.003
+   },
+   {
+    "a": "Saturn",
+    "b": "Neptune",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 1.156
+   },
+   {
+    "a": "Sun",
+    "b": "Venus",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 1.386
+   },
+   {
+    "a": "Sun",
+    "b": "Moon",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.993
+   },
+   {
+    "a": "Mercury",
+    "b": "Saturn",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.159
+   },
+   {
+    "a": "Moon",
+    "b": "Mars",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.295
+   },
+   {
+    "a": "Ascendant",
+    "b": "Midheaven",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 2.536
+   },
+   {
+    "a": "Moon",
+    "b": "Midheaven",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 2.561
+   },
+   {
+    "a": "Moon",
+    "b": "Uranus",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.625
+   },
+   {
+    "a": "Mars",
+    "b": "Ascendant",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 2.802
+   },
+   {
+    "a": "Moon",
+    "b": "Venus",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 3.379
+   },
+   {
+    "a": "Sun",
+    "b": "Mars",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 4.288
+   },
+   {
+    "a": "Sun",
+    "b": "Midheaven",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 4.554
+   }
+  ]
+ },
+ "kaylie-miller": {
+  "agent": "kaylie-miller",
+  "name": "Kaylie Miller",
+  "profile_sign": "Virgo",
+  "birth_local": "2004-09-03T07:45:00-07:00",
+  "birth_utc": "2004-09-03T14:45:00+00:00",
+  "birthplace": "Spokane, Washington",
+  "latitude": 47.6588,
+  "longitude": -117.426,
+  "timezone": "America/Los_Angeles",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 161.4255486,
+    "latitude": 2.5e-06,
+    "speed": 0.968696,
+    "retrograde": false,
+    "sign": "Virgo",
+    "house": 12
+   },
+   "Moon": {
+    "longitude": 37.6425951,
+    "latitude": 0.3859678,
+    "speed": 12.5545363,
+    "retrograde": false,
+    "sign": "Taurus",
+    "house": 8
+   },
+   "Mercury": {
+    "longitude": 145.8173881,
+    "latitude": -1.415971,
+    "speed": 0.1527381,
+    "retrograde": false,
+    "sign": "Leo",
+    "house": 11
+   },
+   "Venus": {
+    "longitude": 116.4722413,
+    "latitude": -1.9009967,
+    "speed": 1.0571793,
+    "retrograde": false,
+    "sign": "Cancer",
+    "house": 10
+   },
+   "Mars": {
+    "longitude": 165.3793901,
+    "latitude": 1.0162828,
+    "speed": 0.6385688,
+    "retrograde": false,
+    "sign": "Virgo",
+    "house": 12
+   },
+   "Jupiter": {
+    "longitude": 175.3674829,
+    "latitude": 1.0792426,
+    "speed": 0.2125606,
+    "retrograde": false,
+    "sign": "Virgo",
+    "house": 12
+   },
+   "Saturn": {
+    "longitude": 113.6849314,
+    "latitude": -0.1909467,
+    "speed": 0.1013285,
+    "retrograde": false,
+    "sign": "Cancer",
+    "house": 10
+   },
+   "Uranus": {
+    "longitude": 334.5426891,
+    "latitude": -0.8025462,
+    "speed": -0.0395456,
+    "retrograde": true,
+    "sign": "Pisces",
+    "house": 6
+   },
+   "Neptune": {
+    "longitude": 313.2570979,
+    "latitude": -0.0740719,
+    "speed": -0.0231716,
+    "retrograde": true,
+    "sign": "Aquarius",
+    "house": 5
+   },
+   "Pluto": {
+    "longitude": 259.5474239,
+    "latitude": 8.530736,
+    "speed": 0.0020533,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 3
+   },
+   "North Node": {
+    "longitude": 33.3381155,
+    "latitude": 0.0,
+    "speed": 0.00744,
+    "retrograde": false,
+    "sign": "Taurus",
+    "house": 8
+   },
+   "South Node": {
+    "longitude": 213.3381155,
+    "latitude": -0.0,
+    "speed": 0.00744,
+    "retrograde": false,
+    "sign": "Scorpio",
+    "house": 2
+   }
+  },
+  "houses": [
+   177.7056785,
+   202.1705228,
+   232.2036764,
+   267.1493022,
+   302.3123888,
+   332.7539415,
+   357.7056785,
+   22.1705228,
+   52.2036764,
+   87.1493022,
+   122.3123888,
+   152.7539415
+  ],
+  "angles": {
+   "Ascendant": 177.7056785,
+   "Midheaven": 87.1493022,
+   "Descendant": 357.7056785,
+   "IC": 267.1493022
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Ascendant",
+    "b": "Midheaven",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.556
+   },
+   {
+    "a": "Venus",
+    "b": "Jupiter",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.105
+   },
+   {
+    "a": "Uranus",
+    "b": "North Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.205
+   },
+   {
+    "a": "Uranus",
+    "b": "South Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 1.205
+   },
+   {
+    "a": "Venus",
+    "b": "Ascendant",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.233
+   },
+   {
+    "a": "Mercury",
+    "b": "Midheaven",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.332
+   },
+   {
+    "a": "Jupiter",
+    "b": "Saturn",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.683
+   },
+   {
+    "a": "Jupiter",
+    "b": "Midheaven",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 1.782
+   },
+   {
+    "a": "Jupiter",
+    "b": "Ascendant",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 2.338
+   },
+   {
+    "a": "Venus",
+    "b": "Saturn",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 2.787
+   },
+   {
+    "a": "Moon",
+    "b": "Uranus",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 3.1
+   },
+   {
+    "a": "Sun",
+    "b": "Moon",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.783
+   },
+   {
+    "a": "Sun",
+    "b": "Mars",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 3.954
+   },
+   {
+    "a": "Moon",
+    "b": "North Node",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 4.304
+   },
+   {
+    "a": "Moon",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 4.304
+   }
+  ]
+ },
+ "clara-holmes": {
+  "agent": "clara-holmes",
+  "name": "Clara Holmes",
+  "profile_sign": "Taurus",
+  "birth_local": "2002-05-02T10:15:00-04:00",
+  "birth_utc": "2002-05-02T14:15:00+00:00",
+  "birthplace": "Boston, Massachusetts",
+  "latitude": 42.3601,
+  "longitude": -71.0589,
+  "timezone": "America/New_York",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 41.9960765,
+    "latitude": -8.59e-05,
+    "speed": 0.970022,
+    "retrograde": false,
+    "sign": "Taurus",
+    "house": 11
+   },
+   "Moon": {
+    "longitude": 292.3984456,
+    "latitude": -2.9092546,
+    "speed": 12.7081557,
+    "retrograde": false,
+    "sign": "Capricorn",
+    "house": 7
+   },
+   "Mercury": {
+    "longitude": 62.7093637,
+    "latitude": 2.6348303,
+    "speed": 1.0938901,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 11
+   },
+   "Venus": {
+    "longitude": 68.3218371,
+    "latitude": 0.8352551,
+    "speed": 1.2131919,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 11
+   },
+   "Mars": {
+    "longitude": 72.7744876,
+    "latitude": 0.8333737,
+    "speed": 0.6718452,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 11
+   },
+   "Jupiter": {
+    "longitude": 101.1832746,
+    "latitude": 0.2130623,
+    "speed": 0.1618855,
+    "retrograde": false,
+    "sign": "Cancer",
+    "house": 12
+   },
+   "Saturn": {
+    "longitude": 73.6904701,
+    "latitude": -1.3563555,
+    "speed": 0.1172739,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 11
+   },
+   "Uranus": {
+    "longitude": 328.4361856,
+    "latitude": -0.7237424,
+    "speed": 0.0251129,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 8
+   },
+   "Neptune": {
+    "longitude": 310.9486935,
+    "latitude": 0.0859043,
+    "speed": 0.0060075,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 7
+   },
+   "Pluto": {
+    "longitude": 257.1548547,
+    "latitude": 10.1302775,
+    "speed": -0.0204496,
+    "retrograde": true,
+    "sign": "Sagittarius",
+    "house": 5
+   },
+   "North Node": {
+    "longitude": 78.4038506,
+    "latitude": 0.0,
+    "speed": 0.0250043,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 11
+   },
+   "South Node": {
+    "longitude": 258.4038506,
+    "latitude": -0.0,
+    "speed": 0.0250043,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 5
+   }
+  },
+  "houses": [
+   112.3655065,
+   131.5618342,
+   154.2032798,
+   183.2805763,
+   220.0810293,
+   259.1381708,
+   292.3655065,
+   311.5618342,
+   334.2032798,
+   3.2805763,
+   40.0810293,
+   79.1381708
+  ],
+  "angles": {
+   "Ascendant": 112.3655065,
+   "Midheaven": 3.2805763,
+   "Descendant": 292.3655065,
+   "IC": 183.2805763
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Moon",
+    "b": "Ascendant",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.033
+   },
+   {
+    "a": "Mercury",
+    "b": "Midheaven",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.571
+   },
+   {
+    "a": "Sun",
+    "b": "Jupiter",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.813
+   },
+   {
+    "a": "Mars",
+    "b": "Saturn",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 0.916
+   },
+   {
+    "a": "Sun",
+    "b": "Neptune",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 1.047
+   },
+   {
+    "a": "Pluto",
+    "b": "North Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 1.249
+   },
+   {
+    "a": "Pluto",
+    "b": "South Node",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 1.249
+   },
+   {
+    "a": "Mars",
+    "b": "Neptune",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 1.826
+   },
+   {
+    "a": "Venus",
+    "b": "Neptune",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.627
+   },
+   {
+    "a": "Saturn",
+    "b": "Neptune",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.742
+   },
+   {
+    "a": "Saturn",
+    "b": "Pluto",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 3.464
+   }
+  ]
+ },
+ "nadia-rahman": {
+  "agent": "nadia-rahman",
+  "name": "Nadia Rahman",
+  "profile_sign": "Leo",
+  "birth_local": "2004-08-04T14:30:00-05:00",
+  "birth_utc": "2004-08-04T19:30:00+00:00",
+  "birthplace": "Chicago, Illinois",
+  "latitude": 41.8781,
+  "longitude": -87.6298,
+  "timezone": "America/Chicago",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 132.7320883,
+    "latitude": -9.39e-05,
+    "speed": 0.9574038,
+    "retrograde": false,
+    "sign": "Leo",
+    "house": 9
+   },
+   "Moon": {
+    "longitude": 6.4216404,
+    "latitude": -2.4796374,
+    "speed": 13.2771072,
+    "retrograde": false,
+    "sign": "Aries",
+    "house": 4
+   },
+   "Mercury": {
+    "longitude": 157.6346797,
+    "latitude": -2.9094355,
+    "speed": 0.4239218,
+    "retrograde": false,
+    "sign": "Virgo",
+    "house": 10
+   },
+   "Venus": {
+    "longitude": 87.7407655,
+    "latitude": -4.0681108,
+    "speed": 0.8386156,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 8
+   },
+   "Mars": {
+    "longitude": 146.4471878,
+    "latitude": 1.1292074,
+    "speed": 0.632304,
+    "retrograde": false,
+    "sign": "Leo",
+    "house": 9
+   },
+   "Jupiter": {
+    "longitude": 169.2887873,
+    "latitude": 1.1018086,
+    "speed": 0.1921983,
+    "retrograde": false,
+    "sign": "Virgo",
+    "house": 10
+   },
+   "Saturn": {
+    "longitude": 110.2952591,
+    "latitude": -0.2290028,
+    "speed": 0.1234127,
+    "retrograde": false,
+    "sign": "Cancer",
+    "house": 8
+   },
+   "Uranus": {
+    "longitude": 335.6987264,
+    "latitude": -0.7991213,
+    "speed": -0.0356759,
+    "retrograde": true,
+    "sign": "Pisces",
+    "house": 3
+   },
+   "Neptune": {
+    "longitude": 314.0298732,
+    "latitude": -0.0686885,
+    "speed": -0.0272379,
+    "retrograde": true,
+    "sign": "Aquarius",
+    "house": 3
+   },
+   "Pluto": {
+    "longitude": 259.7177844,
+    "latitude": 8.7101417,
+    "speed": -0.0130932,
+    "retrograde": true,
+    "sign": "Sagittarius",
+    "house": 1
+   },
+   "North Node": {
+    "longitude": 35.8786004,
+    "latitude": 0.0,
+    "speed": -0.0606998,
+    "retrograde": true,
+    "sign": "Taurus",
+    "house": 6
+   },
+   "South Node": {
+    "longitude": 215.8786004,
+    "latitude": -0.0,
+    "speed": -0.0606998,
+    "retrograde": true,
+    "sign": "Scorpio",
+    "house": 12
+   }
+  },
+  "houses": [
+   233.3748845,
+   263.9597216,
+   299.9802172,
+   336.8335393,
+   8.2582028,
+   33.1075468,
+   53.3748845,
+   83.9597216,
+   119.9802172,
+   156.8335393,
+   188.2582028,
+   213.1075468
+  ],
+  "angles": {
+   "Ascendant": 233.3748845,
+   "Midheaven": 156.8335393,
+   "Descendant": 53.3748845,
+   "IC": 336.8335393
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Uranus",
+    "b": "North Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.18
+   },
+   {
+    "a": "Uranus",
+    "b": "South Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 0.18
+   },
+   {
+    "a": "Jupiter",
+    "b": "Pluto",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.429
+   },
+   {
+    "a": "Mercury",
+    "b": "Midheaven",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 0.801
+   },
+   {
+    "a": "North Node",
+    "b": "Midheaven",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 0.955
+   },
+   {
+    "a": "South Node",
+    "b": "Midheaven",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.955
+   },
+   {
+    "a": "Jupiter",
+    "b": "Saturn",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.006
+   },
+   {
+    "a": "Uranus",
+    "b": "Midheaven",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 1.135
+   },
+   {
+    "a": "Venus",
+    "b": "Mars",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.294
+   },
+   {
+    "a": "Sun",
+    "b": "Neptune",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 1.298
+   },
+   {
+    "a": "Mercury",
+    "b": "North Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 1.756
+   },
+   {
+    "a": "Mercury",
+    "b": "South Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.756
+   },
+   {
+    "a": "Mercury",
+    "b": "Uranus",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 1.936
+   },
+   {
+    "a": "Mars",
+    "b": "Ascendant",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 3.072
+   },
+   {
+    "a": "Saturn",
+    "b": "Ascendant",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.08
+   }
+  ]
+ },
+ "elias-park": {
+  "agent": "elias-park",
+  "name": "Elias Park",
+  "profile_sign": "Aquarius",
+  "birth_local": "2003-02-09T21:10:00-08:00",
+  "birth_utc": "2003-02-10T05:10:00+00:00",
+  "birthplace": "Seattle, Washington",
+  "latitude": 47.6062,
+  "longitude": -122.3321,
+  "timezone": "America/Los_Angeles",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 321.0413008,
+    "latitude": 5.54e-05,
+    "speed": 1.0121541,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 5
+   },
+   "Moon": {
+    "longitude": 59.2078643,
+    "latitude": -0.5525801,
+    "speed": 11.9709907,
+    "retrograde": false,
+    "sign": "Taurus",
+    "house": 8
+   },
+   "Mercury": {
+    "longitude": 296.4163528,
+    "latitude": -0.1755492,
+    "speed": 1.2304011,
+    "retrograde": false,
+    "sign": "Capricorn",
+    "house": 4
+   },
+   "Venus": {
+    "longitude": 276.4150061,
+    "latitude": 2.2107729,
+    "speed": 1.1413294,
+    "retrograde": false,
+    "sign": "Capricorn",
+    "house": 4
+   },
+   "Mars": {
+    "longitude": 255.4778631,
+    "latitude": 0.2652251,
+    "speed": 0.6425847,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 3
+   },
+   "Jupiter": {
+    "longitude": 132.0647945,
+    "latitude": 0.8744379,
+    "speed": -0.1302255,
+    "retrograde": true,
+    "sign": "Leo",
+    "house": 11
+   },
+   "Saturn": {
+    "longitude": 82.2721712,
+    "latitude": -1.1621699,
+    "speed": -0.022531,
+    "retrograde": true,
+    "sign": "Gemini",
+    "house": 9
+   },
+   "Uranus": {
+    "longitude": 328.3645499,
+    "latitude": -0.7104102,
+    "speed": 0.0574032,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 5
+   },
+   "Neptune": {
+    "longitude": 311.050754,
+    "latitude": 0.032518,
+    "speed": 0.037558,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 5
+   },
+   "Pluto": {
+    "longitude": 259.487921,
+    "latitude": 9.2690005,
+    "speed": 0.0220836,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 3
+   },
+   "North Node": {
+    "longitude": 65.4594187,
+    "latitude": 0.0,
+    "speed": 0.0038702,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 9
+   },
+   "South Node": {
+    "longitude": 245.4594187,
+    "latitude": -0.0,
+    "speed": 0.0038702,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 3
+   }
+  },
+  "houses": [
+   183.7230175,
+   208.8321236,
+   239.4014324,
+   274.6244876,
+   309.4956856,
+   339.4028797,
+   3.7230175,
+   28.8321236,
+   59.4014324,
+   94.6244876,
+   129.4956856,
+   159.4028797
+  ],
+  "angles": {
+   "Ascendant": 183.7230175,
+   "Midheaven": 94.6244876,
+   "Descendant": 3.7230175,
+   "IC": 274.6244876
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Moon",
+    "b": "Uranus",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.843
+   },
+   {
+    "a": "Ascendant",
+    "b": "Midheaven",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.901
+   },
+   {
+    "a": "Jupiter",
+    "b": "Neptune",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 1.014
+   },
+   {
+    "a": "Sun",
+    "b": "Saturn",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 1.231
+   },
+   {
+    "a": "Sun",
+    "b": "Pluto",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.553
+   },
+   {
+    "a": "North Node",
+    "b": "Ascendant",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 1.736
+   },
+   {
+    "a": "South Node",
+    "b": "Ascendant",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.736
+   },
+   {
+    "a": "Venus",
+    "b": "Midheaven",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 1.791
+   },
+   {
+    "a": "Venus",
+    "b": "Ascendant",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.692
+   },
+   {
+    "a": "Saturn",
+    "b": "Pluto",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 2.784
+   },
+   {
+    "a": "Moon",
+    "b": "Mercury",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.792
+   },
+   {
+    "a": "Mars",
+    "b": "Jupiter",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.413
+   },
+   {
+    "a": "Moon",
+    "b": "Ascendant",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 4.515
+   }
+  ]
+ },
+ "mara-bennett": {
+  "agent": "mara-bennett",
+  "name": "Mara Bennett",
+  "profile_sign": "Libra",
+  "birth_local": "2003-10-06T06:40:00-04:00",
+  "birth_utc": "2003-10-06T10:40:00+00:00",
+  "birthplace": "Ithaca, New York",
+  "latitude": 42.444,
+  "longitude": -76.5019,
+  "timezone": "America/New_York",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 192.7669423,
+    "latitude": -0.0001921,
+    "speed": 0.9856374,
+    "retrograde": false,
+    "sign": "Libra",
+    "house": 1
+   },
+   "Moon": {
+    "longitude": 328.0206928,
+    "latitude": -5.136523,
+    "speed": 12.9642421,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 5
+   },
+   "Mercury": {
+    "longitude": 178.9623094,
+    "latitude": 1.9240876,
+    "speed": 1.6742122,
+    "retrograde": false,
+    "sign": "Virgo",
+    "house": 12
+   },
+   "Venus": {
+    "longitude": 205.8399197,
+    "latitude": 0.7980717,
+    "speed": 1.2439076,
+    "retrograde": false,
+    "sign": "Libra",
+    "house": 1
+   },
+   "Mars": {
+    "longitude": 330.6757546,
+    "latitude": -4.1351255,
+    "speed": 0.1205521,
+    "retrograde": false,
+    "sign": "Pisces",
+    "house": 5
+   },
+   "Jupiter": {
+    "longitude": 158.4283182,
+    "latitude": 0.8935204,
+    "speed": 0.1971188,
+    "retrograde": false,
+    "sign": "Virgo",
+    "house": 11
+   },
+   "Saturn": {
+    "longitude": 102.885874,
+    "latitude": -0.7370259,
+    "speed": 0.0357619,
+    "retrograde": false,
+    "sign": "Cancer",
+    "house": 10
+   },
+   "Uranus": {
+    "longitude": 329.335032,
+    "latitude": -0.7822713,
+    "speed": -0.0253996,
+    "retrograde": true,
+    "sign": "Aquarius",
+    "house": 5
+   },
+   "Neptune": {
+    "longitude": 310.4751344,
+    "latitude": -0.0105517,
+    "speed": -0.0089925,
+    "retrograde": true,
+    "sign": "Aquarius",
+    "house": 4
+   },
+   "Pluto": {
+    "longitude": 257.6307085,
+    "latitude": 8.9080086,
+    "speed": 0.0202179,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 3
+   },
+   "North Node": {
+    "longitude": 51.1212787,
+    "latitude": 0.0,
+    "speed": -0.0981524,
+    "retrograde": true,
+    "sign": "Taurus",
+    "house": 8
+   },
+   "South Node": {
+    "longitude": 231.1212787,
+    "latitude": -0.0,
+    "speed": -0.0981524,
+    "retrograde": true,
+    "sign": "Scorpio",
+    "house": 2
+   }
+  },
+  "houses": [
+   186.3815063,
+   212.6496299,
+   243.4133047,
+   277.5114935,
+   311.2712754,
+   341.2425606,
+   6.3815063,
+   32.6496299,
+   63.4133047,
+   97.5114935,
+   131.2712754,
+   161.2425606
+  ],
+  "angles": {
+   "Ascendant": 186.3815063,
+   "Midheaven": 97.5114935,
+   "Descendant": 6.3815063,
+   "IC": 277.5114935
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Sun",
+    "b": "Saturn",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.119
+   },
+   {
+    "a": "Jupiter",
+    "b": "Midheaven",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.917
+   },
+   {
+    "a": "Ascendant",
+    "b": "Midheaven",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 1.13
+   },
+   {
+    "a": "Moon",
+    "b": "Uranus",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 1.314
+   },
+   {
+    "a": "Mars",
+    "b": "Uranus",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 1.341
+   },
+   {
+    "a": "Moon",
+    "b": "Venus",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.181
+   },
+   {
+    "a": "Sun",
+    "b": "Neptune",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.292
+   },
+   {
+    "a": "Moon",
+    "b": "Mars",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 2.655
+   },
+   {
+    "a": "Venus",
+    "b": "Uranus",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.495
+   },
+   {
+    "a": "Sun",
+    "b": "Pluto",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 4.864
+   }
+  ]
+ },
+ "orla-mclocklan": {
+  "agent": "orla-mclocklan",
+  "name": "Orla McLocklan",
+  "profile_sign": "Scorpio",
+  "birth_local": "2002-11-03T05:35:00+00:00",
+  "birth_utc": "2002-11-03T05:35:00+00:00",
+  "birthplace": "Dublin, Ireland",
+  "latitude": 53.3498,
+  "longitude": -6.2603,
+  "timezone": "Europe/Dublin",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 220.6216566,
+    "latitude": 0.0001204,
+    "speed": 1.0017097,
+    "retrograde": false,
+    "sign": "Scorpio",
+    "house": 1
+   },
+   "Moon": {
+    "longitude": 197.6204066,
+    "latitude": 4.0772944,
+    "speed": 15.1430418,
+    "retrograde": false,
+    "sign": "Libra",
+    "house": 12
+   },
+   "Mercury": {
+    "longitude": 213.7990254,
+    "latitude": 1.0879675,
+    "speed": 1.6570277,
+    "retrograde": false,
+    "sign": "Scorpio",
+    "house": 1
+   },
+   "Venus": {
+    "longitude": 216.2408719,
+    "latitude": -5.1249837,
+    "speed": -0.5949467,
+    "retrograde": true,
+    "sign": "Scorpio",
+    "house": 1
+   },
+   "Mars": {
+    "longitude": 191.8135605,
+    "latitude": 1.0164723,
+    "speed": 0.639729,
+    "retrograde": false,
+    "sign": "Libra",
+    "house": 12
+   },
+   "Jupiter": {
+    "longitude": 136.5642989,
+    "latitude": 0.5555105,
+    "speed": 0.0950721,
+    "retrograde": false,
+    "sign": "Leo",
+    "house": 10
+   },
+   "Saturn": {
+    "longitude": 88.6162286,
+    "latitude": -1.3352513,
+    "speed": -0.0406581,
+    "retrograde": true,
+    "sign": "Gemini",
+    "house": 9
+   },
+   "Uranus": {
+    "longitude": 324.9086873,
+    "latitude": -0.7513535,
+    "speed": -0.0008982,
+    "retrograde": true,
+    "sign": "Aquarius",
+    "house": 4
+   },
+   "Neptune": {
+    "longitude": 308.2479134,
+    "latitude": 0.0517764,
+    "speed": 0.0077042,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 4
+   },
+   "Pluto": {
+    "longitude": 256.1176554,
+    "latitude": 9.3221813,
+    "speed": 0.0325163,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 2
+   },
+   "North Node": {
+    "longitude": 68.9102607,
+    "latitude": 0.0,
+    "speed": -0.0672391,
+    "retrograde": true,
+    "sign": "Gemini",
+    "house": 8
+   },
+   "South Node": {
+    "longitude": 248.9102607,
+    "latitude": -0.0,
+    "speed": -0.0672391,
+    "retrograde": true,
+    "sign": "Sagittarius",
+    "house": 2
+   }
+  },
+  "houses": [
+   200.4759951,
+   226.3735641,
+   259.1536028,
+   297.7170666,
+   332.6564551,
+   359.841048,
+   20.4759951,
+   46.3735641,
+   79.1536028,
+   117.7170666,
+   152.6564551,
+   179.841048
+  ],
+  "angles": {
+   "Ascendant": 200.4759951,
+   "Midheaven": 117.7170666,
+   "Descendant": 20.4759951,
+   "IC": 297.7170666
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Jupiter",
+    "b": "Pluto",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 0.447
+   },
+   {
+    "a": "Neptune",
+    "b": "North Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 0.662
+   },
+   {
+    "a": "Neptune",
+    "b": "South Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.662
+   },
+   {
+    "a": "Moon",
+    "b": "Jupiter",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.056
+   },
+   {
+    "a": "Moon",
+    "b": "Pluto",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.503
+   },
+   {
+    "a": "Venus",
+    "b": "Neptune",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.007
+   },
+   {
+    "a": "Sun",
+    "b": "Neptune",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.374
+   },
+   {
+    "a": "Mercury",
+    "b": "Venus",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 2.442
+   },
+   {
+    "a": "Moon",
+    "b": "Ascendant",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 2.856
+   },
+   {
+    "a": "Mars",
+    "b": "North Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.903
+   },
+   {
+    "a": "Mars",
+    "b": "South Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 2.903
+   },
+   {
+    "a": "Mars",
+    "b": "Neptune",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.566
+   },
+   {
+    "a": "Saturn",
+    "b": "Uranus",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.708
+   },
+   {
+    "a": "Jupiter",
+    "b": "Ascendant",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 3.912
+   },
+   {
+    "a": "Sun",
+    "b": "Venus",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 4.381
+   }
+  ]
+ },
+ "samuel-reed": {
+  "agent": "samuel-reed",
+  "name": "Samuel Reed",
+  "profile_sign": "Gemini",
+  "birth_local": "2004-06-11T12:25:00-04:00",
+  "birth_utc": "2004-06-11T16:25:00+00:00",
+  "birthplace": "Philadelphia, Pennsylvania",
+  "latitude": 39.9526,
+  "longitude": -75.1652,
+  "timezone": "America/New_York",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 81.063807,
+    "latitude": -8.92e-05,
+    "speed": 0.9557899,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 10
+   },
+   "Moon": {
+    "longitude": 12.9693005,
+    "latitude": -2.4140889,
+    "speed": 12.4929527,
+    "retrograde": false,
+    "sign": "Aries",
+    "house": 8
+   },
+   "Mercury": {
+    "longitude": 72.3236855,
+    "latitude": -0.1576299,
+    "speed": 2.1023379,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 9
+   },
+   "Venus": {
+    "longitude": 75.828735,
+    "latitude": -0.9538327,
+    "speed": -0.605063,
+    "retrograde": true,
+    "sign": "Gemini",
+    "house": 10
+   },
+   "Mars": {
+    "longitude": 112.322075,
+    "latitude": 1.2409852,
+    "speed": 0.630276,
+    "retrograde": false,
+    "sign": "Cancer",
+    "house": 11
+   },
+   "Jupiter": {
+    "longitude": 160.9496869,
+    "latitude": 1.2136719,
+    "speed": 0.1035857,
+    "retrograde": false,
+    "sign": "Virgo",
+    "house": 12
+   },
+   "Saturn": {
+    "longitude": 103.3808818,
+    "latitude": -0.3076763,
+    "speed": 0.12351,
+    "retrograde": false,
+    "sign": "Cancer",
+    "house": 10
+   },
+   "Uranus": {
+    "longitude": 336.7955562,
+    "latitude": -0.7709416,
+    "speed": -0.0008299,
+    "retrograde": true,
+    "sign": "Pisces",
+    "house": 6
+   },
+   "Neptune": {
+    "longitude": 315.2271358,
+    "latitude": -0.057535,
+    "speed": -0.012925,
+    "retrograde": true,
+    "sign": "Aquarius",
+    "house": 5
+   },
+   "Pluto": {
+    "longitude": 260.9005283,
+    "latitude": 8.915466,
+    "speed": -0.026551,
+    "retrograde": true,
+    "sign": "Sagittarius",
+    "house": 4
+   },
+   "North Node": {
+    "longitude": 40.6276929,
+    "latitude": 0.0,
+    "speed": 0.0250157,
+    "retrograde": false,
+    "sign": "Taurus",
+    "house": 9
+   },
+   "South Node": {
+    "longitude": 220.6276929,
+    "latitude": -0.0,
+    "speed": 0.0250157,
+    "retrograde": false,
+    "sign": "Scorpio",
+    "house": 3
+   }
+  },
+  "houses": [
+   165.1700969,
+   190.0189187,
+   219.6010446,
+   252.8671816,
+   286.7463715,
+   317.9187792,
+   345.1700969,
+   10.0189187,
+   39.6010446,
+   72.8671816,
+   106.7463715,
+   137.9187792
+  ],
+  "angles": {
+   "Ascendant": 165.1700969,
+   "Midheaven": 72.8671816,
+   "Descendant": 345.1700969,
+   "IC": 252.8671816
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Moon",
+    "b": "Midheaven",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.102
+   },
+   {
+    "a": "Sun",
+    "b": "Pluto",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.163
+   },
+   {
+    "a": "Jupiter",
+    "b": "North Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 0.322
+   },
+   {
+    "a": "Jupiter",
+    "b": "South Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.322
+   },
+   {
+    "a": "Moon",
+    "b": "Saturn",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.412
+   },
+   {
+    "a": "Mercury",
+    "b": "Midheaven",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 0.543
+   },
+   {
+    "a": "Venus",
+    "b": "Neptune",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 0.602
+   },
+   {
+    "a": "Moon",
+    "b": "Mercury",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.646
+   },
+   {
+    "a": "Venus",
+    "b": "Ascendant",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.659
+   },
+   {
+    "a": "Mercury",
+    "b": "Jupiter",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 1.374
+   },
+   {
+    "a": "Saturn",
+    "b": "Ascendant",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.789
+   },
+   {
+    "a": "Jupiter",
+    "b": "Midheaven",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 1.917
+   },
+   {
+    "a": "Moon",
+    "b": "Neptune",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 2.258
+   },
+   {
+    "a": "Ascendant",
+    "b": "Midheaven",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.303
+   },
+   {
+    "a": "Neptune",
+    "b": "Midheaven",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.36
+   },
+   {
+    "a": "Jupiter",
+    "b": "Saturn",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 2.431
+   },
+   {
+    "a": "Saturn",
+    "b": "North Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 2.753
+   },
+   {
+    "a": "Saturn",
+    "b": "South Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.753
+   },
+   {
+    "a": "Mercury",
+    "b": "Ascendant",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.846
+   },
+   {
+    "a": "Moon",
+    "b": "Venus",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 2.859
+   },
+   {
+    "a": "Mercury",
+    "b": "Neptune",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.903
+   },
+   {
+    "a": "Venus",
+    "b": "Midheaven",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 2.962
+   },
+   {
+    "a": "Mercury",
+    "b": "Venus",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 3.505
+   },
+   {
+    "a": "Uranus",
+    "b": "North Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 3.832
+   },
+   {
+    "a": "Uranus",
+    "b": "South Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.832
+   }
+  ]
+ },
+ "leila-mensah": {
+  "agent": "leila-mensah",
+  "name": "Leila Mensah",
+  "profile_sign": "Pisces",
+  "birth_local": "2003-03-03T16:50:00-06:00",
+  "birth_utc": "2003-03-03T22:50:00+00:00",
+  "birthplace": "Minneapolis, Minnesota",
+  "latitude": 44.9778,
+  "longitude": -93.265,
+  "timezone": "America/Chicago",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 342.9429944,
+    "latitude": -9.09e-05,
+    "speed": 1.0029829,
+    "retrograde": false,
+    "sign": "Pisces",
+    "house": 7
+   },
+   "Moon": {
+    "longitude": 352.5296021,
+    "latitude": -4.7162733,
+    "speed": 12.2843483,
+    "retrograde": false,
+    "sign": "Pisces",
+    "house": 8
+   },
+   "Mercury": {
+    "longitude": 328.112625,
+    "latitude": -2.1311711,
+    "speed": 1.6532161,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 6
+   },
+   "Venus": {
+    "longitude": 301.677096,
+    "latitude": 0.7785337,
+    "speed": 1.1787384,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 5
+   },
+   "Mars": {
+    "longitude": 269.4035473,
+    "latitude": -0.0632853,
+    "speed": 0.6378277,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 5
+   },
+   "Jupiter": {
+    "longitude": 129.5686996,
+    "latitude": 0.8892857,
+    "speed": -0.093328,
+    "retrograde": true,
+    "sign": "Leo",
+    "house": 12
+   },
+   "Saturn": {
+    "longitude": 82.2227689,
+    "latitude": -1.0851617,
+    "speed": 0.0181108,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 10
+   },
+   "Uranus": {
+    "longitude": 329.613373,
+    "latitude": -0.7116768,
+    "speed": 0.0565478,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 6
+   },
+   "Neptune": {
+    "longitude": 311.8315378,
+    "latitude": 0.0287474,
+    "speed": 0.03361,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 6
+   },
+   "Pluto": {
+    "longitude": 259.8479838,
+    "latitude": 9.3408544,
+    "speed": 0.010725,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 4
+   },
+   "North Node": {
+    "longitude": 62.9682355,
+    "latitude": 0.0,
+    "speed": -0.2239414,
+    "retrograde": true,
+    "sign": "Gemini",
+    "house": 10
+   },
+   "South Node": {
+    "longitude": 242.9682355,
+    "latitude": -0.0,
+    "speed": -0.2239414,
+    "retrograde": true,
+    "sign": "Sagittarius",
+    "house": 4
+   }
+  },
+  "houses": [
+   150.1056232,
+   171.9951883,
+   199.468477,
+   232.9284798,
+   269.1615308,
+   302.2137411,
+   330.1056232,
+   351.9951883,
+   19.468477,
+   52.9284798,
+   89.1615308,
+   122.2137411
+  ],
+  "angles": {
+   "Ascendant": 150.1056232,
+   "Midheaven": 52.9284798,
+   "Descendant": 330.1056232,
+   "IC": 232.9284798
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Mars",
+    "b": "Uranus",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.21
+   },
+   {
+    "a": "Moon",
+    "b": "Saturn",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.307
+   },
+   {
+    "a": "Moon",
+    "b": "Midheaven",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.399
+   },
+   {
+    "a": "Uranus",
+    "b": "Ascendant",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.492
+   },
+   {
+    "a": "Mars",
+    "b": "Ascendant",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 0.702
+   },
+   {
+    "a": "Mercury",
+    "b": "Mars",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.291
+   },
+   {
+    "a": "Venus",
+    "b": "North Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 1.291
+   },
+   {
+    "a": "Venus",
+    "b": "South Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.291
+   },
+   {
+    "a": "Mercury",
+    "b": "Uranus",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 1.501
+   },
+   {
+    "a": "Mercury",
+    "b": "Ascendant",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 1.993
+   },
+   {
+    "a": "Jupiter",
+    "b": "Neptune",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 2.263
+   },
+   {
+    "a": "Saturn",
+    "b": "Pluto",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 2.375
+   },
+   {
+    "a": "Moon",
+    "b": "Pluto",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.682
+   },
+   {
+    "a": "North Node",
+    "b": "Ascendant",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.863
+   },
+   {
+    "a": "South Node",
+    "b": "Ascendant",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.863
+   },
+   {
+    "a": "Uranus",
+    "b": "North Node",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 3.355
+   },
+   {
+    "a": "Uranus",
+    "b": "South Node",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 3.355
+   }
+  ]
+ },
+ "hans-kohlberg": {
+  "agent": "hans-kohlberg",
+  "name": "Hans Kohlberg",
+  "profile_sign": "Sagittarius",
+  "birth_local": "2001-12-19T23:05:00+01:00",
+  "birth_utc": "2001-12-19T22:05:00+00:00",
+  "birthplace": "Heidelberg, Germany",
+  "latitude": 49.3988,
+  "longitude": 8.6724,
+  "timezone": "Europe/Berlin",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 268.0788419,
+    "latitude": -9.22e-05,
+    "speed": 1.0183315,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 4
+   },
+   "Moon": {
+    "longitude": 325.9818863,
+    "latitude": -4.5259429,
+    "speed": 11.9650939,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 6
+   },
+   "Mercury": {
+    "longitude": 276.4782737,
+    "latitude": -2.0531465,
+    "speed": 1.587199,
+    "retrograde": false,
+    "sign": "Capricorn",
+    "house": 4
+   },
+   "Venus": {
+    "longitude": 261.9593779,
+    "latitude": 0.0769243,
+    "speed": 1.2586234,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 4
+   },
+   "Mars": {
+    "longitude": 338.0383035,
+    "latitude": -0.9492433,
+    "speed": 0.731698,
+    "retrograde": false,
+    "sign": "Pisces",
+    "house": 6
+   },
+   "Jupiter": {
+    "longitude": 102.2730574,
+    "latitude": -0.0260421,
+    "speed": -0.1280854,
+    "retrograde": true,
+    "sign": "Cancer",
+    "house": 10
+   },
+   "Saturn": {
+    "longitude": 70.172729,
+    "latitude": -1.8407541,
+    "speed": -0.0758998,
+    "retrograde": true,
+    "sign": "Gemini",
+    "house": 10
+   },
+   "Uranus": {
+    "longitude": 321.9390543,
+    "latitude": -0.7070548,
+    "speed": 0.0393865,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 6
+   },
+   "Neptune": {
+    "longitude": 307.0463302,
+    "latitude": 0.1076954,
+    "speed": 0.0311245,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 5
+   },
+   "Pluto": {
+    "longitude": 255.5911747,
+    "latitude": 9.7597641,
+    "speed": 0.0377989,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 4
+   },
+   "North Node": {
+    "longitude": 87.1485968,
+    "latitude": 0.0,
+    "speed": -0.0018867,
+    "retrograde": true,
+    "sign": "Gemini",
+    "house": 10
+   },
+   "South Node": {
+    "longitude": 267.1485968,
+    "latitude": -0.0,
+    "speed": -0.0018867,
+    "retrograde": true,
+    "sign": "Sagittarius",
+    "house": 4
+   }
+  },
+  "houses": [
+   164.4476479,
+   186.9151045,
+   215.4325567,
+   250.1177551,
+   286.6629286,
+   318.4575941,
+   344.4476479,
+   6.9151045,
+   35.4325567,
+   70.1177551,
+   106.6629286,
+   138.4575941
+  ],
+  "angles": {
+   "Ascendant": 164.4476479,
+   "Midheaven": 70.1177551,
+   "Descendant": 344.4476479,
+   "IC": 250.1177551
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Venus",
+    "b": "Uranus",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.02
+   },
+   {
+    "a": "Saturn",
+    "b": "Midheaven",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 0.055
+   },
+   {
+    "a": "Sun",
+    "b": "North Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.93
+   },
+   {
+    "a": "Sun",
+    "b": "South Node",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 0.93
+   },
+   {
+    "a": "Pluto",
+    "b": "Ascendant",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 1.144
+   },
+   {
+    "a": "Moon",
+    "b": "North Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 1.167
+   },
+   {
+    "a": "Moon",
+    "b": "South Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.167
+   },
+   {
+    "a": "Mercury",
+    "b": "Mars",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.56
+   },
+   {
+    "a": "Mars",
+    "b": "Midheaven",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.079
+   },
+   {
+    "a": "Sun",
+    "b": "Moon",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 2.097
+   },
+   {
+    "a": "Mars",
+    "b": "Saturn",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.134
+   },
+   {
+    "a": "Jupiter",
+    "b": "Ascendant",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 2.175
+   },
+   {
+    "a": "Neptune",
+    "b": "Midheaven",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.071
+   },
+   {
+    "a": "Saturn",
+    "b": "Neptune",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.126
+   },
+   {
+    "a": "Moon",
+    "b": "Venus",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 4.023
+   },
+   {
+    "a": "Moon",
+    "b": "Uranus",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 4.043
+   }
+  ]
+ },
+ "mateo-alvarez": {
+  "agent": "mateo-alvarez",
+  "name": "Mateo Alvarez",
+  "profile_sign": "Aries",
+  "birth_local": "2003-04-02T09:55:00-08:00",
+  "birth_utc": "2003-04-02T17:55:00+00:00",
+  "birthplace": "Sacramento, California",
+  "latitude": 38.5816,
+  "longitude": -121.4944,
+  "timezone": "America/Los_Angeles",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 12.5780342,
+    "latitude": -6.31e-05,
+    "speed": 0.9866205,
+    "retrograde": false,
+    "sign": "Aries",
+    "house": 11
+   },
+   "Moon": {
+    "longitude": 22.8780769,
+    "latitude": -3.121104,
+    "speed": 11.8770266,
+    "retrograde": false,
+    "sign": "Aries",
+    "house": 11
+   },
+   "Mercury": {
+    "longitude": 24.5999838,
+    "latitude": 0.5788005,
+    "speed": 1.9425558,
+    "retrograde": false,
+    "sign": "Aries",
+    "house": 11
+   },
+   "Venus": {
+    "longitude": 337.1859027,
+    "latitude": -0.9166624,
+    "speed": 1.2016637,
+    "retrograde": false,
+    "sign": "Pisces",
+    "house": 10
+   },
+   "Mars": {
+    "longitude": 288.2065128,
+    "latitude": -0.6760572,
+    "speed": 0.622019,
+    "retrograde": false,
+    "sign": "Capricorn",
+    "house": 7
+   },
+   "Jupiter": {
+    "longitude": 128.063823,
+    "latitude": 0.8726503,
+    "speed": -0.0044237,
+    "retrograde": true,
+    "sign": "Leo",
+    "house": 2
+   },
+   "Saturn": {
+    "longitude": 83.5459997,
+    "latitude": -0.9855558,
+    "speed": 0.0688061,
+    "retrograde": false,
+    "sign": "Gemini",
+    "house": 12
+   },
+   "Uranus": {
+    "longitude": 331.1738224,
+    "latitude": -0.7204091,
+    "speed": 0.0465744,
+    "retrograde": false,
+    "sign": "Pisces",
+    "house": 9
+   },
+   "Neptune": {
+    "longitude": 312.6834429,
+    "latitude": 0.0236752,
+    "speed": 0.0225932,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 9
+   },
+   "Pluto": {
+    "longitude": 259.9202987,
+    "latitude": 9.44725,
+    "speed": -0.0058194,
+    "retrograde": true,
+    "sign": "Sagittarius",
+    "house": 6
+   },
+   "North Node": {
+    "longitude": 60.2974711,
+    "latitude": 0.0,
+    "speed": -0.1092156,
+    "retrograde": true,
+    "sign": "Gemini",
+    "house": 12
+   },
+   "South Node": {
+    "longitude": 240.2974711,
+    "latitude": -0.0,
+    "speed": -0.1092156,
+    "retrograde": true,
+    "sign": "Sagittarius",
+    "house": 6
+   }
+  },
+  "houses": [
+   88.2954849,
+   108.9507696,
+   130.3673753,
+   156.1450941,
+   189.7347586,
+   230.2602844,
+   268.2954849,
+   288.9507696,
+   310.3673753,
+   336.1450941,
+   9.7347586,
+   50.2602844
+  ],
+  "angles": {
+   "Ascendant": 88.2954849,
+   "Midheaven": 336.1450941,
+   "Descendant": 268.2954849,
+   "IC": 156.1450941
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Sun",
+    "b": "Neptune",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.105
+   },
+   {
+    "a": "Moon",
+    "b": "Saturn",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.668
+   },
+   {
+    "a": "Uranus",
+    "b": "North Node",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.876
+   },
+   {
+    "a": "Uranus",
+    "b": "South Node",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.876
+   },
+   {
+    "a": "Venus",
+    "b": "Midheaven",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 1.041
+   },
+   {
+    "a": "Mercury",
+    "b": "Saturn",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.054
+   },
+   {
+    "a": "Moon",
+    "b": "Mercury",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 1.722
+   },
+   {
+    "a": "Uranus",
+    "b": "Ascendant",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.878
+   },
+   {
+    "a": "Moon",
+    "b": "Pluto",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.958
+   },
+   {
+    "a": "Saturn",
+    "b": "Pluto",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 3.626
+   },
+   {
+    "a": "Mercury",
+    "b": "Ascendant",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 3.696
+   },
+   {
+    "a": "Sun",
+    "b": "Jupiter",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 4.514
+   },
+   {
+    "a": "Moon",
+    "b": "Mars",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 4.672
+   }
+  ]
+ },
+ "amara-okafor": {
+  "agent": "amara-okafor",
+  "name": "Amara Okafor",
+  "profile_sign": "Cancer",
+  "birth_local": "2005-07-09T19:20:00-04:00",
+  "birth_utc": "2005-07-09T23:20:00+00:00",
+  "birthplace": "Atlanta, Georgia",
+  "latitude": 33.749,
+  "longitude": -84.388,
+  "timezone": "America/New_York",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 107.8238654,
+    "latitude": 0.0001226,
+    "speed": 0.9537692,
+    "retrograde": false,
+    "sign": "Cancer",
+    "house": 7
+   },
+   "Moon": {
+    "longitude": 145.746501,
+    "latitude": 3.9607454,
+    "speed": 11.8368587,
+    "retrograde": false,
+    "sign": "Leo",
+    "house": 8
+   },
+   "Mercury": {
+    "longitude": 134.0590823,
+    "latitude": -0.4404117,
+    "speed": 0.907523,
+    "retrograde": false,
+    "sign": "Leo",
+    "house": 8
+   },
+   "Venus": {
+    "longitude": 134.2224504,
+    "latitude": 1.6511251,
+    "speed": 1.2104729,
+    "retrograde": false,
+    "sign": "Leo",
+    "house": 8
+   },
+   "Mars": {
+    "longitude": 18.7625985,
+    "latitude": -2.6273623,
+    "speed": 0.6434832,
+    "retrograde": false,
+    "sign": "Aries",
+    "house": 4
+   },
+   "Jupiter": {
+    "longitude": 190.6570453,
+    "latitude": 1.273145,
+    "speed": 0.0959935,
+    "retrograde": false,
+    "sign": "Libra",
+    "house": 9
+   },
+   "Saturn": {
+    "longitude": 119.1598864,
+    "latitude": 0.2631645,
+    "speed": 0.1276644,
+    "retrograde": false,
+    "sign": "Cancer",
+    "house": 7
+   },
+   "Uranus": {
+    "longitude": 340.5202054,
+    "latitude": -0.7931377,
+    "speed": -0.0191653,
+    "retrograde": true,
+    "sign": "Pisces",
+    "house": 3
+   },
+   "Neptune": {
+    "longitude": 316.9677494,
+    "latitude": -0.1328833,
+    "speed": -0.0228226,
+    "retrograde": true,
+    "sign": "Aquarius",
+    "house": 2
+   },
+   "Pluto": {
+    "longitude": 262.5258182,
+    "latitude": 8.2239829,
+    "speed": -0.0231397,
+    "retrograde": true,
+    "sign": "Sagittarius",
+    "house": 12
+   },
+   "North Node": {
+    "longitude": 17.9439259,
+    "latitude": 0.0,
+    "speed": -0.1465421,
+    "retrograde": true,
+    "sign": "Aries",
+    "house": 4
+   },
+   "South Node": {
+    "longitude": 197.9439259,
+    "latitude": -0.0,
+    "speed": -0.1465421,
+    "retrograde": true,
+    "sign": "Libra",
+    "house": 10
+   }
+  },
+  "houses": [
+   267.0515181,
+   302.1153502,
+   340.3660052,
+   14.7715545,
+   42.4663465,
+   65.4903933,
+   87.0515181,
+   122.1153502,
+   160.3660052,
+   194.7715545,
+   222.4663465,
+   245.4903933
+  ],
+  "angles": {
+   "Ascendant": 267.0515181,
+   "Midheaven": 194.7715545,
+   "Descendant": 87.0515181,
+   "IC": 14.7715545
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Sun",
+    "b": "North Node",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.12
+   },
+   {
+    "a": "Sun",
+    "b": "South Node",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.12
+   },
+   {
+    "a": "Mercury",
+    "b": "Venus",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 0.163
+   },
+   {
+    "a": "Venus",
+    "b": "Midheaven",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.549
+   },
+   {
+    "a": "Mercury",
+    "b": "Midheaven",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.712
+   },
+   {
+    "a": "Mars",
+    "b": "North Node",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 0.819
+   },
+   {
+    "a": "Mars",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.819
+   },
+   {
+    "a": "Sun",
+    "b": "Mars",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 0.939
+   },
+   {
+    "a": "Neptune",
+    "b": "North Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 0.976
+   },
+   {
+    "a": "Neptune",
+    "b": "South Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 0.976
+   },
+   {
+    "a": "Moon",
+    "b": "Ascendant",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 1.305
+   },
+   {
+    "a": "Mars",
+    "b": "Neptune",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.795
+   },
+   {
+    "a": "Neptune",
+    "b": "Midheaven",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 2.196
+   },
+   {
+    "a": "Venus",
+    "b": "Neptune",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 2.745
+   },
+   {
+    "a": "Mercury",
+    "b": "Neptune",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 2.909
+   },
+   {
+    "a": "Sun",
+    "b": "Midheaven",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 3.052
+   },
+   {
+    "a": "North Node",
+    "b": "Midheaven",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 3.172
+   },
+   {
+    "a": "South Node",
+    "b": "Midheaven",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 3.172
+   },
+   {
+    "a": "Moon",
+    "b": "Pluto",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.221
+   },
+   {
+    "a": "Mercury",
+    "b": "Jupiter",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 3.402
+   },
+   {
+    "a": "Venus",
+    "b": "Jupiter",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 3.565
+   },
+   {
+    "a": "Venus",
+    "b": "North Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.721
+   },
+   {
+    "a": "Venus",
+    "b": "South Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 3.721
+   },
+   {
+    "a": "Mars",
+    "b": "Pluto",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.763
+   },
+   {
+    "a": "Mercury",
+    "b": "North Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.885
+   },
+   {
+    "a": "Mercury",
+    "b": "South Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 3.885
+   },
+   {
+    "a": "Mars",
+    "b": "Midheaven",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 3.991
+   }
+  ]
+ },
+ "irene-cho": {
+  "agent": "irene-cho",
+  "name": "Irene Cho",
+  "profile_sign": "Ophiuchus",
+  "birth_local": "2004-12-08T11:11:00-08:00",
+  "birth_utc": "2004-12-08T19:11:00+00:00",
+  "birthplace": "Seattle, Washington",
+  "latitude": 47.6062,
+  "longitude": -122.3321,
+  "timezone": "America/Los_Angeles",
+  "house_system": "Placidus",
+  "zodiac": "Tropical",
+  "planets": {
+   "Sun": {
+    "longitude": 257.0472701,
+    "latitude": -6.2e-06,
+    "speed": 1.0162093,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 10
+   },
+   "Moon": {
+    "longitude": 212.5832235,
+    "latitude": -0.1173055,
+    "speed": 13.9549242,
+    "retrograde": false,
+    "sign": "Scorpio",
+    "house": 8
+   },
+   "Mercury": {
+    "longitude": 260.7391881,
+    "latitude": 1.1113694,
+    "speed": -1.3298203,
+    "retrograde": true,
+    "sign": "Sagittarius",
+    "house": 10
+   },
+   "Venus": {
+    "longitude": 230.1332094,
+    "latitude": 1.5338995,
+    "speed": 1.2448583,
+    "retrograde": false,
+    "sign": "Scorpio",
+    "house": 9
+   },
+   "Mars": {
+    "longitude": 228.5031298,
+    "latitude": 0.3865979,
+    "speed": 0.6775399,
+    "retrograde": false,
+    "sign": "Scorpio",
+    "house": 9
+   },
+   "Jupiter": {
+    "longitude": 194.4432678,
+    "latitude": 1.2127576,
+    "speed": 0.1476104,
+    "retrograde": false,
+    "sign": "Libra",
+    "house": 8
+   },
+   "Saturn": {
+    "longitude": 116.4981778,
+    "latitude": -0.0544634,
+    "speed": -0.0533926,
+    "retrograde": true,
+    "sign": "Cancer",
+    "house": 6
+   },
+   "Uranus": {
+    "longitude": 333.1821855,
+    "latitude": -0.7565423,
+    "speed": 0.0226979,
+    "retrograde": false,
+    "sign": "Pisces",
+    "house": 1
+   },
+   "Neptune": {
+    "longitude": 313.1753701,
+    "latitude": -0.0880517,
+    "speed": 0.0242319,
+    "retrograde": false,
+    "sign": "Aquarius",
+    "house": 1
+   },
+   "Pluto": {
+    "longitude": 261.8571978,
+    "latitude": 8.0735448,
+    "speed": 0.0376279,
+    "retrograde": false,
+    "sign": "Sagittarius",
+    "house": 10
+   },
+   "North Node": {
+    "longitude": 31.280929,
+    "latitude": 0.0,
+    "speed": -0.0025106,
+    "retrograde": true,
+    "sign": "Taurus",
+    "house": 2
+   },
+   "South Node": {
+    "longitude": 211.280929,
+    "latitude": -0.0,
+    "speed": -0.0025106,
+    "retrograde": true,
+    "sign": "Scorpio",
+    "house": 8
+   }
+  },
+  "houses": [
+   310.4976984,
+   5.244926,
+   41.5351551,
+   65.2212403,
+   84.3981485,
+   103.90019,
+   130.4976984,
+   185.244926,
+   221.5351551,
+   245.2212403,
+   264.3981485,
+   283.90019
+  ],
+  "angles": {
+   "Ascendant": 310.4976984,
+   "Midheaven": 245.2212403,
+   "Descendant": 130.4976984,
+   "IC": 65.2212403
+  },
+  "aspects": [
+   {
+    "a": "North Node",
+    "b": "South Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 0.0
+   },
+   {
+    "a": "Moon",
+    "b": "Uranus",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 0.599
+   },
+   {
+    "a": "Mercury",
+    "b": "Pluto",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 1.118
+   },
+   {
+    "a": "Jupiter",
+    "b": "Neptune",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 1.268
+   },
+   {
+    "a": "Moon",
+    "b": "North Node",
+    "aspect": "Opposition",
+    "angle": 180,
+    "orb": 1.302
+   },
+   {
+    "a": "Moon",
+    "b": "South Node",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 1.302
+   },
+   {
+    "a": "Venus",
+    "b": "Mars",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 1.63
+   },
+   {
+    "a": "Uranus",
+    "b": "North Node",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 1.901
+   },
+   {
+    "a": "Uranus",
+    "b": "South Node",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 1.901
+   },
+   {
+    "a": "Uranus",
+    "b": "Midheaven",
+    "aspect": "Square",
+    "angle": 90,
+    "orb": 2.039
+   },
+   {
+    "a": "Sun",
+    "b": "Jupiter",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 2.604
+   },
+   {
+    "a": "Neptune",
+    "b": "Ascendant",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 2.678
+   },
+   {
+    "a": "Sun",
+    "b": "Mercury",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 3.692
+   },
+   {
+    "a": "Sun",
+    "b": "Neptune",
+    "aspect": "Sextile",
+    "angle": 60,
+    "orb": 3.872
+   },
+   {
+    "a": "Jupiter",
+    "b": "Ascendant",
+    "aspect": "Trine",
+    "angle": 120,
+    "orb": 3.946
+   },
+   {
+    "a": "Sun",
+    "b": "Pluto",
+    "aspect": "Conjunction",
+    "angle": 0,
+    "orb": 4.81
+   }
+  ]
+ }
+}

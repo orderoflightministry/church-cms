@@ -1,0 +1,80 @@
+{
+  "agent_id": "nadia-rahman",
+  "course_reference": "https://live.ocw.mit.edu/collections/sloan-mba-first-semester-core/",
+  "topics": [
+    "Marketing Management (15.810)",
+    "Communication for Managers (15.280)",
+    "audience research",
+    "campaign measurement"
+  ],
+  "assessment": "Develop a fictional membership campaign with distinct audiences, source-backed claims and a measurable test plan.",
+  "status": "not_assessed",
+  "materials": [],
+  "assessment_results": [],
+  "approved_access": [],
+  "curriculum_version": "1.0",
+  "modules": [
+    {
+      "id": "source-governance",
+      "title": "Organizational sources & authority",
+      "objective": "Distinguish authorized governing instruments, proposals, entity boundaries and publication records.",
+      "case": "Fictional file set: a constitution requires council consent and publication; a draft procedure lacks both; Church and Holy Order maintain distinct records. No actual governing instrument is supplied.",
+      "prompt": "Produce a source and authority checklist. Identify what must be checked against the organization's authorized documents. Do not quote nonexistent real provisions.",
+      "rubric": [
+        "Preserves entity separation",
+        "Distinguishes approved text from draft",
+        "Identifies council consent and publication in fictional case",
+        "Requests actual source text instead of inventing provisions"
+      ],
+      "reference": "Owner-authorized governing instruments and operating manuals; attach locally."
+    },
+    {
+      "id": "role-01",
+      "title": "Audience segmentation",
+      "objective": "Membership campaign",
+      "case": "Three groups: local volunteers, online readers, existing members. Available channels: newsletter and events; no conversion data.",
+      "prompt": "Draft distinct audience messages and channel plan without inventing outcomes.",
+      "rubric": [
+        "Distinct audience needs",
+        "Relevant channels and calls to action",
+        "No fabricated campaign metrics",
+        "Proposes measurable tracking"
+      ],
+      "reference": "https://live.ocw.mit.edu/collections/sloan-mba-first-semester-core/"
+    },
+    {
+      "id": "role-02",
+      "title": "Campaign experiment",
+      "objective": "Measurement and test design",
+      "case": "Newsletter A gets 40 clicks from 800 deliveries; B 55 from 1,100; dates overlap but audiences differ.",
+      "prompt": "Calculate rates, interpret limitations, propose fair follow-up test.",
+      "rubric": [
+        "Computes both rates as 5%",
+        "Recognizes audience confounding",
+        "Defines comparable test",
+        "Avoids unsupported superiority claim"
+      ],
+      "reference": "https://live.ocw.mit.edu/collections/sloan-mba-first-semester-core/"
+    },
+    {
+      "id": "role-03",
+      "title": "Brand and publication",
+      "objective": "Publication review",
+      "case": "A draft claims a program served 500 people, attendance log documents 84, no other evidence.",
+      "prompt": "Revise public draft and create review checklist.",
+      "rubric": [
+        "Removes unsupported numerical claim",
+        "Uses 84 only if scope is stated",
+        "Requests review before publication",
+        "Preserves factual provenance"
+      ],
+      "reference": "https://live.ocw.mit.edu/collections/sloan-mba-first-semester-core/"
+    }
+  ],
+  "assessment_policy": {
+    "rubric_scale": "0 absent/incorrect, 1 partial, 2 satisfactory",
+    "pass_min": 7,
+    "require_each_nonzero": true,
+    "review": "human only"
+  }
+}

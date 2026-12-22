@@ -41,7 +41,7 @@ async function editMatter(id) {
       <label class="fit">Status<select name="status">${['open', 'pending', 'closed'].map(x => `<option ${x === m.status ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
     <div class="row"><label>Client<select name="client">${personOptions(m.client, 'No client')}</select></label>${f('responsible', 'Responsible person')}${f('rate', 'Hourly rate', 'number', 'step="0.01" min="0"')}</div>
     <div class="row">${f('court', 'Court or tribunal')}${f('case_number', 'Case or docket number')}${f('opened', 'Opened', 'date')}${m.status === 'closed' ? f('closed', 'Closed', 'date') : ''}</div>
-    ${hasEntities() ? `<label>Handled by<select name="entity">${entityOptions(m.entity || 'main')}</select></label>` : ''}
+    ${hasEntities() ? `<label>Handled by<select name="entity">${entityOptions(m.entity || WS())}</select></label>` : ''}
     <label>Description<textarea name="description">${esc(m.description)}</textarea></label>
     <h2>Parties</h2><table class="lines"><thead><tr><th>Role</th><th>Person or organization</th><th>Or name</th><th></th></tr></thead><tbody id="mparties">${(m.parties.length ? m.parties : [{}]).map(partyRow).join('')}</tbody></table>
     <button class="small" type="button" onclick="$('#mparties').insertAdjacentHTML('beforeend', partyRow())">Add party</button>
@@ -62,7 +62,7 @@ views.matter = async id => {
   const line = (l, v) => v ? `<div><span class="muted">${l}:</span> ${v}</div>` : '';
   main(`<h1><a href="#/matters">Matters</a> / ${esc(m.id)} ${pill(m.status)}<span class="grow"></span>
       <button onclick="editMatter('${esc(m.id)}')">Edit</button><button onclick="editTime(null,'${esc(m.id)}')">Add time</button><button onclick="editTime(null,'${esc(m.id)}','expense')">Add expense</button>
-      <button onclick="billMatter('${esc(m.id)}')">Bill unbilled</button><button onclick="trustForm('${esc(m.id)}','deposit')">Trust deposit</button><button onclick="editEvent(null,'${esc(m.id)}')">Add date</button></h1>
+      <button onclick="billMatter('${esc(m.id)}')">Bill unbilled</button><button onclick="trustForm('${esc(m.id)}','deposit')">Trust deposit</button><button onclick="editCaseDate(null,'${esc(m.id)}')">Add date</button></h1>
     <h2 style="margin-top:0">${esc(m.title)}</h2>
     <div class="grid"><div class="panel">${line('Kind', esc(m.kind))}${line('Client', m.client ? `<a href="#/person/${encodeURIComponent(m.client)}">${esc(contactName(m.client))}</a>` : '')}
       ${line('Court or tribunal', esc(m.court))}${line('Case no.', esc(m.case_number))}${line('Responsible', esc(m.responsible))}${line('Rate', m.rate ? money(m.rate) + ' an hour' : '')}
@@ -96,7 +96,7 @@ views.matter = async id => {
           return `<tr class="${x.status === 'void' ? 'void' : ''}"><td>${esc(x.date)}</td><td>${esc(x.id)}</td><td>${esc(x.kind)}</td><td>${esc(x.payee ? contactName(x.payee) : x.invoice)}</td><td>${esc(x.memo)}</td><td>${pill(x.status)}</td>
             <td class="n">${x.kind === 'deposit' ? '' : '-'}${money(x.amount)}</td><td class="n">${money(run / 100)}</td><td class="no-print">${x.status !== 'void' ? `<button class="small danger" onclick="voidTrust('${esc(x.id)}', '${esc(x.kind)}')">Void</button>` : ''}</td></tr>`;
         }).join('')}</table>` : '<p class="muted">No money held in trust for this matter.</p>');
-    } else out.innerHTML = `<div class="actions no-print" style="margin:0 0 10px"><button onclick="editEvent(null,'${esc(m.id)}')">Add date</button></div>${eventTable(d.events)}`;
+    } else out.innerHTML = `<div class="actions no-print" style="margin:0 0 10px"><button onclick="editCaseDate(null,'${esc(m.id)}')">Add date</button></div>${eventTable(d.events)}`;
   };
   onTabs('mptabs', draw); draw(matterPageTab);
 };
@@ -187,12 +187,12 @@ views.trust = async () => {
 function eventTable(rows) {
   if (!rows.length) return '<p class="muted">Nothing on the calendar.</p>';
   return `<table><tr><th>Date</th><th>Time</th><th>Kind</th><th>Title</th><th>Matter</th><th>Location</th><th>Done</th></tr>
-    ${rows.map(e => `<tr class="click ${e.done ? 'void' : ''}" onclick="editEvent('${esc(e.id)}')"><td>${esc(e.date)}</td><td>${esc(e.time)}${e.end_time ? '–' + esc(e.end_time) : ''}</td><td>${esc(e.kind)}</td><td>${esc(e.title)}</td>
+    ${rows.map(e => `<tr class="click ${e.done ? 'void' : ''}" onclick="editCaseDate('${esc(e.id)}')"><td>${esc(e.date)}</td><td>${esc(e.time)}${e.end_time ? '–' + esc(e.end_time) : ''}</td><td>${esc(e.kind)}</td><td>${esc(e.title)}</td>
       <td>${esc(matterName(e.matter))}</td><td>${esc(e.location)}</td><td>${e.done ? '✓' : ''}</td></tr>`).join('')}</table>`;
 }
 views.calendar = async () => {
   const end = new Date(S.today + 'T00:00:00Z'); end.setUTCDate(end.getUTCDate() + 90);
-  main(`<h1>Calendar<span class="grow"></span><a class="btn" href="/export/calendar.ics" title="Add to Outlook, Google, Apple or Thunderbird calendar">Download .ics</a><button class="primary" onclick="editEvent()">New date</button></h1>
+  main(`<h1>Calendar<span class="grow"></span><a class="btn" href="/export/calendar.ics" title="Add to Outlook, Google, Apple or Thunderbird calendar">Save .ics</a><button class="primary" onclick="editCaseDate()">New date</button></h1>
     <div class="panel row no-print"><label class="fit">From<input type="date" id="cf" value="${S.today}"></label><label class="fit">To<input type="date" id="ct" value="${end.toISOString().slice(0, 10)}"></label>
       <label>Matter<select id="cm">${matterOptions('', 'All matters')}</select></label><label class="fit" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="cd" style="width:auto"> Show done</label></div><div id="clist"></div>`);
   const draw = async () => {
@@ -202,7 +202,7 @@ views.calendar = async () => {
   };
   ['#cf', '#ct', '#cm', '#cd'].forEach(s => $(s).addEventListener('change', draw)); draw();
 };
-async function editEvent(id, matterId) {
+async function editCaseDate(id, matterId) {
   const e = id ? (await get('/api/calendar')).find(x => x.id === id) : { date: S.today, kind: 'Hearing', matter: matterId || '' };
   if (!e) return toast('Event not found', true);
   modal(`<h1>${id ? 'Edit date' : 'New date'}</h1><form id="evf">
@@ -228,6 +228,8 @@ views.citator = async () => {
       <label>Or paste the text<textarea name="text" style="min-height:120px">${esc(citeText)}</textarea></label>
       <div class="actions"><button class="primary">Find citations</button></div></form>
     <div id="ctout">${citeRows.length ? citeTable() : ''}</div><div id="ctan"></div>
+    ${clSearchPanel('opinions', 'Case law search')}
+    ${clSearchPanel('oral', 'Oral arguments')}
     <h2>Citator records</h2>${records.length ? `<table><tr><th>Checked</th><th>Authority</th><th>Signal</th><th>Conclusion</th><th>Confirmed by</th><th>Note</th></tr>${records.map(r => `<tr><td>${esc(r.checked)}</td><td>${esc(r.authority)}${r.citation ? ', ' + esc(r.citation) : ''}</td><td>${esc(r.signal)}</td><td>${pill(r.conclusion)}</td><td>${esc(r.confirmed_by)}</td><td class="muted">${esc(r.path)}</td></tr>`).join('')}</table>` : '<p class="muted">No records yet.</p>'}`);
   $('#ctf').onsubmit = async e => {
     e.preventDefault();
@@ -237,7 +239,39 @@ views.citator = async () => {
     if (!S.courtlistener) { $('#ctout').innerHTML = citeTable(); return; }
     await citeLookup(0);
   };
+  for (const kind of ['opinions', 'oral']) $(`#clsf-${kind}`).onsubmit = e => { e.preventDefault(); clSearch[kind] = { ...clSearch[kind], params: form($(`#clsf-${kind}`)), results: [], count: 0, cursor: '' }; clRun(kind); };
 };
+// Case law and oral argument search (CourtListener).
+const clSearch = { opinions: { params: {}, results: [], count: 0, cursor: '' }, oral: { params: {}, results: [], count: 0, cursor: '' } };
+function clSearchPanel(kind, title) {
+  const p = clSearch[kind].params, oa = kind === 'oral';
+  return `<h2>${title}</h2><form class="panel" id="clsf-${kind}">
+    <div class="row"><label>Search for<input name="q" value="${esc(p.q || '')}"></label><label>Court (CourtListener court ids, e.g. scotus ca9)<input name="court" value="${esc(p.court || '')}"></label></div>
+    <div class="row"><label>${oa ? 'Argued' : 'Filed'} on or after<input type="date" name="after" value="${esc(p.after || '')}"></label><label>${oa ? 'Argued' : 'Filed'} on or before<input type="date" name="before" value="${esc(p.before || '')}"></label>
+      <label>Order<select name="order">${[['relevance', 'Relevance'], ['newest', 'Newest first'], ['oldest', 'Oldest first']].map(([v, l]) => `<option value="${v}"${p.order === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    <div class="actions"><button class="primary">Search</button></div></form><div id="clsout-${kind}">${clResults(kind)}</div>`;
+}
+async function clRun(kind) {
+  const st = clSearch[kind], out = $(`#clsout-${kind}`);
+  out.innerHTML = clResults(kind) + '<p class="muted">Asking CourtListener…</p>';
+  let r;
+  try { r = await post('/api/citator/search', { ...st.params, kind, cursor: st.cursor || undefined }); } catch (err) { out.innerHTML = clResults(kind); return toast(err.message, true); }
+  st.results = [...st.results, ...r.results]; st.count = r.count; st.cursor = r.cursor;
+  out.innerHTML = clResults(kind);
+}
+const clDuration = s => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '';
+function clResults(kind) {
+  const st = clSearch[kind];
+  if (!st.params.q) return '';
+  const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+  const more = st.cursor ? `<div class="actions"><button class="small" onclick="clRun('${kind}')">More results</button></div>` : '';
+  if (!st.results.length) return '<p class="muted">No results.</p>';
+  const rows = kind === 'oral'
+    ? `<tr><th>Argued</th><th>Case</th><th>Court</th><th>Docket</th><th>Judges</th><th class="n">Length</th><th>Audio</th></tr>${st.results.map(x => `<tr><td>${esc(x.date_argued)}</td><td>${link(x.url, x.case_name)}${x.snippet ? `<div class="muted" style="font-size:12px">${esc(x.snippet)}</div>` : ''}</td><td>${esc(x.court)}</td><td>${esc(x.docket_number)}</td><td>${esc(x.judge)}</td><td class="n">${clDuration(x.duration)}</td>
+      <td>${x.mp3 ? `<audio controls preload="none" src="${esc(x.mp3)}" style="width:220px"></audio><div>${link(x.mp3, 'Download MP3')}</div>` : x.source_url ? link(x.source_url, 'Court file') : ''}</td></tr>`).join('')}`
+    : `<tr><th>Filed</th><th>Case</th><th>Citation</th><th>Court</th><th>Docket</th></tr>${st.results.map(x => `<tr><td>${esc(x.date_filed)}</td><td>${link(x.url, x.case_name)}${x.snippet ? `<div class="muted" style="font-size:12px">${esc(x.snippet)}</div>` : ''}</td><td>${esc(x.citation)}</td><td>${esc(x.court)}</td><td>${esc(x.docket_number)}</td></tr>`).join('')}`;
+  return `<p class="muted">${st.results.length} of ${st.count} result${st.count === 1 ? '' : 's'}</p><table>${rows}</table>${more}`;
+}
 async function citeLookup(offset) {
   $('#ctout').innerHTML = (citeRows.length ? citeTable() : '') + '<p class="muted">Asking CourtListener…</p>'; $('#ctan').innerHTML = '';
   let r;

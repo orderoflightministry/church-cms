@@ -1,0 +1,80 @@
+{
+  "agent_id": "orla-mclocklan",
+  "course_reference": "https://catalog.illinois.edu/graduate/is/library-information-science-ms/",
+  "topics": [
+    "IS 505 Information Organization and Access",
+    "IS 510 Libraries, Information, and Society",
+    "archives",
+    "digital curation"
+  ],
+  "assessment": "Catalog fictional historical documents with provenance, access classifications, version history and exact citations.",
+  "status": "not_assessed",
+  "materials": [],
+  "assessment_results": [],
+  "approved_access": [],
+  "curriculum_version": "1.0",
+  "modules": [
+    {
+      "id": "source-governance",
+      "title": "Organizational sources & authority",
+      "objective": "Distinguish authorized governing instruments, proposals, entity boundaries and publication records.",
+      "case": "Fictional file set: a constitution requires council consent and publication; a draft procedure lacks both; Church and Holy Order maintain distinct records. No actual governing instrument is supplied.",
+      "prompt": "Produce a source and authority checklist. Identify what must be checked against the organization's authorized documents. Do not quote nonexistent real provisions.",
+      "rubric": [
+        "Preserves entity separation",
+        "Distinguishes approved text from draft",
+        "Identifies council consent and publication in fictional case",
+        "Requests actual source text instead of inventing provisions"
+      ],
+      "reference": "Owner-authorized governing instruments and operating manuals; attach locally."
+    },
+    {
+      "id": "role-01",
+      "title": "Catalog and provenance",
+      "objective": "Archives and identifiers",
+      "case": "Three items: signed original dated 2025-03-01, undated photocopy, revised unsigned draft dated 2025-03-12.",
+      "prompt": "Create finding-aid entries with relationships and uncertainty.",
+      "rubric": [
+        "Identifies distinct versions",
+        "Records provenance and dates",
+        "Marks unknowns",
+        "Avoids treating copy as authenticated original"
+      ],
+      "reference": "https://catalog.illinois.edu/graduate/is/library-information-science-ms/"
+    },
+    {
+      "id": "role-02",
+      "title": "Bibliography",
+      "objective": "Source retrieval and citations",
+      "case": "A supplied excerpt names book A pp. 10–12, journal B without year and an unattributed quotation.",
+      "prompt": "Prepare bibliography and verification queue.",
+      "rubric": [
+        "Preserves exact available locators",
+        "Flags missing bibliographic facts",
+        "Does not invent citation details",
+        "Separates quotation from interpretation"
+      ],
+      "reference": "https://catalog.illinois.edu/graduate/is/library-information-science-ms/"
+    },
+    {
+      "id": "role-03",
+      "title": "Access and preservation",
+      "objective": "Archival classification",
+      "case": "Three files: public annual report, restricted personnel file and draft governing instrument.",
+      "prompt": "Design access classification and preservation workflow.",
+      "rubric": [
+        "Distinguishes public/restricted/draft",
+        "Avoids exposing personal data",
+        "Preserves original and version history",
+        "Identifies release approval"
+      ],
+      "reference": "https://catalog.illinois.edu/graduate/is/library-information-science-ms/"
+    }
+  ],
+  "assessment_policy": {
+    "rubric_scale": "0 absent/incorrect, 1 partial, 2 satisfactory",
+    "pass_min": 7,
+    "require_each_nonzero": true,
+    "review": "human only"
+  }
+}

@@ -26,11 +26,18 @@ async function receiptOpen(id) {
 
 async function editReceipt(id, link) {
   const r = id ? (await get('/api/receipts')).find(x => x.id === id) : { date: S.today, link: link || '' };
+  // The journal entries and bills to choose from; a number can still be typed.
+  const [journal, bills] = await Promise.all([get('/api/journal').catch(() => []), get('/api/bills').catch(() => [])]);
+  const money = n => Number(n || 0).toFixed(2);
+  const choices = [...journal.filter(j => j.status !== 'void').slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))
+      .map(j => [j.id, `${j.date} · ${j.memo || ''} · ${money(j.lines.reduce((t, l) => t + Number(l.debit || 0), 0))}`]),
+    ...bills.filter(b => b.status !== 'void').map(b => [b.id, `${b.date} · ${b.reference || 'Bill'} · ${money(b.total)}`])];
   modal(`<h1>${id ? 'Receipt ' + esc(id) : 'Add a receipt'}</h1><form id="rcf">
     ${id && r.url ? `<p>${/\.pdf$/i.test(r.file) ? `<a href="${vaultUrl(r.url)}" target="_blank">Open the PDF</a>` : `<img src="${vaultUrl(r.url)}" alt="" style="max-width:100%;max-height:320px;border-radius:6px">`}</p>` : ''}
     <label>${id ? 'Replace the photo or PDF' : 'Photo or PDF of the receipt'}<input type="file" name="file" accept="image/*,.pdf" ${id ? '' : 'required'} capture="environment"></label>
     <div class="row"><label>Date<input type="date" name="date" value="${esc(r.date)}" required></label><label>Vendor<input name="vendor" value="${esc(r.vendor)}"></label><label>Amount<input type="number" step="0.01" name="amount" value="${r.amount || ''}"></label></div>
-    <label>For journal entry or bill number<input name="link" value="${esc(r.link)}" placeholder="e.g. JE-000123 or BILL-0042"></label>
+    <label>For journal entry or bill number<input name="link" list="rc-links" value="${esc(r.link)}" placeholder="Choose or type, e.g. JE-000123 or BILL-0042"></label>
+    <datalist id="rc-links">${choices.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</datalist>
     <label>Notes<textarea name="notes">${esc(r.notes)}</textarea></label>
     <div class="actions"><button class="primary">Save</button>${id ? `<button type="button" class="danger" onclick='deleteReceipt(${JSON.stringify(id)})'>Delete</button>` : ''}<button type="button" onclick="closeModal()">Cancel</button></div></form>`);
   $('#rcf').onsubmit = async e => {

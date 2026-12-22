@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-ups · DRMA™ screens by entity</title>
+<!-- Mock-ups for the owner's approval (docs/ENTITY-SCREENS-RESEARCH.md, sections 1 to 12). Every name and figure is fictional sample data. Nothing here is connected to the books. -->
+<style>
+:root { --paper:#f7f4ee; --panel:#fffdf9; --ink:#14213d; --ink-2:#4a5468; --ink-3:#8a8f9c; --rule:#e2dccf; --rule-strong:#c9bfa9; --gold:#a8854a; --good:#2f6b3a; --bad:#9b2c2c;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif; --sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; }
+* { box-sizing:border-box; } body { margin:0; background:var(--paper); color:var(--ink); font:14px/1.5 var(--sans); }
+header.top { background:#14213d; color:#fff; padding:14px 24px; display:flex; gap:18px; align-items:baseline; flex-wrap:wrap; }
+header.top h1 { font:400 20px var(--serif); margin:0; letter-spacing:.04em; } header.top small { color:#c9a764; letter-spacing:.14em; text-transform:uppercase; font-size:10.5px; }
+.picker { display:flex; flex-wrap:wrap; gap:0; border-bottom:1px solid var(--rule); background:var(--panel); padding:0 16px; position:sticky; top:0; z-index:2; }
+.picker button { border:0; background:none; padding:12px 14px; font:13px var(--sans); color:var(--ink-2); cursor:pointer; border-bottom:2px solid transparent; }
+.picker button.on { color:var(--ink); border-bottom-color:var(--gold); }
+.views { display:flex; gap:10px; padding:12px 24px 0; } .views button { border:1px solid var(--rule-strong); background:var(--panel); padding:4px 12px; cursor:pointer; font:12px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); }
+.views button.on { background:var(--ink); color:#fff; border-color:var(--ink); box-shadow:inset 0 -2px 0 var(--gold); }
+.frame { display:flex; margin:12px 24px 40px; border:1px solid var(--rule-strong); background:var(--paper); min-height:640px; }
+.side { width:230px; flex:none; background:#14213d; color:#9aa1b1; padding:18px 0; font-size:12.8px; }
+.side .org { padding:0 20px 14px; color:#c9a764; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:8px; }
+.side .sec { padding:10px 20px 2px; color:#c3c7d1; font-size:12px; } .side a { display:block; padding:3px 20px 3px 34px; color:#9aa1b1; } .side a.on { color:#c9a764; }
+.side .who { margin-top:18px; padding:10px 20px; border-top:1px solid rgba(255,255,255,.08); font-size:11.5px; }
+.main { flex:1; padding:26px 32px; min-width:0; }
+.main h2 { font:400 26px var(--serif); margin:0 0 4px; } .main .sub { color:var(--ink-3); margin:0 0 20px; }
+.main h3 { font:400 17px var(--serif); margin:22px 0 10px; border-bottom:1px solid var(--rule); padding-bottom:6px; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; }
+.tile { background:var(--panel); border:1px solid var(--rule); border-top:3px solid var(--rule-strong); padding:12px 14px; }
+.tile .k { font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); } .tile .v { font:400 24px var(--serif); margin-top:4px; } .tile .n { font-size:12px; color:var(--ink-2); }
+.cols { display:grid; grid-template-columns:1.4fr 1fr; gap:18px; } @media (max-width:1000px){ .cols{grid-template-columns:1fr} }
+.panel { background:var(--panel); border:1px solid var(--rule); padding:14px 16px; margin-bottom:12px; }
+table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--rule); font-size:13px; }
+th { text-align:left; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); font-weight:500; border-bottom:1px solid var(--rule-strong); padding:7px 10px; }
+td { padding:7px 10px; border-bottom:1px solid var(--rule); } td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+.bar { height:8px; background:var(--rule); position:relative; } .bar i { position:absolute; inset:0 auto 0 0; background:var(--gold); }
+.tag { display:inline-block; border:1px solid var(--rule-strong); padding:1px 7px; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); }
+.feed div { padding:8px 0; border-bottom:1px solid var(--rule); } .feed b { font-weight:600; } .feed small { color:var(--ink-3); display:block; }
+.btn { display:inline-block; border:1px solid var(--ink); background:var(--ink); color:#fff; padding:5px 12px; font-size:12.5px; } .btn.o { background:none; color:var(--ink); }
+.cert { border:6px double var(--gold); background:#fffdf6; padding:26px; text-align:center; font-family:var(--serif); }
+.cert .seal { width:64px; height:64px; border:2px solid var(--gold); border-radius:50%; margin:0 auto 10px; display:grid; place-items:center; font-size:10px; color:var(--gold); }
+.note { background:#fff7e6; border-left:3px solid var(--gold); padding:10px 14px; color:var(--ink-2); font-size:12.5px; margin:0 0 16px; }
+.lock { color:var(--bad); font-size:12px; } .ok { color:var(--good); }
+.grid2 { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; } .lib { background:var(--panel); border:1px solid var(--rule); padding:12px; } .lib b { font:400 16px var(--serif); display:block; }
+</style>
+</head>
+<body>
+<header class="top"><h1>DRMA™ screens by entity</h1></header>
+<nav class="picker" id="picker"></nav>
+<div class="views" id="views"></div>
+<div class="frame"><aside class="side" id="side"></aside><section class="main" id="main"></section></div>
+<script>
+// Each entity: its menu (sections and screens), and one or more views (who is looking).
+const E = {
+all: { name: 'Overseer', menu: [ ['Overseer', ['Combined Dashboard', 'Approvals', 'Compliance (all)', 'Combined Reports', 'Token Index']], ['Entities', ['Order of Light', 'HCIS LLC', "Potlikka's LLC", 'PWA', 'Nonprofit', 'Corporation', 'Sole Proprietorship', 'Trust', 'Estate']], ['Settings', ['Sign-in Accounts', 'Settings']] ],
+  views: { 'Overseer': 'overseerAll' } },
+church: { name: 'Order of Light', menu: [
+    ['Executive', ['Dashboard', 'Strategy']], ['Finance', ['Giving', 'Bills', 'Journal', 'Payroll', 'Funds', 'Reports']],
+    ['Congregation', ['People', 'Groups and Courses', 'Events', 'Volunteers', 'Care Log and Prayer']],
+    ['Records', ['Sacramental Registers', 'Certificates', 'Library', 'Vault Browser']], ['Governance', ['Officers', 'Curia Cases', 'Corporate Kit']], ['Settings', ['Sign-in Accounts', 'Settings']] ],
+  views: { 'Overseer': 'churchAdmin', 'Member': 'member' } },
+hcis: { name: 'HCIS LLC', menu: [ ['Academy', ['Community', 'Courses', 'Enrollments', 'Completion Reports', 'Certificates']], ['Finance', ['Invoices', 'Journal', 'Reports']], ['Company', ['Members and Managers', 'Corporate Kit', 'Compliance']] ],
+  views: { 'Overseer': 'hcisAdmin', 'Member': 'hcisMember', 'Certificate': 'certificate' } },
+nonprofit: { name: 'Nonprofit', menu: [ ['Home', ['Dashboard']], ['Fundraising', ['People and Households', 'Gifts', 'Campaigns', 'Grants', 'Pledges']], ['Programs', ['Events', 'Volunteers']], ['Finance', ['Journal', 'Funds', 'Budgets', 'Reports']], ['Governance', ['Board', 'Corporate Kit']] ],
+  views: { 'Overseer': 'nonprofit', 'Trustee / Elder (read-only)': 'nonprofitBoard' } },
+potlikkas: { name: "Potlikka's LLC", menu: [ ['Sales', ['CRM: Customers', 'Orders', 'Member Pricing (PWA)']], ['Kitchen', ['Receiving', 'Inventory', 'Batches', 'SOPs', 'Waste Log']], ['Finance', ['Bills (Rent)', 'Invoices', 'Journal', 'Reports']], ['Company', ['Members and Units', 'Distributions and K-1s', 'Corporate Kit', 'Licenses and Permits', 'Compliance (WA)']] ],
+  views: { 'Overseer': 'potlikkas', 'Walkthrough': 'walkthrough' } },
+corp: { name: 'Corporation', menu: [ ['Home', ['Dashboard']], ['CRM', ['Accounts', 'Contacts', 'Leads', 'Opportunities']], ['Finance', ['Invoices', 'Bills', 'Journal', 'Reports']], ['Governance', ['Directors', 'Meetings and Minutes', 'Resolutions', 'Share Ledger', 'Compliance']] ],
+  views: { 'Overseer': 'corp', 'Director': 'director' } },
+sole: { name: 'Sole Proprietorship', menu: [ ['', ['Dashboard', 'Clients (our entities)', 'Fee Schedule', 'Time', 'Invoices', 'Bills and Expenses', 'Journal', 'Bank Reconciliation', 'Reports', 'Tax Filings', 'Settings']] ],
+  views: { 'Overseer': 'sole', 'Accountant': 'accountant' } },
+trust: { name: 'Trust', menu: [ ['Administration', ['Overview', 'Beneficiaries', 'Distributions', 'Assets', 'Documents']], ['Accounts', ['Income', 'Principal', 'Journal', 'Statements', 'Tax (1041)']], ['Governance', ['Trustees', 'Minutes and Resolutions']] ],
+  views: { 'Overseer': 'trust', 'Beneficiary': 'beneficiary' } },
+estate: { name: 'Estate', menu: [ ['Administration', ['Overview', 'Probate Steps (CA)', 'Decedent', 'Assets', 'Debts and Claims', 'Heirs', 'Distributions', 'Documents']], ['Governance (manor rolls)', ['Court Rolls', 'Rentals', 'Account Rolls', 'Officers']], ['Cases', ['Matters', 'Case Calendar']] ],
+  views: { 'Overseer': 'estate', 'Heir': 'heir' } },
+pwa: { name: 'PWA', menu: [ ['Membership', ['Members', 'Levels and Dues', 'Directory', 'Consents']], ['Members-only', ['Library', 'Events']], ['Wellness', ['Care Log', 'Apothecary']], ['Governance', ['Officers', 'Minutes and Acts']] ],
+  views: { 'Overseer': 'pwa', 'Member': 'pwaMember' } },
+};
+const money = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const tiles = a => `<div class="tiles">${a.map(([k, v, n]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${n ? `<div class="n">${n}</div>` : ''}</div>`).join('')}</div>`;
+const table = (h, rows) => `<table><tr>${h.map(x => `<th class="${/Amount|Total|Value|Rate|lb|Qty|Units|%/.test(x) ? 'num' : ''}">${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${/Amount|Total|Value|Rate|lb|Qty|Units|%/.test(h[i]) ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const bar = p => `<div class="bar"><i style="width:${p}%"></i></div>`;
+const feed = [['Sample Member A', 'just joined the Ace Academy', '2 hours ago'], ['Sample Member B', 'just completed Private Banking 101', 'today'], ['HCIS Academy', 'New course dropped: Regenerative Agriculture', 'yesterday'], ['Sample Member C', 'earned 25 tokens for finishing Module 3', 'yesterday']];
+const feedHtml = `<div class="panel feed">${feed.map(([w, t, d]) => `<div><b>${w}</b> ${t}<small>${d}</small></div>`).join('')}</div>`;
+const V = {
+overseerAll: () => `<h2>Combined Dashboard</h2><p class="sub">Every entity at once · only the Overseer sees this</p>
+  ${tiles([['Income this year (combined)', money(189730), 'sales between entities removed'], ['Cash on hand (combined)', money(126400), '9 entities'], ['Awaiting you', '6', 'approvals and requests'], ['Compliance due in 30 days', '5', '1 overdue']])}
+  <h3>Entities</h3>${table(['Entity', 'Kind', 'Income (year)', 'Cash', 'Alerts', ''], [
+    ['Order of Light', 'Church', money(96600), money(48200), '1 register request', '<a class="btn o">Open</a>'],
+    ['HCIS LLC', 'LLC · courses', money(14800), money(9100), '—', '<a class="btn o">Open</a>'],
+    ["Potlikka's LLC", 'LLC · WA', money(18450), money(6300), '<span class="lock">B&O return due Jan 31</span>', '<a class="btn o">Open</a>'],
+    ['PWA', 'Private health assoc.', money(5600), money(4900), '14 renewals due', '<a class="btn o">Open</a>'],
+    ['Nonprofit', 'Nonprofit', money(54200), money(31000), '1 grant report due', '<a class="btn o">Open</a>'],
+    ['Corporation', 'C-corp', money(0), money(2500), 'Board meeting Jan 14', '<a class="btn o">Open</a>'],
+    ['Sole Proprietorship', 'Consulting', money(2775), money(3800), '18.5 h unbilled', '<a class="btn o">Open</a>'],
+    ['Trust', 'Trust', money(18300), money(12400), 'Distribution Jan 1', '<a class="btn o">Open</a>'],
+    ['Estate', 'Estate', money(0), money(8200), 'Inventory due', '<a class="btn o">Open</a>']])}
+  <div class="cols"><div><h3>Awaiting your approval</h3>${table(['Request', 'Entity', ''], [['Baptism record request (from the Elders)', 'Order of Light', '<a class="btn">Review</a>'], ['Council task: 2027 budget narrative', 'Order of Light', '<a class="btn">Review</a>'], ['Resolution R-2027-01, appoint auditor', 'Corporation', '<a class="btn">Review</a>'], ['Proposed distribution, Jan 1', 'Trust', '<a class="btn">Review</a>']])}
+  <h3>Between your entities (this quarter)</h3>${table(['From', 'To', 'What', 'Amount'], [['Farm (church)', "Potlikka's", 'Kale 40 lb, collards 20 lb', money(120)], ['Apothecary (church)', "Potlikka's", '25 tinctures, lot T-2612', money(250)], ['Sole Proprietorship', 'PWA', 'Bookkeeping, 8 h', money(680)]])}</div>
+  <div><h3>Compliance, all entities</h3>${table(['Due', 'Entity', 'Item'], [['<span class="lock">Dec 31</span>', "Potlikka's", 'FDA registration window closes (if required)'], ['Jan 15', 'Order of Light', 'Statement of Information (CA)'], ['Jan 31', "Potlikka's", 'ESD · L&I · Form 941 quarterly'], ['Jan 31', 'Order of Light', 'Year-end giving statements'], ['Mar 15', "Potlikka's", 'Form 1065 and K-1s']])}
+  <h3>Community</h3>${feedHtml}</div></div>`,
+churchAdmin: () => `<h2>Dashboard</h2><p class="sub">Order of Light · the Overseer sees every entity</p>
+  ${tiles([['Giving this year', money(96600), '9 batches posted'], ['Members', '48', '3 joined this quarter'], ['Prayer requests', '7 open', '2 shared with the congregation'], ['Course enrollments', '31', 'HCIS Academy']])}
+  <div class="cols"><div><h3>Prayer requests (Care Log)</h3>${table(['Date', 'From', 'Request', 'Shared'], [['Dec 15', 'Sample Member A', 'For a family member’s recovery', '<span class="ok">Congregation</span>'], ['Dec 14', 'Sample Member D', '(private)', 'Staff only']])}
+  <h3>Sacramental registers</h3><div class="note">Closed to everyone but the Overseer. Others see an entry only when the Elders approve a request.</div>${table(['Register', 'Entries', 'Last entry', 'Requests'], [['Baptisms', '12', 'Nov 2', '1 awaiting the Elders'], ['Confirmations', '5', 'Oct 19', '—'], ['Marriages', '3', 'Sep 7', '—'], ['Deaths', '1', 'Jun 30', '—']])}</div>
+  <div><h3>Community</h3>${feedHtml}</div></div>`,
+member: () => `<h2>My Page</h2><p class="sub">Sample Member A · Member · Order of Light</p>
+  <div class="cols"><div><h3>My courses</h3>${table(['Course', 'Progress', '%'], [['Private Banking 101', bar(100), '100'], ['Regenerative Agriculture', bar(35), '35']])}
+  <h3>My records</h3>${table(['Record', 'Date', ''], [['Baptism', '2019-04-21', '<a class="btn o">View</a> <a class="btn o">Print</a>'], ['Certificate: Private Banking 101', '2026-12-10', '<a class="btn o">View</a> <a class="btn o">Print</a>']])}
+  <h3>My giving</h3>${table(['Year', 'Total'], [['2026', money(8040)], ['2025', money(7200)]])}</div>
+  <div><h3>Prayer</h3><div class="panel"><p style="margin:0 0 8px">Share a prayer request</p><textarea style="width:100%;height:60px"></textarea><p><label><input type="checkbox"> Share with the congregation</label></p><a class="btn">Send</a></div>
+  <h3>Community</h3>${feedHtml}</div></div>
+  <h3>Library</h3><div class="grid2">${['Wiki', 'Library', 'Research and White Papers', 'Prayers', 'Mantras', 'Sermons', 'Videos', 'Music'].map(x => `<div class="lib"><b>${x}</b><small class="tag">read only</small></div>`).join('')}</div>`,
+hcisAdmin: () => `<h2>Academy</h2><p class="sub">HCIS LLC · coaching courses</p>${tiles([['Active courses', '6'], ['Enrolled', '31', '+4 this week'], ['Completed', '12', 'this quarter'], ['Tokens awarded', '1,240']])}
+  <h3>Courses</h3>${table(['Course', 'Sections', 'Lessons', 'Enrolled', 'Completion', '%'], [['Private Banking 101', '4', '16', '14', bar(64), '64'], ['Regenerative Agriculture', '5', '20', '9', bar(22), '22'], ['Estate Stewardship', '3', '12', '8', bar(50), '50']])}
+  <h3>Community</h3>${feedHtml}`,
+hcisMember: () => `<h2>My courses</h2><p class="sub">Sample Member B · 340 tokens</p>
+  ${['Private Banking 101|100|Completed Dec 10 · certificate issued', 'Regenerative Agriculture|35|Next: Lesson 7, Soil Biology', 'Estate Stewardship|0|Not started'].map(s => { const [t, p, n] = s.split('|'); return `<div class="panel"><b style="font:400 17px var(--serif)">${t}</b> <span class="tag">${p}%</span>${bar(p)}<small style="color:var(--ink-3)">${n}</small></div>`; }).join('')}
+  <h3>My certificates</h3>${table(['Certificate', 'Completed', 'Code', ''], [['Private Banking 101', '2026-12-10', 'HCIS-7F3K-29QD', '<a class="btn o">View</a> <a class="btn o">Print</a>']])}`,
+certificate: () => `<div class="cert"><div class="seal">HCIS LLC<br>SEAL</div><div style="letter-spacing:.2em;font-size:12px;color:var(--gold)">CERTIFICATE OF COMPLETION</div>
+  <p style="margin:18px 0 4px">This certifies that</p><div style="font-size:30px">Sample Member B</div><p>has completed the course</p><div style="font-size:22px">Private Banking 101</div><p>on 10 December 2026</p>
+  <div style="display:flex;justify-content:space-around;margin-top:30px;font-size:13px"><div>______________________<br>[TITLE], the Overseer<br>[OFFICE]</div><div>Verification code<br><b>HCIS-7F3K-29QD</b></div></div></div>
+  <p class="note" style="margin-top:14px">Laid out on your document front-matter template, with the entity’s own seal and the [TITLE] and [OFFICE] placeholders.</p>`,
+nonprofit: () => `<h2>Dashboard</h2><p class="sub">Nonprofit</p>${tiles([['Raised this year', money(54200), 'goal ' + money(80000)], ['Donors who gave again', '68%', 'retention'], ['New donors', '14'], ['Open grants', '3', money(45000) + ' pending']])}
+  <div class="cols"><div><h3>Campaigns</h3>${table(['Campaign', 'Progress', 'Raised', 'Goal'], [['Building Fund', bar(62), money(31000), money(50000)], ['Winter Food Drive', bar(77), money(23200), money(30000)]])}</div>
+  <div><h3>Grants</h3>${table(['Grant', 'Funder', 'Status', 'Amount'], [['Community Garden', 'Sample Foundation', 'Applied', money(20000)], ['Youth Program', 'Example Trust', 'Awarded', money(25000)]])}</div></div>`,
+nonprofitBoard: () => `<h2>Dashboard</h2><p class="sub">Read-only for trustees and elders</p>${tiles([['Raised this year', money(54200)], ['Donors who gave again', '68%'], ['Net assets', money(212400)]])}<h3>Reports</h3>${table(['Report', ''], [['Statement of Activities', '<a class="btn o">Open</a>'], ['Statement of Financial Position', '<a class="btn o">Open</a>'], ['Campaign Progress', '<a class="btn o">Open</a>']])}<p class="lock">Gifts, donors and the journal are not shown.</p>`,
+potlikkas: () => `<h2>Dashboard</h2><p class="sub">Potlikka’s LLC · Washington State</p>${tiles([['Sales this quarter', money(18450), 'food ' + money(14100) + ' · tinctures ' + money(4350)], ['PWA member sales', '41%', 'discounts ' + money(820)], ['Rent', money(800) + '/mo', 'commissary, paid through Dec'], ['Compliance', '2 due', 'WA annual report · B&O return']])}
+  <div class="cols"><div><h3>CRM: customers</h3>${table(['Customer', 'PWA member', 'Orders', 'Total'], [['Sample Customer A', '<span class="ok">Level 2 · 10% off</span>', '12', money(640)], ['Sample Café (wholesale)', '—', '6', money(2100)], ['Sample Customer B', '<span class="ok">Level 1 · bonus tokens</span>', '4', money(180)]])}
+  <h3>Inventory</h3>${table(['Item', 'Location', 'Qty', 'Units'], [['Kale', 'Kitchen', '40', 'lb'], ['Collard greens', 'Kitchen', '20', 'lb'], ['Tincture, Gotu Kola (lot T-2612)', 'Kitchen', '25', 'bottles']])}</div>
+  <div><h3>Compliance (Washington)</h3>${table(['Item', 'Due'], [['SOS annual report', 'End of formation month'], ['Excise tax return (B&O, sales tax)', 'By filing frequency'], ['Business license renewal', 'Date on license'], ['Food establishment permit', 'Yearly (county)'], ['WSDA food processor license', 'June 30'], ['Food worker cards', '14 days after hire; every 3 or 5 years'], ['ESD and L&I quarterly reports', 'Apr 30 · Jul 31 · Oct 31 · Jan 31'], ['Form 1065 and K-1s', 'March 15']])}<p class="note">Each from the official Washington and federal sources in section 14 of the research.</p></div></div>`,
+walkthrough: () => `<h2>One delivery, three organizations</h2><p class="sub">40 lb kale · 20 lb collard greens (farm) · 25 tinctures (apothecary, made at the rented commissary) → Potlikka’s</p>
+  ${table(['Step', 'Farm (church ministry)', 'Apothecary', 'Potlikka’s LLC'], [
+    ['1. Record', 'Harvest: WA plot, Z3, kale 40 lb, collards 20 lb', 'Batch T-2612: 25 bottles, made at the commissary, released', '—'],
+    ['2. Deliver', 'Inventory −60 lb', 'Inventory −25', 'Receiving: weighed, inspected, +60 lb, +25'],
+    ['3. Books', 'Due From Potlikka’s ' + money(120) + ' / Farm Produce Sales', 'Due From Potlikka’s ' + money(250) + ' / Sales', 'Inventory ' + money(370) + ' / Due To farm and apothecary'],
+    ['4. Sell', '—', '—', 'Sales to customers; PWA member discounts; cost out of inventory'],
+    ['5. Report', 'Sales by crop · yield per zone · losses (frost 6 lb, pests 3 lb)', 'Sales by batch', 'Sales by product and customer · rent ' + money(2400) + '/qtr']])}
+  <h3>Combined report (quarter)</h3>${table(['Line', 'Farm', 'Apothecary', 'Potlikka’s', 'Removed', 'Combined'], [['Sales', money(1420), money(980), money(18450), '−' + money(370), money(20480)], ['Due To / Due From', money(120), money(250), '−' + money(370), '±' + money(370), money(0)]])}
+  <p class="note">The transfer prices are sample figures; real ones are set at what unrelated buyers would pay (26 CFR 1.482-1).</p>`,
+corp: () => `<h2>Dashboard</h2><p class="sub">Corporation</p>${tiles([['Open opportunities', '5', money(42000)], ['Invoices due', money(6300)], ['Next board meeting', 'Jan 14'], ['Resolutions this year', '7']])}
+  <div class="cols"><div><h3>CRM: opportunities</h3>${table(['Opportunity', 'Account', 'Stage', 'Amount'], [['Consulting retainer', 'Sample Co.', 'Proposal', money(18000)], ['Research contract', 'Example Institute', 'Negotiation', money(24000)]])}</div>
+  <div><h3>Register of resolutions</h3>${table(['No.', 'Date', 'Subject'], [['R-2026-07', 'Dec 2', 'Adopt 2027 budget'], ['R-2026-06', 'Nov 4', 'Open operating account']])}</div></div>`,
+director: () => `<h2>Board</h2><p class="sub">Director view</p><div class="cols"><div><h3>Upcoming meetings</h3>${table(['Meeting', 'Date', ''], [['Regular board meeting', 'Jan 14, 2027', '<a class="btn o">Board book</a>']])}
+  <h3>Awaiting your approval</h3>${table(['Resolution', 'Due'], [['R-2027-01 Appoint auditor', 'Jan 10']])}</div><div><h3>Minutes</h3>${table(['Meeting', 'Approved'], [['Dec 2, 2026', 'Yes'], ['Nov 4, 2026', 'Yes']])}<h3>Reports</h3><p><a class="btn o">Financial statements</a></p></div></div>`,
+sole: () => `<h2>Dashboard</h2><p class="sub">Consulting for the entities: books, registers and HR</p>${tiles([['Unbilled time', '18.5 h', money(2775)], ['Invoices due', money(4200)], ['Clients', '6 entities']])}
+  <div class="cols"><div><h3>Fee Schedule</h3>${table(['Service', 'Unit', 'Rate'], [['Bookkeeping and registers', 'hour', money(85)], ['HR and payroll administration', 'hour', money(75)], ['Research and Development', 'hour', money(120)], ['Legal drafting', 'document', money(250)]])}</div>
+  <div><h3>Time by client</h3>${table(['Client', 'Hours', 'Amount'], [['Potlikka’s LLC', '6.0', money(510)], ['HCIS LLC', '4.5', money(540)], ['PWA', '8.0', money(1725)]])}<p class="note">Rates billed to your own entities are set at what an outside consultant would charge.</p></div></div>`,
+accountant: () => `<h2>Journal</h2><p class="sub">Accountant: reports and journal, for the entities given to this account</p>${table(['Date', 'Entity', 'Memo', 'Amount'], [['Dec 15', 'Potlikka’s LLC', 'Commissary rent, December', money(800)], ['Dec 12', 'PWA', 'Dues batch', money(1350)]])}<p class="lock">Clients, invoicing and settings are not shown.</p>`,
+trust: () => `<h2>Overview</h2><p class="sub">Trust</p>${tiles([['Principal', money(412000)], ['Income (year)', money(18300)], ['Distributed (year)', money(12000)], ['Beneficiaries', '4']])}
+  <div class="cols"><div><h3>Distributions</h3>${table(['Date', 'Beneficiary', 'From', 'Amount'], [['Dec 1', 'Sample Beneficiary A', 'Income', money(3000)], ['Jan 1 (proposed)', 'Sample Beneficiary B', 'Income', money(3000)]])}</div>
+  <div><h3>Beneficiaries</h3>${table(['Name', 'Interest'], [['Sample Beneficiary A', 'Income for life'], ['Sample Beneficiary B', 'Remainder, 50%']])}</div></div>`,
+beneficiary: () => `<h2>My trust</h2><p class="sub">Sample Beneficiary A · read-only</p><h3>My distributions</h3>${table(['Date', 'Amount'], [['Dec 1, 2026', money(3000)], ['Sep 1, 2026', money(3000)]])}<h3>My statements and documents</h3>${table(['Document', ''], [['Statement, Q4 2026', '<a class="btn o">View</a> <a class="btn o">Print</a>'], ['Notice of trust', '<a class="btn o">View</a>']])}<p class="lock">The trust’s ledger and other beneficiaries are not shown.</p>`,
+estate: () => `<h2>Overview</h2><p class="sub">Estate</p>${tiles([['Inventory value', money(640000)], ['Debts and claims', money(23500), '2 open claims'], ['Heirs', '5'], ['Next step', 'Inventory and appraisal']])}
+  <div class="cols"><div><h3>Probate steps (California)</h3>${table(['Step', 'Status'], [['Petition filed', '<span class="ok">Done</span>'], ['Letters issued', '<span class="ok">Done</span>'], ['Notice to creditors', 'In progress'], ['Inventory and appraisal', 'Due']])}<p class="note">Each step will cite its Probate Code section.</p></div>
+  <div><h3>Governance: court roll</h3><div class="panel"><b style="font:400 16px var(--serif)">Court Baron of the Estate</b><br><small>Held at the house, 1 December 2026 · Lord: the Overseer · Steward presiding: Sample Steward · Homage: 4 jurors</small></div>
+  ${table(['Kind', 'Entry'], [['Essoin', 'Sample Tenant B, excused (travel)'], ['Surrender', 'Sample Tenant A gives up the north garden plot'], ['Admission', 'Sample Tenant C admitted to the north garden plot · entry fine ' + money(50) + ' · <a class="btn o">Copy of roll</a>'], ['Pain', 'The orchard gate to be kept shut, on pain of ' + money(10)], ['Election', 'Sample Tenant D chosen reeve for the year']])}
+  <h3>Account roll (Michaelmas to Michaelmas)</h3>${table(['Charge (income)', 'Amount', 'Discharge (spending)', 'Amount'], [['Rents', money(9600), 'Repairs', money(1200)], ['Sales of produce', money(1420), 'Labor', money(2400)], ['Court fines', money(60), 'Purchases', money(800)]])}
+  <p class="note">Laid out from manorial records as the archives describe them (Nottingham, Bedfordshire, Surrey, Lancaster).</p></div></div>`,
+heir: () => `<h2>My inheritance</h2><p class="sub">Sample Heir · read-only</p><h3>Statements and documents</h3>${table(['Document', ''], [['Notice of administration', '<a class="btn o">View</a>'], ['Status letter, December', '<a class="btn o">View</a> <a class="btn o">Print</a>']])}`,
+pwa: () => `<h2>Dashboard</h2><p class="sub">PWA · private health association (Nation of Luxton merging in)</p>${tiles([['Members', '112', '+9 this quarter'], ['Dues collected', money(5600)], ['Renewals due', '14', 'next 30 days']])}
+  <h3>Levels and dues</h3>${table(['Level', 'Dues', 'Benefits'], [['Level 1', money(25) + '/yr', 'Library · bonus tokens at Potlikka’s'], ['Level 2', money(60) + '/yr', 'Level 1 + 10% off at Potlikka’s · events']])}<p class="note">The benefits of membership are to be gone over with you.</p>`,
+pwaMember: () => `<h2>My membership</h2><p class="sub">Sample Member C · Level 2 · renews Mar 1</p><h3>My benefits</h3>${table(['Benefit', ''], [['10% off at Potlikka’s', '<span class="ok">Active</span>'], ['Members-only library', '<a class="btn o">Open</a>']])}<h3>Directory</h3><p>What others see of me: <label><input type="checkbox" checked> Name</label> <label><input type="checkbox"> Email</label> <label><input type="checkbox"> Phone</label></p>`,
+};
+let cur = 'all', view = null;
+function draw() {
+  const e = E[cur]; if (!view || !e.views[view]) view = Object.keys(e.views)[0];
+  document.getElementById('picker').innerHTML = Object.entries(E).map(([k, x]) => `<button class="${k === cur ? 'on' : ''}" onclick="cur='${k}';view=null;draw()">${x.name}</button>`).join('');
+  document.getElementById('views').innerHTML = Object.keys(e.views).map(v => `<button class="${v === view ? 'on' : ''}" onclick="view='${v.replace(/'/g, "\\'")}';draw()">${v}</button>`).join('');
+  const memberish = /Member|Beneficiary|Heir|Certificate/.test(view);
+  document.getElementById('side').innerHTML = `<div class="org">${e.name}</div>` + (memberish ? `<div class="sec">My Page</div><a class="on">My records</a><a>Courses</a><a>Library</a><a>Prayer</a>` : e.menu.map(([s, items]) => `${s ? `<div class="sec">${s}</div>` : ''}${items.map((x, i) => `<a class="${i === 0 && s === e.menu[0][0] ? 'on' : ''}">${x}</a>`).join('')}`).join('')) + `<div class="who">Signed in as ${view}</div>`;
+  document.getElementById('main').innerHTML = V[e.views[view]]();
+}
+draw();
+</script>
+</body>
+</html>

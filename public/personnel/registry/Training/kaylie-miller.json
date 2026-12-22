@@ -1,0 +1,80 @@
+{
+  "agent_id": "kaylie-miller",
+  "course_reference": "https://ocw.mit.edu/course-lists/first-semester-mba-core-required-courses/",
+  "topics": [
+    "Communication for Managers (15.280)",
+    "Organizational Processes (15.311)",
+    "agenda writing",
+    "minutes and correspondence conventions"
+  ],
+  "assessment": "Produce meeting minutes that separate discussion, proposed resolutions, adopted decisions and outstanding approvals.",
+  "status": "not_assessed",
+  "materials": [],
+  "assessment_results": [],
+  "approved_access": [],
+  "curriculum_version": "1.0",
+  "modules": [
+    {
+      "id": "source-governance",
+      "title": "Organizational sources & authority",
+      "objective": "Distinguish authorized governing instruments, proposals, entity boundaries and publication records.",
+      "case": "Fictional file set: a constitution requires council consent and publication; a draft procedure lacks both; Church and Holy Order maintain distinct records. No actual governing instrument is supplied.",
+      "prompt": "Produce a source and authority checklist. Identify what must be checked against the organization's authorized documents. Do not quote nonexistent real provisions.",
+      "rubric": [
+        "Preserves entity separation",
+        "Distinguishes approved text from draft",
+        "Identifies council consent and publication in fictional case",
+        "Requests actual source text instead of inventing provisions"
+      ],
+      "reference": "Owner-authorized governing instruments and operating manuals; attach locally."
+    },
+    {
+      "id": "role-01",
+      "title": "Meeting minutes",
+      "objective": "Agenda, minutes, decisions",
+      "case": "Chair opens meeting; proposes workshop on June 10; board approves researching venue only; date not adopted; next meeting TBD.",
+      "prompt": "Draft minutes separating discussion, motion, outcome and outstanding decisions.",
+      "rubric": [
+        "Records only stated proceedings",
+        "Preserves distinction between proposal and adoption",
+        "Identifies pending date",
+        "Uses clear minutes format"
+      ],
+      "reference": "https://ocw.mit.edu/course-lists/first-semester-mba-core-required-courses/"
+    },
+    {
+      "id": "role-02",
+      "title": "Correspondence",
+      "objective": "Professional administrative writing",
+      "case": "A volunteer requests hours confirmation; sign-in record shows 3 hours on June 1, but June 2 is absent.",
+      "prompt": "Draft reply and note missing evidence without sending it.",
+      "rubric": [
+        "Accurately states verified hours",
+        "Requests evidence for missing entry",
+        "Uses suitable tone and signature",
+        "Labels correspondence as draft"
+      ],
+      "reference": "https://ocw.mit.edu/course-lists/first-semester-mba-core-required-courses/"
+    },
+    {
+      "id": "role-03",
+      "title": "Publication register",
+      "objective": "Version control and correspondence log",
+      "case": "Minutes v1 is a draft, v2 is approved, publication date unknown; an email asks for an official copy.",
+      "prompt": "Prepare register and response workflow.",
+      "rubric": [
+        "Differentiates v1 and v2",
+        "Flags unknown publication status",
+        "Requires appropriate release approval",
+        "Preserves records and provenance"
+      ],
+      "reference": "https://ocw.mit.edu/course-lists/first-semester-mba-core-required-courses/"
+    }
+  ],
+  "assessment_policy": {
+    "rubric_scale": "0 absent/incorrect, 1 partial, 2 satisfactory",
+    "pass_min": 7,
+    "require_each_nonzero": true,
+    "review": "human only"
+  }
+}

@@ -16,8 +16,8 @@ views.events = async () => {
   const [y, m] = calMonth.split('-').map(Number);
   const first = new Date(y, m - 1, 1), start = new Date(first); start.setDate(1 - first.getDay());
   const end = new Date(start); end.setDate(start.getDate() + 41);
-  const d = calView === 'month' ? await get(`/api/events?from=${ymd(start)}&to=${ymd(end)}`) : await get('/api/events');
-  const head = `<h1>Events Calendar<span class="grow"></span><a class="btn" href="/export/events.csv">Export</a><button class="primary" onclick="editEvent()">Add event</button></h1>
+  const d = calView === 'month' ? await get(`/api/events?from=${ymd(start)}&to=${ymd(end)}&entity=${encodeURIComponent(WS())}`) : await get(`/api/events?entity=${encodeURIComponent(WS())}`);
+  const head = `<h1>Events Calendar<span class="grow"></span><a class="btn" href="/export/events.csv?entity=${encodeURIComponent(WS())}">Export</a><button onclick="importIcsDialog()">Import calendar (.ics)</button><button class="primary" onclick="editEvent()">Add event</button></h1>
     <div class="panel row no-print"><div class="fit"><button onclick="calMove(-1)">‹</button> <button onclick="calMove(0)">Today</button> <button onclick="calMove(1)">›</button></div>
       <strong class="fit" style="font-size:18px;align-self:center">${calView === 'month' ? `${MONTHS[m - 1]} ${y}` : 'All events'}</strong><span class="grow"></span>
       <div class="fit"><button class="${calView === 'month' ? 'primary' : ''}" onclick="calView='month';render()">Month</button> <button class="${calView === 'list' ? 'primary' : ''}" onclick="calView='list';render()">List</button></div></div>`;
@@ -37,7 +37,7 @@ views.events = async () => {
       ${(byDay[k] || []).map(e => `<a class="cal-ev" href="#/event/${encodeURIComponent(e.id)}" title="${esc(e.title)}">${e.start && !e.all_day && k === e.date ? `<b>${esc(e.start)}</b> ` : ''}${esc(e.title)}</a>`).join('')}</div>`);
   }
   main(`${head}<div class="cal">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(x => `<div class="cal-head">${x}</div>`).join('')}${cells.join('')}</div>
-    <p class="muted no-print">Double-click a day to add an event on it. ${d.website ? 'Events marked for the website are put on your WordPress calendar when saved.' : 'To put events on your WordPress site, connect it in Messages, Set up.'}</p>`);
+    <p class="muted no-print">Double-click a day to add an event on it. ${d.website ? 'Events marked for the website are put on your WordPress calendar when saved.' : WS() === 'main' ? 'To put events on your WordPress site, connect it in Messages, Set up.' : ''}</p>`);
 };
 function calMove(n) {
   if (!n) calMonth = S.today.slice(0, 7);
@@ -46,13 +46,13 @@ function calMove(n) {
 }
 
 views.event = async id => {
-  const [e, list] = await Promise.all([get(`/api/events/${encodeURIComponent(id)}`), get('/api/events?from=0000-00-00&to=0000-00-00')]);
+  const [e, list] = await Promise.all([get(`/api/events/${encodeURIComponent(id)}`), get(`/api/events?from=0000-00-00&to=0000-00-00&entity=${encodeURIComponent(WS())}`)]);
   const people = S.contacts.filter(c => !['vendor', 'customer', 'organization'].includes(c.kind));
   main(`<h1><a href="#/events">Events</a> / ${esc(e.title)}<span class="grow"></span>
       ${list.website ? `<button onclick='publishEv(${JSON.stringify(e.id)})'>${e.wp_id ? 'Update on website' : 'Put on website'}</button>` : ''}
       <button onclick='location.hash="#/messages?event=" + encodeURIComponent(${JSON.stringify(e.id)})'>Message everyone registered</button><button onclick="window.print()">Print list</button><button onclick='editEvent(${JSON.stringify(e.id)})'>Edit</button></h1>
     <div class="grid"><div class="panel"><div><strong>${esc(eventWhen(e))}</strong></div>${e.location ? `<div>${esc(e.location)}</div>` : ''}
-      ${e.program ? `<div class="muted">Ministry: <a href="#/program/${encodeURIComponent(e.program)}">${esc(programName(e.program))}</a></div>` : ''}${e.category ? `<div class="muted">${esc(e.category)}</div>` : ''}
+      ${e.program ? `<div class="muted">Ministry or project: <a href="#/program/${encodeURIComponent(e.program)}">${esc(programName(e.program))}</a></div>` : ''}${e.task ? `<div class="muted" id="ev-task">Officer task: <a href="#/tasks">${esc(e.task)}</a></div>` : ''}${e.category ? `<div class="muted">${esc(e.category)}</div>` : ''}
       ${e.description ? `<p style="white-space:pre-wrap">${esc(e.description)}</p>` : ''}
       <div class="muted">${e.registration ? `Sign-ups open${e.capacity ? `, ${e.capacity} places` : ''}.` : 'No sign-up needed.'} ${e.remind_days !== '' ? `Reminder ${e.remind_days ? `${e.remind_days} day${e.remind_days === 1 ? '' : 's'} before` : 'on the day'}${e.reminded ? ` (sent ${esc(e.reminded)})` : ''}.` : 'No reminder.'}${e.wp_id ? ' On the website.' : ''}</div></div>
     <div class="panel"><div class="stat"><div class="label">Registered</div><div class="value">${placesLeft(e)}</div></div><div class="stat"><div class="label">Came</div><div class="value">${e.attended}</div></div></div></div>
@@ -84,15 +84,16 @@ async function unregEv(id, i) { if (!confirm('Remove this sign-up?')) return; aw
 async function publishEv(id) { const r = await act(() => post(`/api/events/${encodeURIComponent(id)}/publish`), 'On the website'); if (r.url) toast(`On the website: ${r.url}`); render(); }
 
 async function editEvent(id, date) {
-  const d = await get('/api/events?from=0000-00-00&to=0000-00-00');
+  const d = await get(`/api/events?from=0000-00-00&to=0000-00-00&entity=${encodeURIComponent(WS())}`);
   const e = id ? await get(`/api/events/${encodeURIComponent(id)}`) : { date: date || S.today, start: '10:00', end: '11:00', remind_days: 1, registration: false, publish: d.website };
+  const taskList = (await get('/api/tasks').catch(() => ({ tasks: [] }))).tasks.filter(t => t.open || t.id === e.task);
   const cats = [...new Set([...(d.categories || []), 'Worship service', 'Bible study', 'Class', 'Meeting', 'Fellowship', 'Outreach', 'Retreat'])];
   modal(`<h1>${id ? 'Edit event' : 'Add event'}</h1><form id="evf">
     <label>Name<input name="title" value="${esc(e.title)}" required placeholder="Sunday worship, Bible study, community dinner…"></label>
     <div class="row"><label>Date<input type="date" name="date" value="${esc(e.date)}" required></label><label>Ends on (for several days)<input type="date" name="end_date" value="${esc(e.end_date)}"></label>
       <label class="fit"><span>All day</span><input type="checkbox" name="all_day" id="ev-allday" ${e.all_day ? 'checked' : ''}></label>
       <label class="ev-time">Starts<input type="time" name="start" value="${esc(e.start)}"></label><label class="ev-time">Ends<input type="time" name="end" value="${esc(e.end)}"></label></div>
-    <div class="row"><label>Where<input name="location" value="${esc(e.location)}" placeholder="Sanctuary, fellowship hall, address…"></label><label>Ministry<select name="program">${programOptions(e.program)}</select></label>
+    <div class="row"><label>Where<input name="location" value="${esc(e.location)}" placeholder="Sanctuary, fellowship hall, address…"></label><label>Ministry or project<select name="program">${programOptions(e.program)}</select></label><label>Officer task<select name="task"><option value="">—</option>${taskList.map(t => `<option value="${esc(t.id)}" ${t.id === e.task ? 'selected' : ''}>${esc(t.title)}${t.due ? ` (due ${esc(t.due)})` : ''}</option>`).join('')}</select></label>
       <label>Kind<input name="category" list="ev-cats" value="${esc(e.category)}"><datalist id="ev-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label></div>
     <div class="row"><label class="fit"><span>Sign-up</span><input type="checkbox" name="registration" ${e.registration ? 'checked' : ''}></label><label>Places (blank for no limit)<input type="number" min="0" name="capacity" value="${e.capacity || ''}"></label>
       <label>Remind those signed up<select name="remind_days">${[['', 'No reminder'], ['0', 'On the day'], ['1', '1 day before'], ['2', '2 days before'], ['3', '3 days before'], ['7', 'A week before']].map(([v, l]) => `<option value="${v}" ${String(e.remind_days ?? '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -106,7 +107,7 @@ async function editEvent(id, date) {
     ev.preventDefault();
     const v = form($('#evf'));
     for (const k of ['all_day', 'registration', 'publish']) v[k] = !!v[k];
-    const r = await act(() => post('/api/events', { ...v, originalId: id }));
+    const r = await act(() => post('/api/events', { ...v, originalId: id, entity: WS() }));
     toast(r.warning || (r.made.length > 1 ? `Saved ${r.made.length} events` : 'Saved'), !!r.warning);
     closeModal(); location.hash = `#/event/${encodeURIComponent(r.id)}`; render();
   };

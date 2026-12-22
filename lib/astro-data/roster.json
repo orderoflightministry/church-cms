@@ -1,0 +1,93 @@
+[
+ {
+  "agent": "helena-ward",
+  "name": "Helena Ward",
+  "role": "Executive Assistant",
+  "sign": "Capricorn",
+  "birthday": "2002-01-08"
+ },
+ {
+  "agent": "kaylie-miller",
+  "name": "Kaylie Miller",
+  "role": "Executive Secretary",
+  "sign": "Virgo",
+  "birthday": "2004-09-03"
+ },
+ {
+  "agent": "clara-holmes",
+  "name": "Clara Holmes",
+  "role": "Treasurer & Bookkeeper",
+  "sign": "Taurus",
+  "birthday": "2002-05-02"
+ },
+ {
+  "agent": "nadia-rahman",
+  "name": "Nadia Rahman",
+  "role": "Marketing Director",
+  "sign": "Leo",
+  "birthday": "2004-08-04"
+ },
+ {
+  "agent": "elias-park",
+  "name": "Elias Park",
+  "role": "Webmaster",
+  "sign": "Aquarius",
+  "birthday": "2003-02-09"
+ },
+ {
+  "agent": "mara-bennett",
+  "name": "Mara Bennett",
+  "role": "Personnel Director",
+  "sign": "Libra",
+  "birthday": "2003-10-06"
+ },
+ {
+  "agent": "orla-mclocklan",
+  "name": "Orla McLocklan",
+  "role": "Librarian",
+  "sign": "Scorpio",
+  "birthday": "2002-11-03"
+ },
+ {
+  "agent": "samuel-reed",
+  "name": "Samuel Reed",
+  "role": "News Reporter",
+  "sign": "Gemini",
+  "birthday": "2004-06-11"
+ },
+ {
+  "agent": "leila-mensah",
+  "name": "Leila Mensah",
+  "role": "Development Director",
+  "sign": "Pisces",
+  "birthday": "2003-03-03"
+ },
+ {
+  "agent": "hans-kohlberg",
+  "name": "Hans Kohlberg",
+  "role": "Governance Research Assistant",
+  "sign": "Sagittarius",
+  "birthday": "2001-12-19"
+ },
+ {
+  "agent": "mateo-alvarez",
+  "name": "Mateo Alvarez",
+  "role": "Operations Director",
+  "sign": "Aries",
+  "birthday": "2003-04-02"
+ },
+ {
+  "agent": "amara-okafor",
+  "name": "Amara Okafor",
+  "role": "Volunteer Coordinator",
+  "sign": "Cancer",
+  "birthday": "2005-07-09"
+ },
+ {
+  "agent": "irene-cho",
+  "name": "Irene Cho",
+  "role": "Director of Wellness & Apothecary",
+  "sign": "Ophiuchus",
+  "birthday": "2004-12-08"
+ }
+]

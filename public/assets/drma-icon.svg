@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t">
+  <title id="t">DRMA™</title>
+  <!-- Tab and app icon: the gold crown over ivory lettering on navy, matching the menu wordmark. -->
+  <rect width="256" height="256" rx="44" fill="#14213d"/>
+  <g transform="translate(128 46) scale(0.42) translate(-300 -138)" fill="#c9a764">
+    <path d="M232 222 L246 168 L272 200 L300 150 L328 200 L354 168 L368 222 Z"/>
+    <path d="M228 230 H372" fill="none" stroke="#c9a764" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="246" cy="162" r="6"/><circle cx="300" cy="144" r="7"/><circle cx="354" cy="162" r="6"/>
+  </g>
+  <text x="128" y="170" text-anchor="middle" font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif" font-size="54" letter-spacing="3" fill="#f7f4ee">DRMA</text>
+  <path d="M70 192 H186" fill="none" stroke="#c9a764" stroke-width="1.5"/>
+</svg>

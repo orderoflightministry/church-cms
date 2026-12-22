@@ -146,3 +146,23 @@
 #filingsSection div[style*="linear-gradient"] { background: color-mix(in srgb, var(--accent) 6%, var(--panel)) !important; border-color: var(--line) !important; color: var(--muted) !important; font-size: 13px !important; }
 #filingsSection span[style*="#10b981"] { color: var(--good) !important; }
 #filingsSection span[style*="#fbbf24"] { color: var(--warn) !important; }
+
+/* The Private Bank design (2.6.0): no box inside a box, square corners, navy serif titles, outlined tags,
+   no pictures on the form cards. Only the look changes; every form, line and calculation stays as it was. */
+#filingsSection { background: transparent; border: 0; padding: 0; }
+#filingsSection .glass-card, #filingsSection .rounded-xl, #filingsSection .rounded-lg, #filingsSection .rounded { border-radius: var(--radius) !important; }
+#filingsSection > .glass-card { background: transparent; border: 0; padding: 0 !important; }
+#filingsSection h2 { font: 400 22px var(--serif); color: var(--ink); text-align: left !important; border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 18px !important; }
+#filingsSection h3 { font-family: var(--serif); font-weight: 400 !important; color: var(--ink) !important; }
+#filingsSection .filing-card { background: var(--panel); border: 1px solid var(--rule) !important; border-top: 3px solid var(--rule-strong) !important; box-shadow: none; }
+#filingsSection .filing-card h3 { font-size: 18px !important; }
+#filingsSection .filing-card:hover { border-top-color: var(--gold) !important; box-shadow: none; }
+#filingsSection .filing-card.selected { border-color: var(--gold) !important; border-top-color: var(--gold) !important; box-shadow: 0 0 0 1px var(--gold); }
+#filingsSection .filing-card .text-4xl { display: none; }
+#filingsSection .status-badge { border: 1px solid var(--rule-strong); border-radius: var(--radius); background: transparent !important; color: var(--ink-2) !important;
+  font-size: 10.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; }
+#filingsSection input.bg-gray-700, #filingsSection select.bg-gray-700, #filingsSection textarea.bg-gray-700,
+#filingsSection button.bg-blue-500, #filingsSection button.bg-purple-500, #filingsSection button.bg-green-500 { border-radius: var(--radius); }
+#filingsSection button.bg-blue-500, #filingsSection button.bg-purple-500 { background-color: var(--ink); }
+#filingsSection .filing-header { background: var(--panel); border-bottom: 1px solid var(--rule); }
+#filingsSection .filing-card h3[class], #filingsSection h2[class], #filingsSection h3[class] { color: var(--ink) !important; }
