@@ -25,6 +25,7 @@ const { Tasks, STATUSES: TASK_STATUSES, PRIORITIES: TASK_PRIORITIES } = require(
 const { postChat, chatKind } = require('./lib/chat');
 const { createZip, readZip } = require('./lib/zip');
 const { Org } = require('./lib/org');
+const { OrgChart } = require('./lib/orgchart');
 const { Ops, TAX_FORMS, WASTE_REASONS, WORKER_TYPES, PERIODS } = require('./lib/ops');
 const { Legal } = require('./lib/legal');
 const { Citator } = require('./lib/citator');
@@ -69,6 +70,7 @@ const layouts = require('./lib/layout');
 const books = new Books(store);
 const kit = new Kit(store);
 const org = new Org(store, books);
+const orgchart = new OrgChart(store, org);
 const ops = new Ops(store, books, org);
 const recon = new Recon(store, books);
 const vol = new Volunteers(store, books);
@@ -603,6 +605,14 @@ route('GET', '/api/vault/file', (b, p, q) => browser().read(q.get('path') || '')
 route('GET', '/api/vault/search', (b, p, q) => browser().search(q.get('q') || ''));
 route('POST', '/api/officers', (b) => org.saveOfficer(b, b.originalId));
 route('DELETE', '/api/officers/:id', (b, p) => { org.deleteOfficer(decodeURIComponent(p.id)); return { ok: true }; });
+// The organizational chart: its boxes and lines, and moving an officer to report to another box.
+route('GET', '/api/orgchart', (b, p, q) => orgchart.chart(q.get('entity') || 'main'));
+route('POST', '/api/orgchart', (b) => orgchart.saveChart(b));
+route('POST', '/api/officers/:id/reports-to', (b, p, q, user) => {
+  const id = decodeURIComponent(p.id), seen = acct.visible(user), o = org.officers().find(x => x.id === id);
+  if (o && seen && !seen.includes(o.entity)) throw new BookError('This account may not change that corporation\'s records.');
+  return orgchart.setReportsTo(id, b.reports_to);
+});
 route('POST', '/api/officers/roster', (b) => ({ path: org.rosterToKit(b.entity) }));
 route('GET', '/api/inventory', () => org.items());
 route('POST', '/api/inventory', (b) => org.saveItem(b, b.originalId));

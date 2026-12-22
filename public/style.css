@@ -394,3 +394,37 @@ ul.clean li:last-child { border-bottom: 0; }
 .exec-grid .tag { font-size: 10.5px; letter-spacing: .08em; padding: 2px 8px; border: 1px solid var(--rule-strong); border-radius: 2px; color: var(--ink-2); white-space: nowrap; }
 .exec-grid .bad { color: var(--bad); }
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } .exec-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Organizational chart: boxes placed by hand, lines drawn between them ---------- */
+.oc-wrap { overflow: auto; padding: 6px 0 20px; }
+#ocanvas { position: relative; min-width: 600px; }
+#oclines { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: visible; }
+#oclines path { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+#oclines path.dash { stroke: var(--ink); stroke-dasharray: 6 5; }
+#oclines path.bracket { stroke: var(--ink); stroke-width: 2.5; }
+#oclines text { font: 600 10.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; fill: var(--ink); }
+.obox { position: absolute; z-index: 2; background: var(--panel); border: 1px solid var(--rule); border-top: 3px solid var(--accent); padding: 10px 12px; text-align: center; box-shadow: 0 1px 2px rgba(20,33,61,.05); }
+.obox.council { background: color-mix(in srgb, var(--ink) 5%, var(--panel)); border: 1px dashed var(--rule-strong); border-top: 3px dashed var(--ink); }
+.obox.entity { padding: 6px 10px; }
+.obox.frame { z-index: 0; background: color-mix(in srgb, var(--panel) 55%, transparent); border: 1px solid var(--rule); box-shadow: none; text-align: left; padding: 14px 18px; }
+.obox.olabel { background: none; border: 0; box-shadow: none; padding: 0; font: 600 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; text-align: left; }
+.oc-ftitle { font: 600 12px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.oc-ftitle a { color: var(--accent); }
+.obox .oc-title { display: block; font: 600 16px var(--serif); color: var(--ink); border-bottom: 0; }
+.obox.entity .oc-title { font-size: 14px; }
+.obox a.oc-title:hover { color: var(--accent); }
+.oc-sub { font-size: 12.5px; color: var(--accent); }
+.oc-holder { display: block; font-size: 13px; border-bottom: 0; }
+.oc-status { font-size: 12px; font-style: italic; color: var(--ink-3); }
+.oc-reports { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 6px; }
+.ochip { display: inline-block; font-size: 11.5px; padding: 2px 8px; border: 1px solid var(--rule-strong); background: var(--paper); border-bottom: 1px solid var(--rule-strong); border-radius: 10px; }
+.ochip strong { font-weight: 600; }
+#ocanvas.editing .obox:not(.frame) { cursor: move; }
+#ocanvas.editing .obox.frame { cursor: move; }
+#ocanvas.editing .ochip { cursor: grab; }
+.oc-ghost { position: fixed; z-index: 1000; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.obox.oc-drop { outline: 3px solid var(--accent); outline-offset: 2px; }
+.oc-ed { position: absolute; top: 2px; right: 2px; padding: 0 6px; font-size: 12px; line-height: 18px; }
+.oc-rs { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; cursor: nwse-resize; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
+.oc-bar { display: flex; gap: 10px; align-items: center; }
+@media print { #ocanvas .oc-ed, #ocanvas .oc-rs { display: none; } .oc-wrap { overflow: visible; } }
