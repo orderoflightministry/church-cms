@@ -63,6 +63,8 @@ const saveConfig = full => secrets.save(CONFIG_FILE, full);
 const writeConfig = changes => saveConfig({ ...secrets.merged(CONFIG_FILE), ...changes });
 let config = loadConfig();
 const store = new Store(config.vault, config.appFolder, config.layout);
+// The program folder, the backups and the sign-in file stay out of records, notes, zips and served files wherever they are kept.
+const excludeOwnFolders = () => store.setExcluded({ dirs: [__dirname, path.dirname(secrets.file)], files: [secrets.file, CONFIG_FILE], backupDir: backupDir() });
 const layouts = require('./lib/layout');
 const books = new Books(store);
 const kit = new Kit(store);
@@ -353,7 +355,7 @@ async function councilToOfficerTask(entity, task, agent, pick = {}) {
   return t.id;
 }
 const council = () => { const dir = path.join(store.root, 'ICC'); if (!councilCache || councilCache.dir !== dir) { councilCache = new Council(dir, PERSONNEL, ai); councilCache.onApproved = councilToOfficerTask; councilCache.officerTask = id => tasks.task(id); councilCache.dateOptions = (e, m, shared) => { try { return astrology.dateOptions(e, m, shared); } catch (err) { console.error('dates:', err.message); return null; } }; } return councilCache; };
-const vault = () => new Vault(store.vault);
+const vault = () => new Vault(store.vault, f => store.isExcluded(f));
 registerIccRoutes(route, { council, vault, ai });
 // Planning and operations (from OrdoDesk): project milestones and dependencies, strategy, SOPs and workflows, purchase orders.
 registerPlanningRoutes(route, { projects: new Projects(store, books), strategy: new Strategy(store, books, { org, budgets }), sops: new Sops(store), purchasing: new Purchasing(store, books, org) });
@@ -478,6 +480,7 @@ route('POST', '/api/config/backups', (b, p, q, user) => {
     for (const f of fs.readdirSync(old).filter(f => /^drma-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(f)))
       if (!fs.existsSync(path.join(full, f))) { fs.copyFileSync(path.join(old, f), path.join(full, f)); copied++; }
   writeConfig({ backup_dir: full });
+  excludeOwnFolders();
   return { ...places(), copied };
 });
 // Sign-in and saved passwords: the file is copied into the new folder and used from there; the old copy is left in place.
@@ -493,6 +496,7 @@ route('POST', '/api/config/secrets', (b, p, q, user) => {
   fs.writeFileSync(to, now, { mode: 0o600 });
   secrets.file = to;
   writeConfig({ secrets_dir: full });
+  excludeOwnFolders();
   return places();
 });
 route('POST', '/api/config', (b) => {
@@ -510,6 +514,7 @@ route('POST', '/api/config', (b) => {
 });
 function useVault(full, appFolder, layout) {
   store.setRoot(full, appFolder, layout);
+  excludeOwnFolders();
   ensureKits();
   saveConfig({ ...rawConfig(), vault: full, appFolder, layout });
   config = loadConfig();
@@ -592,7 +597,7 @@ route('GET', '/api/correspondence/:id', (b, p) => correspondence.get(decodeURICo
 route('POST', '/api/correspondence/import', (b) => correspondence.import(b.files, { entity: b.entity, direction: b.direction }));
 route('DELETE', '/api/correspondence/:id', (b, p) => correspondence.remove(decodeURIComponent(p.id)));
 // Vault browser: folders, notes and search across the vault, read only.
-const browser = () => new VaultBrowser(store.vault);
+const browser = () => new VaultBrowser(store.vault, f => store.isExcluded(f));
 route('GET', '/api/vault/list', (b, p, q) => browser().list(q.get('path') || ''));
 route('GET', '/api/vault/file', (b, p, q) => browser().read(q.get('path') || ''));
 route('GET', '/api/vault/search', (b, p, q) => browser().search(q.get('q') || ''));
@@ -1141,6 +1146,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 403, { error: 'Exports are saved into your exports folder from inside DRMA, not downloaded. See Guide 6, Activity 6.67.' });
     if (pathname.startsWith('/vault/')) {
       const full = store.safe(pathname.slice(7));
+      if (store.isExcluded(full)) return send(res, 404, { error: 'Not found' });
       if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return send(res, 404, { error: 'Not found' });
       const dl = url.searchParams.has('download') ? { 'Content-Disposition': `attachment; filename="${encodeURIComponent(path.basename(full))}"` } : {};
       return send(res, 200, fs.readFileSync(full), MIME[path.extname(full).toLowerCase()] || 'application/octet-stream', dl);
@@ -1185,6 +1191,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 const backupDir = () => rawConfig().backup_dir || path.join(require('os').homedir(), 'DRMA Backups', fileSafe(path.basename(store.vault)));
+excludeOwnFolders();
 
 // Starts the web server. The demonstration (npm run demo) sends no reminders, wishes or messages.
 function start() {

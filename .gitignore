@@ -4,3 +4,5 @@ node_modules/
 config.demo.json
 DRMA Demonstration Vault/
 undefined/
+config-file.txt
+config.*.json

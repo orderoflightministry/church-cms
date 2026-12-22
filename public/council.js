@@ -84,7 +84,7 @@ const AGENT_VIEWS = {
       <p class="muted">Vault folders and notes this agent may use. It works from a copy taken when you give it; your notes are never changed. Markdown and text files only: convert PDFs to Markdown or text first.</p>
       ${g.length ? `<table><tr><th>Folder or note</th><th>Files</th><th>Meetings</th><th>Given</th><th>Status</th><th></th></tr>${g.map(x => `<tr class="${x.revoked ? 'void' : ''}"><td>${esc(x.path)}</td><td>${x.items.length}</td><td>${x.board ? 'Shared' : 'Private'}</td><td>${when(x.created)}${x.updated !== x.created ? `<br><small class="muted">refreshed ${when(x.updated)}</small>` : ''}</td>
         <td>${x.revoked ? `<span class="pill void">withdrawn ${when(x.revoked)}</span>` : '<span class="pill paid">active</span>'}</td>
-        <td>${x.revoked ? '' : `<button onclick='grantLibrary(${JSON.stringify(id)},${JSON.stringify(x.id)},${JSON.stringify(x.path)},${JSON.stringify(x.kind)},${x.board ? 1 : 0})'>Refresh</button> <button class="danger" onclick='revokeLibrary(${JSON.stringify(id)},${JSON.stringify(x.id)})'>Withdraw</button>`}</td></tr>`).join('')}</table>` : '<p class="muted">Nothing given yet.</p>'}`;
+        <td>${x.revoked ? '' : `<button onclick='grantLibrary(${JSON.stringify(id)},${JSON.stringify(x.id)},${JSON.stringify(x.path)},${JSON.stringify(x.kind)},${x.board ? 1 : 0},${esc(JSON.stringify(JSON.parse(x.unticked || '[]')))})'>Refresh</button> <button class="danger" onclick='revokeLibrary(${JSON.stringify(id)},${JSON.stringify(x.id)})'>Withdraw</button>`}</td></tr>`).join('')}</table>` : '<p class="muted">Nothing given yet.</p>'}`;
   },
   async training(id) {
     const t = await icc('/api/training/detail', { agent: id });
@@ -151,7 +151,7 @@ async function editMemory(agent, mid) {
 }
 
 // Library
-async function grantLibrary(agent, grantId, path0 = '', kind0 = 'folder', board0 = 0) {
+async function grantLibrary(agent, grantId, path0 = '', kind0 = 'folder', board0 = 0, unticked0 = []) {
   modal(`<h1>${grantId ? 'Refresh' : 'Give a vault folder or note'}</h1><form id="lf">
     <label>Folder or note, from the top of the vault<input name="path" value="${esc(path0)}" ${grantId ? 'readonly' : ''} required placeholder="For example 004. CHURCH RECORDS/41. GOVERNANCE or Policies/Handbook.md"></label>
     <div class="row"><label>Kind<select name="kind" ${grantId ? 'disabled' : ''}><option value="folder" ${kind0 === 'folder' ? 'selected' : ''}>A folder (and its sub-folders)</option><option value="file" ${kind0 === 'file' ? 'selected' : ''}>One note</option></select></label>
@@ -163,11 +163,16 @@ async function grantLibrary(agent, grantId, path0 = '', kind0 = 'folder', board0
     const p = await act(() => icc('/api/silos/preview', { agent, path: v.path, kind }));
     $('#lprev').innerHTML = `<div class="panel"><p><strong>${p.items.length} file${p.items.length > 1 ? 's' : ''}</strong> will be copied for this agent:</p>
       <table><tr><th>File</th><th>Size</th></tr>${p.items.map(i => `<tr><td>${esc(i.path)}</td><td>${i.bytes.toLocaleString()}</td></tr>`).join('')}</table>
+      ${p.linked.length ? `<p><strong>${p.linked.length} linked file${p.linked.length > 1 ? 's' : ''}</strong> from the links in ${p.kind === 'file' ? 'this note' : 'these notes'}:</p>
+      <table id="llinked"><tr><th></th><th>File</th><th>Linked from</th><th>Size</th></tr>${p.linked.map((i, n) => `<tr><td style="width:30px"><input type="checkbox" style="width:auto" data-n="${n}" ${unticked0.includes(i.path) ? '' : 'checked'}></td><td>${esc(i.file || i.path)}${i.section ? `<br><small class="muted">Section: ${esc(i.section)}</small>` : ''}</td><td>${i.from.map(esc).join('<br>')}</td><td>${i.bytes.toLocaleString()}</td></tr>`).join('')}</table>` : ''}
+      ${p.unreadable.length ? `<p><strong>${p.unreadable.length} link${p.unreadable.length > 1 ? 's' : ''}</strong> without readable text:</p>
+      <table><tr><th>Link</th><th>Linked from</th><th></th></tr>${p.unreadable.map(u => `<tr><td>${esc(u.path || u.link)}</td><td>${esc(u.from)}</td><td>${esc(u.reason)}</td></tr>`).join('')}</table>` : ''}
       <label class="fit"><span>I authorize copying these files for this agent</span><input type="checkbox" id="lok"></label>
       <div class="actions"><button class="primary" id="lgo">${grantId ? 'Refresh' : 'Give'}</button></div></div>`;
     $('#lgo').onclick = async () => {
       if (!$('#lok').checked) return toast('Tick the box to authorize the copy.', true);
-      await act(() => icc(grantId ? '/api/silos/refresh' : '/api/silos/grant', { agent, id: grantId || undefined, path: p.path, kind: p.kind, manifest: p.manifest, board: !!v.board, consent: true }), grantId ? 'Refreshed' : 'Given');
+      await act(() => icc(grantId ? '/api/silos/refresh' : '/api/silos/grant', { agent, id: grantId || undefined, path: p.path, kind: p.kind, manifest: p.manifest, board: !!v.board, consent: true,
+        include: [...document.querySelectorAll('#llinked input:checked')].map(b => p.linked[Number(b.dataset.n)].path) }), grantId ? 'Refreshed' : 'Given');
       closeModal(); render();
     };
   };
